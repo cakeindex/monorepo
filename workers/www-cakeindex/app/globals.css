@@ -66,3 +66,20 @@ h1 {
   font-size: clamp(1rem, 2vw, 1.25rem);
   line-height: 1.6;
 }
+
+.wallet-link {
+  justify-self: center;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid rgb(23 32 15 / 20%);
+  border-radius: 999px;
+  color: #17200f;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.wallet-link:focus-visible {
+  outline: 3px solid var(--cake-green);
+  outline-offset: 3px;
+}

@@ -10,22 +10,33 @@
     "lint": "eslint .",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "start": "next start",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.1",
+    "@privy-io/react-auth": "3.35.1",
+    "@privy-io/wagmi": "4.0.14",
+    "@tanstack/react-query": "5.101.2",
     "next": "16.2.10",
     "rclone.js": "0.6.6",
     "react": "19.2.7",
-    "react-dom": "19.2.7"
+    "react-dom": "19.2.7",
+    "viem": "2.52.0",
+    "wagmi": "2.19.5"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.1",
     "@types/node": "26.1.1",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "eslint": "9.39.5",
     "eslint-config-next": "16.2.10",
+    "jsdom": "29.1.1",
     "typescript": "6.0.3",
+    "vitest": "4.1.10",
     "wrangler": "4.112.0"
   }
 }

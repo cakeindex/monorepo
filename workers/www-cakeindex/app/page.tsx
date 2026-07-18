@@ -9,6 +9,9 @@ export default function Home() {
         A clear view of the models, infrastructure, tooling, applications, and
         services shaping the AI stack. Coming soon.
       </p>
+      <a className="wallet-link" href="/wallet">
+        Open wallet access
+      </a>
     </main>
   );
 }
