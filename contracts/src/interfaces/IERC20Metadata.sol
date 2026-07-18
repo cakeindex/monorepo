@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.28;
+pragma solidity ^0.8.24;
 
-/// @dev The subset of ERC-20 metadata and balance accounting used by CAKE accounting.
-interface IERC20Metadata {
-    function balanceOf(address account) external view returns (uint256);
+import { IERC20 } from "./IERC20.sol";
 
+interface IERC20Metadata is IERC20 {
+    function name() external view returns (string memory);
+    function symbol() external view returns (string memory);
     function decimals() external view returns (uint8);
 }
 
