@@ -24,3 +24,14 @@ out/
 .DS_Store
 .idea/
 .vscode/
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+cache/
+coverage/
+contract-sizes.txt
+foundry-config.json
+invariant-report.txt
+test-results.xml

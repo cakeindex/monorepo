@@ -1,0 +1,5 @@
+CakeGasTest:testGas_CastVote() (gas: 227129)
+CakeGasTest:testGas_DepositExistingVault() (gas: 80476)
+CakeGasTest:testGas_FundRewards() (gas: 106626)
+CakeGasTest:testGas_QueueAndEmitCoreWriterOrder() (gas: 655234)
+CakeGasTest:testGas_Withdraw() (gas: 56919)
