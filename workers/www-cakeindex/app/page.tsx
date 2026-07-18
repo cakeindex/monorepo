@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main>
@@ -9,6 +11,9 @@ export default function Home() {
         A clear view of the models, infrastructure, tooling, applications, and
         services shaping the AI stack. Coming soon.
       </p>
+      <Link className="dashboard-link" href="/dashboard">
+        Open portfolio dashboard
+      </Link>
     </main>
   );
 }
