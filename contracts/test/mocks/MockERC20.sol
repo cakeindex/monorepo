@@ -7,8 +7,11 @@ contract MockERC20 {
     uint8 public immutable decimals;
     uint256 public totalSupply;
 
-    mapping(address => uint256) public balanceOf;
+    mapping(address => uint256) private _balances;
     mapping(address => mapping(address => uint256)) public allowance;
+
+    /// @dev When set, `balanceOf` reverts, letting tests exercise unreadable-asset paths.
+    bool public balanceReadReverts;
 
     address public callbackTarget;
     bytes public callbackData;
@@ -19,6 +22,7 @@ contract MockERC20 {
     bool public revertTransfers;
 
     error InsufficientBalance();
+    error BalanceReadReverted();
     error InsufficientAllowance();
     error TransferConfiguredToRevert();
     error CallbackFailed(bytes returnData);
@@ -30,6 +34,22 @@ contract MockERC20 {
         name = name_;
         symbol = symbol_;
         decimals = decimals_;
+    }
+
+    function balanceOf(address account) public view returns (uint256) {
+        if (balanceReadReverts) revert BalanceReadReverted();
+        return _balances[account];
+    }
+
+    /// @notice Forces `account` to hold exactly `amount`, keeping `totalSupply` consistent.
+    function setBalance(address account, uint256 amount) external {
+        uint256 previous = _balances[account];
+        _balances[account] = amount;
+        totalSupply = totalSupply - previous + amount;
+    }
+
+    function setBalanceReadReverts(bool value) external {
+        balanceReadReverts = value;
     }
 
     function approve(address spender, uint256 amount) external returns (bool) {
@@ -63,15 +83,15 @@ contract MockERC20 {
 
     function mint(address to, uint256 amount) external {
         totalSupply += amount;
-        balanceOf[to] += amount;
+        _balances[to] += amount;
         emit Transfer(address(0), to, amount);
     }
 
     function burn(address from, uint256 amount) external {
-        uint256 balance = balanceOf[from];
+        uint256 balance = _balances[from];
         if (balance < amount) revert InsufficientBalance();
         unchecked {
-            balanceOf[from] = balance - amount;
+            _balances[from] = balance - amount;
             totalSupply -= amount;
         }
         emit Transfer(from, address(0), amount);
@@ -97,11 +117,11 @@ contract MockERC20 {
     }
 
     function _transfer(address from, address to, uint256 amount) private {
-        uint256 balance = balanceOf[from];
+        uint256 balance = _balances[from];
         if (balance < amount) revert InsufficientBalance();
         unchecked {
-            balanceOf[from] = balance - amount;
-            balanceOf[to] += amount;
+            _balances[from] = balance - amount;
+            _balances[to] += amount;
         }
         emit Transfer(from, to, amount);
     }

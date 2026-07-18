@@ -14,7 +14,7 @@ abstract contract AccountingGasTestBase is TestBase {
     CakeVaultAccountingHarness internal vault;
 
     function _deploy() internal {
-        usdc = new MockERC20(6);
+        usdc = new MockERC20("USD Coin", "USDC", 6);
         source = new MockHyperCoreEquitySource();
         registry = new MockMarketRegistry();
         source.setL1Block(1);

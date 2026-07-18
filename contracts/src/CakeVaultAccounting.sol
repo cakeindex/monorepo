@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
+import { IERC20 } from "./interfaces/IERC20.sol";
 import { IERC20Metadata } from "./interfaces/IERC20Metadata.sol";
 import { IHyperCoreEquitySource } from "./interfaces/IHyperCoreEquitySource.sol";
 import { IMarketRegistry } from "./interfaces/IMarketRegistry.sol";
@@ -651,7 +652,7 @@ abstract contract CakeVaultAccounting {
 
     function _tryAssetBalance() private view returns (bool ok, uint256 amount) {
         bytes memory data;
-        (ok, data) = _asset.staticcall(abi.encodeCall(IERC20Metadata.balanceOf, (address(this))));
+        (ok, data) = _asset.staticcall(abi.encodeCall(IERC20.balanceOf, (address(this))));
         if (!ok || data.length != 32) return (false, 0);
         amount = abi.decode(data, (uint256));
     }

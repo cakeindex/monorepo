@@ -21,7 +21,7 @@ contract CakeVaultAccountingTest is TestBase {
     CakeVaultAccountingHarness internal vault;
 
     function setUp() public {
-        usdc = new MockERC20(6);
+        usdc = new MockERC20("USD Coin", "USDC", 6);
         source = new MockHyperCoreEquitySource();
         registry = new MockMarketRegistry();
         registry.addPerpDex(0);

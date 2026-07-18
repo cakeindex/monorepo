@@ -1,49 +1,29 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-interface Vm {
-    function etch(address target, bytes calldata newRuntimeBytecode) external;
-    function expectRevert(bytes4 revertData) external;
-    function expectRevert(bytes calldata revertData) external;
-    function prank(address msgSender) external;
-    function roll(uint256 newHeight) external;
-    function startPrank(address msgSender) external;
-    function stopPrank() external;
-    function warp(uint256 newTimestamp) external;
-}
+import { Test } from "forge-std/Test.sol";
 
-abstract contract TestBase {
-    // Foundry's conventional cheatcode handle is intentionally lowercase.
-    // forge-lint: disable-next-line(screaming-snake-case-const)
-    Vm internal constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+/// @notice Shared base for the CAKE contract test suite.
+/// @dev Each issue branch was authored in an isolated worktree without `lib/forge-std`
+/// installed, so this base originally hand-rolled its own `Vm` interface and assertions.
+/// The merged tree does vendor forge-std, so the base now extends `forge-std/Test` and
+/// inherits the full cheatcode surface and assertion set. Only helpers that forge-std does
+/// not provide are declared here.
+abstract contract TestBase is Test {
+    error AssertionUnexpectedSuccess();
+    error AssertionRevertDataTooShort(bytes returnData);
+    error AssertionRevertSelectorFailed(bytes4 actual, bytes4 expected);
 
-    error AssertionFailed();
-    error AssertionEqUint256Failed(uint256 left, uint256 right);
-    error AssertionEqAddressFailed(address left, address right);
-    error AssertionEqBytes32Failed(bytes32 left, bytes32 right);
-    error AssertionEqBytesFailed(bytes left, bytes right);
+    /// @dev Asserts that a low-level call reverted with exactly `expected` as its error selector.
+    function assertRevertSelector(bool success, bytes memory returnData, bytes4 expected)
+        internal
+        pure
+    {
+        if (success) revert AssertionUnexpectedSuccess();
+        if (returnData.length < 4) revert AssertionRevertDataTooShort(returnData);
 
-    function assertTrue(bool condition) internal pure {
-        if (!condition) revert AssertionFailed();
-    }
-
-    function assertFalse(bool condition) internal pure {
-        if (condition) revert AssertionFailed();
-    }
-
-    function assertEq(uint256 left, uint256 right) internal pure {
-        if (left != right) revert AssertionEqUint256Failed(left, right);
-    }
-
-    function assertEq(address left, address right) internal pure {
-        if (left != right) revert AssertionEqAddressFailed(left, right);
-    }
-
-    function assertEq(bytes32 left, bytes32 right) internal pure {
-        if (left != right) revert AssertionEqBytes32Failed(left, right);
-    }
-
-    function assertEq(bytes memory left, bytes memory right) internal pure {
-        if (keccak256(left) != keccak256(right)) revert AssertionEqBytesFailed(left, right);
+        bytes4 actual = bytes4(returnData[0]) | (bytes4(returnData[1]) >> 8)
+            | (bytes4(returnData[2]) >> 16) | (bytes4(returnData[3]) >> 24);
+        if (actual != expected) revert AssertionRevertSelectorFailed(actual, expected);
     }
 }
