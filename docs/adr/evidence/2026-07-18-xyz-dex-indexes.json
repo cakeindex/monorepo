@@ -1,0 +1,27 @@
+{
+  "capturedAt": "2026-07-18T19:21:27Z",
+  "canonicalization": "jq -cS . followed by LF",
+  "request": {"type": "perpDexs"},
+  "mainnet": {
+    "endpoint": "https://api.hyperliquid.xyz/info",
+    "fullResponseSha256": "5e7f7cdefc84de177b83eb3415fc6747d5519c4b7fc4319741c0cf7d2bd16dda",
+    "selectedEntry": {
+      "index": 1,
+      "name": "xyz",
+      "fullName": "XYZ",
+      "deployer": "0x88806a71d74ad0a510b350545c9ae490912f0888",
+      "feeRecipient": "0x9cd0a696c7cbb9d44de99268194cb08e5684e5fe"
+    }
+  },
+  "testnet": {
+    "endpoint": "https://api.hyperliquid-testnet.xyz/info",
+    "fullResponseSha256": "5139d3034a3c78a19a998a9b2a72d4aea4be6d74df5c5d8d66988c1a1c4c6791",
+    "selectedEntry": {
+      "index": 65,
+      "name": "xyz",
+      "fullName": "XYZ",
+      "deployer": "0x7770132f86dd4002d018edd7d348f4a0e4340777",
+      "feeRecipient": "0x23955d36db94d0f25216045f2bcc34dc5e0f326a"
+    }
+  }
+}
