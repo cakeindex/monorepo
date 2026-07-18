@@ -1,49 +1,65 @@
-# HyperEVM adapters
+# CoreWriter rebalancing
 
-This standalone Foundry package contains CAKE's narrow, mockable boundary around HyperCore.
-It is isolated under `contracts/` because the vault and base contract workspace are owned by
-blocking issues #2 and #3.
+`CoreWriterRebalancer` is an abstract coordinator for keeper-driven HyperCore perp rebalances.
+CoreWriter records its immediate Solidity caller as the HyperCore user. A vault can inherit the
+module and call the canonical writer directly, but the combined runtime must remain under EIP-170's
+24,576-byte limit. The intended integration for a larger ERC4626 implementation is a standalone
+coordinator whose `ICoreWriter.sendRawAction` target is a tightly restricted vault forwarding
+function; the vault then calls the canonical writer, and the coordinator's immutable `CORE_ACCOUNT`
+is that vault. Calling the canonical writer directly from a separate coordinator would trade the
+coordinator's account.
 
-## Integration rules
+## Lifecycle
 
-- Deploy `HyperCoreReadAdapter` once and inject it through `IHyperCoreRead` so vault tests can
-  replace the reader.
-- Call `CoreWriterAdapter.queueIocOrder` from vault code as an **internal library call**. Do
-  not put it behind a separately deployed forwarding contract: CoreWriter attributes the
-  action to its immediate caller.
-- Record the returned `ReadContext.l1BlockNumber` before queueing. A successful writer call
-  and `IocOrderQueued` event prove only that the EVM enqueue succeeded.
-- Reconcile a trade only from a balance/position delta returned with
-  `minimumL1Block >= queuedAtL1Block + 1`. A zero delta is ambiguous between delay and later
-  rejection; a partial delta is not completion.
-- The production writer surface intentionally supports only IOC limit-order action ID 1.
-  It has no arbitrary raw-action escape hatch, no GTC/ALO orders, and no invented execution
-  receipt. Transfers/bridging and any future action IDs require a separately reviewed issue.
-- Supported order IDs are deliberately limited to default perps below 10,000 and spot markets
-  from 10,000 through 99,999. HIP-3 perps and outcome assets need an explicit extension.
-- Derive `sizeDecimals` from a fresh `perpAsset` or base-token `tokenMetadata` read. The vault
-  harness rejects a caller hint that does not match metadata. The writer also enforces official
-  lot precision, price tick precision, and the five-significant-figure rule.
-- The vault must be the only path capable of mutating its HyperCore account and must serialize
-  actions globally (or at least per asset). Selected read precompiles expose no authenticated
-  fill/cloid receipt, so an unrelated equal-sized delta cannot otherwise be distinguished.
-- Partial fills update observed exposure immediately for NAV/risk purposes but do not mark the
-  rebalance target complete. Rejection versus continued delay remains indistinguishable onchain.
-- Hyperliquid exposes an L1 block-number precompile but no L1 timestamp precompile. The read
-  context therefore exposes `block.timestamp` explicitly as HyperEVM time in seconds.
+Each attempt receives a unique epoch and an immutable plan hash. The state machine proceeds through
+explicit cancellation, close submission/verification, open submission/verification, and final
+verification phases. A stale, expired, exhausted, manually cancelled, or anomalous attempt enters a
+separate cancellation/verification flow and never advances the completion cooldown.
 
-`HyperCoreSimulator.install` is intended once per fresh Foundry test state. It rejects a second
-controller when simulator code already occupies the global CoreWriter address, avoiding silent
-reuse of storage that `vm.etch` does not clear.
+Keepers call `advanceRebalance(actionBudget)` with a maximum of eight CoreWriter actions per EVM
+transaction. Calls made in the wrong block or after a phase already advanced are safe no-ops. Orders
+are aggressive-but-bounded IOC limits with deterministic nonzero cloids. Reduce-only orders bring
+every exposure to its close target before any non-reduce-only order can increase or flip exposure.
 
-Official-interface provenance and pinned hashes are in
-[`vendor/hyperliquid/UPSTREAM.md`](vendor/hyperliquid/UPSTREAM.md).
+Position and order-size inputs use each perp's native `10^szDecimals` units. CoreWriter order prices
+and sizes use E8 units; the module performs the conversion and rounds price bounds to HyperCore's
+tick/significant-digit rules.
 
-## Checks
+## HyperCore settlement constraint
 
-```bash
-forge fmt --check
-forge build
-forge lint
-forge test -vv
-```
+The official CoreWriter only enqueues an action. HyperCore executes it later and can reject or
+partially fill it without returning an EVM result. The official read precompiles expose positions,
+prices, market metadata, and the L1 block number, but do **not** expose open orders, cloid status,
+fills, rejects, or pending writer actions.
+
+The module therefore uses only IOC orders, allows one in-flight action per leg, waits a two-times
+safety window over the plan's confirmation delay (at least ten L1 blocks), then recomputes the
+residual from the authoritative position precompile. Every known cloid cancellation is submitted
+twice before that safety window starts. The vault integration must be the only authority capable of
+originating orders for its HyperCore account and must configure a confirmation delay whose doubled
+window exceeds the network's maximum writer settlement delay. Hyperliquid does not currently
+document such a maximum, so this is a deployment assumption rather than a protocol guarantee.
+Arbitrary external resting orders cannot be enumerated or proven absent on-chain with HyperCore's
+currently documented precompiles.
+
+CoreWriter order actions also contain no expiry field. The plan deadline prevents new submissions
+and completion after expiry, but cannot stop an already-enqueued action from executing later. Safe
+production operation therefore depends on the same settlement-bound assumption and must stop
+starting plans with enough time for the full safety window.
+
+Canonical interfaces and timing are documented by Hyperliquid in
+[Interacting with HyperCore](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm/interacting-with-hypercore)
+and
+[Interaction timings](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm/interaction-timings).
+
+## Vault integration hooks
+
+An inheriting vault supplies four narrow hooks:
+
+- authorization for starting and manually cancelling an attempt;
+- validation of a finalized governance plan's epoch/hash;
+- a continuing validity check that aborts superseded plans; and
+- fee/reward accounting, invoked once only after a completed epoch is re-read and verified.
+
+The deterministic test simulator models queued execution, cancellation ordering, partial fills,
+rejects, dropped/delayed actions, unavailable markets, read failures, and writer failures.
