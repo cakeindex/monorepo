@@ -4,21 +4,27 @@
   "private": true,
   "packageManager": "bun@1.3.0",
   "workspaces": [
-    "workers/*"
+    "contracts",
+    "frontend"
   ],
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "build": "turbo run build",
-    "cf-typegen": "turbo run cf-typegen",
-    "deploy": "turbo run deploy",
+    "cf-typegen": "turbo run cf-typegen --filter=www-cakeindex",
+    "contracts:install": "bash scripts/install-contract-dependencies.sh",
+    "deploy": "turbo run deploy --filter=www-cakeindex",
     "dev": "turbo run dev",
+    "format": "prettier --write . && forge fmt --root contracts",
+    "format:check": "prettier --check . && forge fmt --check --root contracts",
     "lint": "turbo run lint",
-    "preview": "turbo run preview",
+    "preview": "turbo run preview --filter=www-cakeindex",
+    "test": "turbo run test",
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
+    "prettier": "3.9.5",
     "turbo": "2.10.5"
   },
   "trustedDependencies": [

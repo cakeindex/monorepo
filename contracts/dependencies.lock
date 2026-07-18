@@ -1,0 +1,5 @@
+# scope directory repository revision
+root forge-std foundry-rs/forge-std bf647bd6046f2f7da30d0c2bf435e5c76a780c1b
+root openzeppelin-contracts OpenZeppelin/openzeppelin-contracts 5fd1781b1454fd1ef8e722282f86f9293cacf256
+root hyper-evm-lib hyperliquid-dev/hyper-evm-lib b7bda146077f59f5e0c55074b737b5d70ed4b975
+hyper-evm-lib openzeppelin-contracts OpenZeppelin/openzeppelin-contracts c64a1edb67b6e3f4a15cca8909c9482ad33a02b0

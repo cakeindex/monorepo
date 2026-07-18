@@ -3,29 +3,26 @@
   "name": "www-cakeindex",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-07-17",
-  "compatibility_flags": [
-    "nodejs_compat",
-    "global_fetch_strictly_public"
-  ],
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
   },
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "www-cakeindex"
-    }
+      "service": "www-cakeindex",
+    },
   ],
   "routes": [
     {
       "pattern": "cakeindex.com",
-      "custom_domain": true
-    }
+      "custom_domain": true,
+    },
   ],
   "workers_dev": false,
   "observability": {
-    "enabled": true
+    "enabled": true,
   },
-  "upload_source_maps": true
+  "upload_source_maps": true,
 }
