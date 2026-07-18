@@ -8,7 +8,7 @@ libs = ["lib"]
 
 auto_detect_solc = false
 auto_detect_remappings = false
-solc_version = "0.8.26"
+solc_version = "0.8.28"
 evm_version = "cancun"
 
 optimizer = true
