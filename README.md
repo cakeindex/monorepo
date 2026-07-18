@@ -1,15 +1,15 @@
 # $CAKE
 
-Turborepo monorepo for the $CAKE Cloudflare Workers application.
+Turborepo monorepo for the $CAKE web application and Cloudflare Workers.
 
 ## Workspace
 
-- `workers/www-cakeindex`: Next.js 16 application deployed through the OpenNext Cloudflare adapter as the `www-cakeindex` Worker.
+- `frontend`: Next.js 15 application deployed through the OpenNext Cloudflare adapter as the `www-cakeindex` Worker.
 - Production custom domain: `cakeindex.com`.
 
 ## Requirements
 
-- Node.js 20.9 or newer
+- Node.js 22 or newer
 - Bun 1.3.0 or newer
 - A Cloudflare account containing an active `cakeindex.com` zone
 
@@ -31,9 +31,9 @@ bun run preview
 Authenticate Wrangler and deploy from the repository root:
 
 ```bash
-cd workers/www-cakeindex
+cd frontend
 bunx wrangler whoami
-cd ../..
+cd ..
 bun run deploy
 ```
 
