@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+contracts/lib/
 
 # Turborepo
 .turbo/
@@ -8,16 +9,32 @@ node_modules/
 .next/
 out/
 *.tsbuildinfo
+next-env.d.ts
 
 # OpenNext / Cloudflare
 .open-next/
 .wrangler/
 .dev.vars
+.dev.vars.*
+cloudflare-env.d.ts
+
+# Foundry
+contracts/cache/
+contracts/out/
+contracts/broadcast/
+
+# Coverage
+coverage/
+lcov.info
 
 # Environment files
 .env
 .env.*
 !.env.example
+
+# Private keys and certificates
+*.key
+*.pem
 
 # Logs and local tooling
 *.log

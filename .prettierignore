@@ -1,0 +1,12 @@
+.next/
+.open-next/
+.turbo/
+.wrangler/
+bun.lock
+contracts/cache/
+contracts/lib/
+contracts/out/
+coverage/
+node_modules/
+cloudflare-env.d.ts
+next-env.d.ts

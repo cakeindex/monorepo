@@ -1,10 +1,17 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
+  "globalPassThroughEnv": [
+    "CLOUDFLARE_ACCOUNT_ID",
+    "CLOUDFLARE_API_TOKEN",
+    "FOUNDRY_SOLC",
+    "WRANGLER_LOG_PATH",
+    "WRANGLER_REGISTRY_PATH"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "outputs": [".next/**", "!.next/cache/**", "out/**"]
     },
     "cf-typegen": {
       "cache": false,
@@ -24,6 +31,7 @@
       "cache": false,
       "persistent": true
     },
+    "test": {},
     "typecheck": {
       "dependsOn": ["^typecheck"],
       "outputs": ["tsconfig.tsbuildinfo"]

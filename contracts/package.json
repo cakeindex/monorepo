@@ -1,0 +1,11 @@
+{
+  "name": "@cakeindex/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "forge build --sizes",
+    "lint": "forge fmt --check",
+    "test": "forge test",
+    "test:gas": "forge test --gas-report"
+  }
+}

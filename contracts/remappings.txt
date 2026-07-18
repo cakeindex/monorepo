@@ -1,0 +1,4 @@
+lib/hyper-evm-lib/:@openzeppelin/contracts/=lib/hyper-evm-lib/lib/openzeppelin-contracts/contracts/
+@hyper-evm-lib/=lib/hyper-evm-lib/
+@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/
+forge-std/=lib/forge-std/src/
