@@ -1,0 +1,144 @@
+name: Contracts
+
+on:
+  pull_request:
+    paths:
+      - "contracts/**"
+      - "foundry.toml"
+      - ".gas-snapshot"
+      - ".github/workflows/contracts.yml"
+  push:
+    branches: [main]
+    paths:
+      - "contracts/**"
+      - "foundry.toml"
+      - ".gas-snapshot"
+      - ".github/workflows/contracts.yml"
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+    inputs:
+      run_hyperevm_fork:
+        description: "Run the isolated pinned-block HyperEVM fork smoke"
+        required: false
+        default: false
+        type: boolean
+      hyperevm_fork_block:
+        description: "Pinned HyperEVM testnet block"
+        required: false
+        default: "59210892"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FOUNDRY_PROFILE: ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.5.1
+
+      - name: Check formatting
+        run: forge fmt --check
+
+      - name: Build and report contract sizes
+        run: |
+          set -o pipefail
+          forge build --sizes 2>&1 | tee contract-sizes.txt
+
+      - name: Run deterministic unit, fuzz, adversarial, simulator, and gas tests
+        run: forge test --no-match-contract 'ProtocolInvariantTest|HyperEvmForkSmokeTest' --junit > test-results.xml
+
+      - name: Run stateful invariant campaign and publish settings
+        run: |
+          set -o pipefail
+          forge config --json > foundry-config.json
+          forge test --match-contract ProtocolInvariantTest -vv 2>&1 | tee invariant-report.txt
+
+      - name: Check deterministic gas snapshot
+        run: forge snapshot --check .gas-snapshot --match-contract CakeGasTest
+
+      - name: Generate LCOV coverage
+        env:
+          FOUNDRY_PROFILE: default
+        run: |
+          mkdir -p coverage
+          forge coverage --no-match-contract 'ProtocolInvariantTest|HyperEvmForkSmokeTest' --no-match-coverage 'contracts/test/(unit|adversarial|integration|gas|fork|invariant|utils)/' --report lcov --report-file coverage/lcov.info
+
+      - name: Publish contract evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-evidence
+          if-no-files-found: error
+          include-hidden-files: true
+          path: |
+            .gas-snapshot
+            contract-sizes.txt
+            coverage/lcov.info
+            foundry-config.json
+            invariant-report.txt
+            test-results.xml
+            contracts/cache/invariant/failures/**
+
+  nightly-invariants:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      FOUNDRY_PROFILE: nightly
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.5.1
+      - name: Run extended deterministic invariant campaign
+        run: |
+          set -o pipefail
+          forge config --json > foundry-config.json
+          forge test --match-contract ProtocolInvariantTest -vv 2>&1 | tee invariant-report.txt
+      - name: Publish nightly invariant evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-invariant-evidence
+          path: |
+            foundry-config.json
+            invariant-report.txt
+            contracts/cache/invariant/failures/**
+
+  hyperevm-fork-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_hyperevm_fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FOUNDRY_PROFILE: smoke
+      RUN_HYPEREVM_FORK: "true"
+      HYPEREVM_RPC_URL: ${{ secrets.HYPEREVM_RPC_URL }}
+      HYPEREVM_FORK_BLOCK: ${{ inputs.hyperevm_fork_block }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.5.1
+      - name: Validate pinned fork configuration
+        run: |
+          if [[ -z "$HYPEREVM_RPC_URL" ]]; then
+            echo "HYPEREVM_RPC_URL secret is required" >&2
+            exit 1
+          fi
+          if [[ ! "$HYPEREVM_FORK_BLOCK" =~ ^[1-9][0-9]*$ ]]; then
+            echo "HYPEREVM_FORK_BLOCK must be a positive pinned block number" >&2
+            exit 1
+          fi
+      - name: Run isolated pinned-block smoke
+        run: forge test -vv

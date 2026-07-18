@@ -4,17 +4,57 @@ test = "contracts/test"
 script = "contracts/script"
 out = "contracts/out"
 cache_path = "contracts/cache"
-solc_version = "0.8.28"
+libs = []
+solc = "0.8.28"
 evm_version = "cancun"
 optimizer = true
-optimizer_runs = 200
-via_ir = true
+optimizer_runs = 10_000
 bytecode_hash = "none"
 cbor_metadata = false
+deny = "never"
+gas_reports = ["ProtocolHarness", "AllocationPlannerHarness"]
+fs_permissions = [{ access = "read", path = "./" }]
 
-[fmt]
-line_length = 120
-tab_width = 4
-bracket_spacing = false
-int_types = "long"
-quote_style = "double"
+[lint]
+# ABI-standard lowercase getters and casts guarded by explicit bounds are intentional.
+exclude_lints = ["screaming-snake-case-const", "screaming-snake-case-immutable", "unsafe-typecast"]
+
+[profile.default.fuzz]
+runs = 1_000
+max_test_rejects = 65_536
+seed = "0x43414b45"
+
+[profile.default.invariant]
+runs = 256
+depth = 128
+fail_on_revert = true
+call_override = false
+dictionary_weight = 80
+include_storage = true
+include_push_bytes = true
+shrink_run_limit = 5_000
+show_metrics = true
+failure_persist_dir = "contracts/cache/invariant"
+
+[profile.ci]
+verbosity = 3
+
+[profile.ci.fuzz]
+runs = 2_000
+seed = "0x43414b455f4349"
+
+[profile.ci.invariant]
+runs = 512
+depth = 256
+fail_on_revert = true
+
+[profile.nightly.fuzz]
+runs = 20_000
+
+[profile.nightly.invariant]
+runs = 2_000
+depth = 512
+fail_on_revert = true
+
+[profile.smoke]
+test = "contracts/test/fork"
