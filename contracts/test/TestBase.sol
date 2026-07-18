@@ -1,78 +1,49 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.28;
+pragma solidity 0.8.28;
 
 interface Vm {
+    function etch(address target, bytes calldata newRuntimeBytecode) external;
+    function expectRevert(bytes4 revertData) external;
+    function expectRevert(bytes calldata revertData) external;
+    function prank(address msgSender) external;
+    function roll(uint256 newHeight) external;
+    function startPrank(address msgSender) external;
+    function stopPrank() external;
     function warp(uint256 newTimestamp) external;
-
-    function prank(address sender) external;
 }
 
 abstract contract TestBase {
+    // Foundry's conventional cheatcode handle is intentionally lowercase.
+    // forge-lint: disable-next-line(screaming-snake-case-const)
     Vm internal constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
 
     error AssertionFailed();
-    error AssertionEqUint(uint256 left, uint256 right);
-    error AssertionEqInt(int256 left, int256 right);
-    error AssertionEqBytes32(bytes32 left, bytes32 right);
-    error AssertionEqBool(bool left, bool right);
-    error AssertionWrongSelector(bytes4 actual, bytes4 expected);
+    error AssertionEqUint256Failed(uint256 left, uint256 right);
+    error AssertionEqAddressFailed(address left, address right);
+    error AssertionEqBytes32Failed(bytes32 left, bytes32 right);
+    error AssertionEqBytesFailed(bytes left, bytes right);
 
-    function assertTrue(bool value) internal pure {
-        if (!value) revert AssertionFailed();
+    function assertTrue(bool condition) internal pure {
+        if (!condition) revert AssertionFailed();
     }
 
-    function assertFalse(bool value) internal pure {
-        if (value) revert AssertionFailed();
+    function assertFalse(bool condition) internal pure {
+        if (condition) revert AssertionFailed();
     }
 
     function assertEq(uint256 left, uint256 right) internal pure {
-        if (left != right) revert AssertionEqUint(left, right);
+        if (left != right) revert AssertionEqUint256Failed(left, right);
     }
 
-    function assertEq(int256 left, int256 right) internal pure {
-        if (left != right) revert AssertionEqInt(left, right);
+    function assertEq(address left, address right) internal pure {
+        if (left != right) revert AssertionEqAddressFailed(left, right);
     }
 
     function assertEq(bytes32 left, bytes32 right) internal pure {
-        if (left != right) revert AssertionEqBytes32(left, right);
+        if (left != right) revert AssertionEqBytes32Failed(left, right);
     }
 
-    function assertEq(bool left, bool right) internal pure {
-        if (left != right) revert AssertionEqBool(left, right);
-    }
-
-    function assertLe(uint256 left, uint256 right) internal pure {
-        if (left > right) revert AssertionFailed();
-    }
-
-    function assertLt(uint256 left, uint256 right) internal pure {
-        if (left >= right) revert AssertionFailed();
-    }
-
-    function assertGt(uint256 left, uint256 right) internal pure {
-        if (left <= right) revert AssertionFailed();
-    }
-
-    function assertRevertSelector(bool success, bytes memory returnData, bytes4 expected)
-        internal
-        pure
-    {
-        if (success || returnData.length < 4) revert AssertionFailed();
-        bytes4 actual;
-        assembly ("memory-safe") {
-            actual := mload(add(returnData, 0x20))
-        }
-        if (actual != expected) revert AssertionWrongSelector(actual, expected);
-    }
-
-    function bound(uint256 value, uint256 minimum, uint256 maximum)
-        internal
-        pure
-        returns (uint256)
-    {
-        if (minimum > maximum) revert AssertionFailed();
-        if (value >= minimum && value <= maximum) return value;
-        uint256 size = maximum - minimum + 1;
-        return minimum + (value % size);
+    function assertEq(bytes memory left, bytes memory right) internal pure {
+        if (keccak256(left) != keccak256(right)) revert AssertionEqBytesFailed(left, right);
     }
 }
