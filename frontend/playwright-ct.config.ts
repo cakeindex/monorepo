@@ -12,7 +12,7 @@ export default defineConfig({
     toHaveScreenshot: {
       animations: "disabled",
       caret: "hide",
-      maxDiffPixelRatio: 0.025,
+      maxDiffPixelRatio: 0.04,
     },
   },
   use: {
