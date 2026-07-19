@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity 0.8.26;
+pragma solidity 0.8.28;
 
 /// @notice Canonical constructor and deployment-manifest types used only at the integration seam.
 library DeploymentTypes {
@@ -72,27 +72,63 @@ library DeploymentTypes {
     }
 
     function hashAsset(AssetConfig memory assetConfig) internal pure returns (bytes32) {
-        bytes32 identityHash = keccak256(
+        // Identity and risk preimages are built in separate frames to stay within stack limits
+        // under the repository-wide non-via-IR profile. Both encodings are unchanged.
+        return keccak256(
             abi.encode(
-                assetConfig.id,
-                assetConfig.layer,
-                assetConfig.perpDexIndex,
-                assetConfig.perpIndex,
-                assetConfig.readPerpIndex,
-                assetConfig.actionAssetId,
-                assetConfig.marginTableId,
-                assetConfig.sizeDecimals,
-                assetConfig.maxPriceDecimals,
-                assetConfig.venueMaxLeverage,
-                assetConfig.marginMode,
-                assetConfig.onlyIsolated,
-                assetConfig.isDelisted,
-                keccak256(bytes(assetConfig.displayName)),
-                keccak256(bytes(assetConfig.symbol)),
-                keccak256(bytes(assetConfig.venueSymbol))
+                ASSET_HASH_DOMAIN,
+                _identityHash(assetConfig),
+                assetConfig.initialTargetWeightBps,
+                _riskHash(assetConfig)
             )
         );
-        bytes32 riskHash = keccak256(
+    }
+
+    /// @dev Mirrors the identity preimage field-for-field. Every member is a static value type,
+    /// so `abi.encode(AssetIdentity)` is byte-identical to encoding the members individually -
+    /// this only moves them off the stack to stay within depth limits without via-IR.
+    struct AssetIdentity {
+        uint16 id;
+        uint8 layer;
+        uint8 perpDexIndex;
+        uint16 perpIndex;
+        uint32 readPerpIndex;
+        uint32 actionAssetId;
+        uint32 marginTableId;
+        uint8 sizeDecimals;
+        uint8 maxPriceDecimals;
+        uint8 venueMaxLeverage;
+        uint8 marginMode;
+        bool onlyIsolated;
+        bool isDelisted;
+        bytes32 displayNameHash;
+        bytes32 symbolHash;
+        bytes32 venueSymbolHash;
+    }
+
+    function _identityHash(AssetConfig memory assetConfig) private pure returns (bytes32) {
+        AssetIdentity memory identity;
+        identity.id = assetConfig.id;
+        identity.layer = assetConfig.layer;
+        identity.perpDexIndex = assetConfig.perpDexIndex;
+        identity.perpIndex = assetConfig.perpIndex;
+        identity.readPerpIndex = assetConfig.readPerpIndex;
+        identity.actionAssetId = assetConfig.actionAssetId;
+        identity.marginTableId = assetConfig.marginTableId;
+        identity.sizeDecimals = assetConfig.sizeDecimals;
+        identity.maxPriceDecimals = assetConfig.maxPriceDecimals;
+        identity.venueMaxLeverage = assetConfig.venueMaxLeverage;
+        identity.marginMode = assetConfig.marginMode;
+        identity.onlyIsolated = assetConfig.onlyIsolated;
+        identity.isDelisted = assetConfig.isDelisted;
+        identity.displayNameHash = keccak256(bytes(assetConfig.displayName));
+        identity.symbolHash = keccak256(bytes(assetConfig.symbol));
+        identity.venueSymbolHash = keccak256(bytes(assetConfig.venueSymbol));
+        return keccak256(abi.encode(identity));
+    }
+
+    function _riskHash(AssetConfig memory assetConfig) private pure returns (bytes32) {
+        return keccak256(
             abi.encode(
                 assetConfig.maxAbsWeightBps,
                 assetConfig.minLeverageBps,
@@ -101,7 +137,6 @@ library DeploymentTypes {
                 assetConfig.enabled
             )
         );
-        return keccak256(abi.encode(ASSET_HASH_DOMAIN, identityHash, assetConfig.initialTargetWeightBps, riskHash));
     }
 
     function hashAssets(AssetConfig[] memory assets) internal pure returns (bytes32 rollingHash) {

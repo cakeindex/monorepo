@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity 0.8.26;
+pragma solidity 0.8.28;
 
 /// @notice CREATE2 helpers for the canonical deterministic deployment proxy at `0x4e59...`.
 library DeterministicDeployment {

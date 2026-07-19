@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity 0.8.26;
+pragma solidity 0.8.28;
 
 /// @notice Test implementation of the canonical 0x4e59 raw `salt || initCode` interface.
 contract MockDeterministicFactory {

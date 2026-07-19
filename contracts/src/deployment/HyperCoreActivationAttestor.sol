@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity 0.8.26;
+pragma solidity 0.8.28;
 
 /// @notice Records HyperCore account-existence observations in ordinary, receipt-backed EVM logs.
 /// @dev HyperCore read precompiles are raw-ABI endpoints: calldata contains ABI-encoded arguments without a selector.

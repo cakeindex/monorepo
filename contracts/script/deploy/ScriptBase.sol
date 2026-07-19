@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity 0.8.26;
+pragma solidity 0.8.28;
 
 /// @dev Narrow subset of Foundry's documented cheatcode ABI used by deployment scripts.
 /// Keeping this local makes the scripts compile before the forge-std dependency from issue #3 lands.

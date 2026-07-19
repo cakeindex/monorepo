@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity 0.8.26;
+pragma solidity 0.8.28;
 
 import { CanonicalDeploymentAssets } from "../script/deploy/CanonicalDeploymentAssets.sol";
 import { DeploymentTypes } from "../script/deploy/DeploymentTypes.sol";
@@ -191,7 +191,10 @@ contract LocalDeploymentSmokeTest is TestBase {
             uint8 status
         )
     {
-        (owner, receiver, shares, remainingShares, minAssets, remainingMinAssets, claimableAssets, deadline, status) =
+        // Split across two reads: destructuring all nine members at once exceeds the stack
+        // depth limit under the repository-wide non-via-IR profile.
+        (owner, receiver, shares, remainingShares,,,,,) = vault.withdrawalRequests(requestId);
+        (,,,, minAssets, remainingMinAssets, claimableAssets, deadline, status) =
             vault.withdrawalRequests(requestId);
     }
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity 0.8.26;
+pragma solidity 0.8.28;
 
 /// @notice Narrow read interface to the canonical registry delivered by blocked issue #5.
 /// @dev The tuple layout intentionally mirrors that registry's public `getAsset(uint16)` ABI.
