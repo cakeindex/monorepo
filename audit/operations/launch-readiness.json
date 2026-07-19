@@ -1,0 +1,146 @@
+{
+  "$schema": "./launch-readiness.schema.json",
+  "schema_version": "1.0.0",
+  "not_an_approval": true,
+  "launch_decision": "blocked",
+  "requested_gate": "mainnet-canary",
+  "scope_commit": null,
+  "deployment": {
+    "network": null,
+    "chain_id": null,
+    "deployment_id": null
+  },
+  "significant_tvl": {
+    "enabled": false,
+    "definition": null,
+    "guard_address": null,
+    "current_operational_epoch": null,
+    "proposed_operational_epoch": null,
+    "proposed_limit": {
+      "value": null,
+      "risk_approved_maximum": null,
+      "accounting_asset": null,
+      "decimals": null,
+      "unit": null
+    },
+    "configuration": null,
+    "execution_payload": null,
+    "encoding_verification": null,
+    "approval_evidence": [],
+    "activation_plan_evidence": []
+  },
+  "controls": {
+    "audit_scope_frozen": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "The final audit scope commit and package have not been pinned."
+    },
+    "reproducible_build_and_tests": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "Independent reproduction evidence has not been recorded."
+    },
+    "findings_reconciled": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "Static analysis, manual review, professional audit, and final-commit retests are incomplete."
+    },
+    "source_verified": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "No production deployment or explorer verification evidence is recorded."
+    },
+    "governance_multisig": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "Production multisig membership, threshold, and role assignment are unset."
+    },
+    "governance_timelock": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "Production timelock configuration and role wiring are unset."
+    },
+    "conservative_caps": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "Cap values, rationale, units, and independent approval are unset."
+    },
+    "keepers_redundant_and_funded": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "Keeper identities, failure-domain independence, failover test, and fee runway are unset."
+    },
+    "monitoring_and_alerts": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "Production signals, thresholds, routes, responders, and alert tests are unset."
+    },
+    "incident_response": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "The runbook is a template and has not been assigned, approved, or exercised."
+    },
+    "withdrawal_drill": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "No release-deployment withdrawal drill has been recorded."
+    },
+    "professional_audit": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "No independent professional audit completion is documented."
+    },
+    "significant_tvl_approval": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "Significant-TVL limits remain disabled; the definition, audit completion, and authorization are missing."
+    },
+    "canary_plan": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "Canary duration, caps, owners, entry criteria, and exit criteria are unset."
+    },
+    "canary_exit": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "No completed canary observation record or separately authorized exit review exists; this is expected to remain missing at the mainnet-canary gate."
+    },
+    "recovery_and_withdraw_only": {
+      "status": "missing",
+      "owner": null,
+      "verified_at": null,
+      "evidence": [],
+      "notes": "Deployment-specific recovery actions and withdraw-only capability have not been mapped or drilled."
+    }
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cakeindex.example/audit/findings/register.schema.json",
+  "title": "CAKE audit findings register",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "package_status",
+    "not_an_approval",
+    "audit_scope_commit",
+    "review_runs",
+    "findings"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": "1.0.0" },
+    "package_status": {
+      "enum": ["blocked", "in_review", "candidate"],
+      "description": "A workflow state only; candidate is not a launch approval."
+    },
+    "not_an_approval": { "const": true },
+    "audit_scope_commit": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "review_runs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/reviewRun" }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "nullableNonEmptyString": {
+      "oneOf": [
+        { "$ref": "#/$defs/nonEmptyString" },
+        { "type": "null" }
+      ]
+    },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "nullableCommit": {
+      "oneOf": [
+        { "$ref": "#/$defs/commit" },
+        { "type": "null" }
+      ]
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "nullableTimestamp": {
+      "oneOf": [
+        { "$ref": "#/$defs/timestamp" },
+        { "type": "null" }
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "$ref": "#/$defs/nonEmptyString" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "reviewRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "owner",
+        "scope_commit",
+        "scope",
+        "method",
+        "started_at",
+        "completed_at",
+        "evidence",
+        "notes"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+        "kind": {
+          "enum": [
+            "static_analysis",
+            "manual_review",
+            "professional_audit",
+            "test_review",
+            "operational_review"
+          ]
+        },
+        "status": {
+          "enum": ["not_run", "running", "completed", "failed", "blocked"]
+        },
+        "owner": { "$ref": "#/$defs/nullableNonEmptyString" },
+        "scope_commit": { "$ref": "#/$defs/nullableCommit" },
+        "scope": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" },
+          "uniqueItems": true
+        },
+        "method": { "$ref": "#/$defs/nullableNonEmptyString" },
+        "started_at": { "$ref": "#/$defs/nullableTimestamp" },
+        "completed_at": { "$ref": "#/$defs/nullableTimestamp" },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/artifact" }
+        },
+        "notes": { "$ref": "#/$defs/nullableNonEmptyString" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "completed" } } },
+          "then": {
+            "properties": {
+              "owner": { "$ref": "#/$defs/nonEmptyString" },
+              "scope_commit": { "$ref": "#/$defs/commit" },
+              "scope": { "minItems": 1 },
+              "method": { "$ref": "#/$defs/nonEmptyString" },
+              "started_at": { "$ref": "#/$defs/timestamp" },
+              "completed_at": { "$ref": "#/$defs/timestamp" },
+              "evidence": { "minItems": 1 }
+            }
+          }
+        }
+      ]
+    },
+    "retest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "commit",
+        "performed_at",
+        "performed_by",
+        "method",
+        "evidence"
+      ],
+      "properties": {
+        "outcome": { "enum": ["pending", "passed", "failed", "invalidated"] },
+        "commit": { "$ref": "#/$defs/nullableCommit" },
+        "performed_at": { "$ref": "#/$defs/nullableTimestamp" },
+        "performed_by": { "$ref": "#/$defs/nullableNonEmptyString" },
+        "method": { "$ref": "#/$defs/nullableNonEmptyString" },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/artifact" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "outcome": { "enum": ["passed", "failed"] } } },
+          "then": {
+            "properties": {
+              "commit": { "$ref": "#/$defs/commit" },
+              "performed_at": { "$ref": "#/$defs/timestamp" },
+              "performed_by": { "$ref": "#/$defs/nonEmptyString" },
+              "method": { "$ref": "#/$defs/nonEmptyString" },
+              "evidence": { "minItems": 1 }
+            }
+          }
+        }
+      ]
+    },
+    "riskAcceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authority", "scope", "rationale", "recorded_at", "review_by", "evidence"],
+      "properties": {
+        "authority": { "$ref": "#/$defs/nullableNonEmptyString" },
+        "scope": { "$ref": "#/$defs/nullableNonEmptyString" },
+        "rationale": { "$ref": "#/$defs/nullableNonEmptyString" },
+        "recorded_at": { "$ref": "#/$defs/nullableTimestamp" },
+        "review_by": { "$ref": "#/$defs/nullableTimestamp" },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/artifact" }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source_run_ids",
+        "external_references",
+        "title",
+        "summary",
+        "severity",
+        "owner",
+        "status",
+        "affected_components",
+        "observed_commit",
+        "opened_at",
+        "updated_at",
+        "evidence",
+        "remediation",
+        "retest",
+        "duplicate_of",
+        "risk_acceptance",
+        "notes"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9_-]+-[0-9]+$" },
+        "source_run_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "external_references": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" },
+          "uniqueItems": true
+        },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "summary": { "$ref": "#/$defs/nonEmptyString" },
+        "severity": {
+          "enum": ["untriaged", "critical", "high", "medium", "low", "informational"]
+        },
+        "owner": { "$ref": "#/$defs/nullableNonEmptyString" },
+        "status": {
+          "enum": [
+            "triage_pending",
+            "open",
+            "remediation_planned",
+            "in_progress",
+            "ready_for_retest",
+            "retest_failed",
+            "resolved",
+            "accepted_risk",
+            "duplicate"
+          ]
+        },
+        "affected_components": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "observed_commit": { "$ref": "#/$defs/commit" },
+        "opened_at": { "$ref": "#/$defs/timestamp" },
+        "updated_at": { "$ref": "#/$defs/timestamp" },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/artifact" },
+          "minItems": 1
+        },
+        "remediation": { "$ref": "#/$defs/nullableNonEmptyString" },
+        "retest": {
+          "oneOf": [
+            { "$ref": "#/$defs/retest" },
+            { "type": "null" }
+          ]
+        },
+        "duplicate_of": { "$ref": "#/$defs/nullableNonEmptyString" },
+        "risk_acceptance": {
+          "oneOf": [
+            { "$ref": "#/$defs/riskAcceptance" },
+            { "type": "null" }
+          ]
+        },
+        "notes": { "$ref": "#/$defs/nullableNonEmptyString" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "resolved" } } },
+          "then": {
+            "properties": {
+              "severity": { "not": { "const": "untriaged" } },
+              "owner": { "$ref": "#/$defs/nonEmptyString" },
+              "remediation": { "$ref": "#/$defs/nonEmptyString" },
+              "retest": {
+                "allOf": [
+                  { "$ref": "#/$defs/retest" },
+                  { "properties": { "outcome": { "const": "passed" } } }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "duplicate" } } },
+          "then": {
+            "properties": {
+              "duplicate_of": { "$ref": "#/$defs/nonEmptyString" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "accepted_risk" } } },
+          "then": {
+            "properties": {
+              "severity": { "enum": ["medium", "low", "informational"] },
+              "owner": { "$ref": "#/$defs/nonEmptyString" },
+              "risk_acceptance": {
+                "allOf": [
+                  { "$ref": "#/$defs/riskAcceptance" },
+                  {
+                    "properties": {
+                      "authority": { "$ref": "#/$defs/nonEmptyString" },
+                      "scope": { "$ref": "#/$defs/nonEmptyString" },
+                      "rationale": { "$ref": "#/$defs/nonEmptyString" },
+                      "recorded_at": { "$ref": "#/$defs/timestamp" },
+                      "review_by": { "$ref": "#/$defs/timestamp" },
+                      "evidence": { "minItems": 1 }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

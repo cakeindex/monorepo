@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "capturedFromCommit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+  "manifests": [
+    {
+      "path": "package.json",
+      "sha256": "e7c9f7ea3e24b38fb5569fe445f0b96085ca622f58e93409669983a5ce4bbab9",
+      "covers": "Workspace definition, package-manager pin, scripts, trusted install dependencies, and root development dependencies"
+    },
+    {
+      "path": "workers/www-cakeindex/package.json",
+      "sha256": "85fb2661b477abee61a2e3a53a87eaf439118c8954349ccf27572b4ff3c88207",
+      "covers": "Current web workspace direct runtime and development dependencies"
+    }
+  ],
+  "lockfiles": [
+    {
+      "path": "bun.lock",
+      "sha256": "9a66aca7d49a841932617d8e7c9c63e772a0106c17b21b31d8ae62ed7bb278ee",
+      "covers": "JavaScript workspace direct and transitive dependencies"
+    }
+  ],
+  "toolchain": {
+    "packageManager": "bun@1.3.0",
+    "turbo": "2.10.5",
+    "nodeConstraint": ">=20.9.0",
+    "observedFoundry": "1.5.1-stable (b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2)",
+    "observedStandaloneSolc": "0.8.19+commit.7dd6d404",
+    "contractToolchainStatus": "not-configured"
+  },
+  "workspaceDirectDependencies": {
+    "root": {
+      "devDependencies": {
+        "turbo": "2.10.5"
+      }
+    },
+    "workers/www-cakeindex": {
+      "dependencies": {
+        "@opennextjs/cloudflare": "1.20.1",
+        "next": "16.2.10",
+        "rclone.js": "0.6.6",
+        "react": "19.2.7",
+        "react-dom": "19.2.7"
+      },
+      "devDependencies": {
+        "@types/node": "26.1.1",
+        "@types/react": "19.2.17",
+        "@types/react-dom": "19.2.3",
+        "eslint": "9.39.5",
+        "eslint-config-next": "16.2.10",
+        "typescript": "6.0.3",
+        "wrangler": "4.112.0"
+      }
+    }
+  },
+  "protocolDependencies": [],
+  "protocolDependencyStatus": "blocked-until-contract-workspace-exists",
+  "captureRule": "The final audit package must regenerate this manifest from the final commit and must match every committed lockfile hash. Locally installed tools are observations only and do not pin the contract build."
+}

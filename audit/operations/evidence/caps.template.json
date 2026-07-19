@@ -1,0 +1,68 @@
+{
+  "$schema": "../control-evidence.schema.json",
+  "schema_version": "1.0.0",
+  "record_id": "TEMPLATE-caps",
+  "record_type": "caps",
+  "template": true,
+  "status": "draft",
+  "not_an_approval": true,
+  "subject": {
+    "commit": null,
+    "network": null,
+    "chain_id": null,
+    "deployment_id": null,
+    "addresses": []
+  },
+  "owner": null,
+  "collected_at": null,
+  "collected_by": null,
+  "verified_at": null,
+  "verified_by": null,
+  "expires_at": null,
+  "evidence": [],
+  "assertions": [
+    {
+      "id": "asset-manifest-match",
+      "description": "Every enabled asset, identifier, decimals, ordering, risk classification, and applicable exposure dimension matches the approved audit asset manifest.",
+      "expected": "Exact asset-manifest reconciliation",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "cap-schedule-explicit",
+      "description": "Deposit, mint, total exposure, per-asset, allocation, rebalance, fee, and other safety caps applicable to the implementation have explicit raw values, units, decimals, comparison semantics, and boundary behavior.",
+      "expected": "Complete unambiguous cap schedule with no inherited or implicit default",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "conservative-rationale-approved",
+      "description": "Each initial cap has downside/liquidity/operational analysis and an immutable independent approval for the exact deployment value.",
+      "expected": "Approved conservative rationale for every configured cap",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "onchain-values-match",
+      "description": "Independently queried on-chain cap and allowlist state exactly matches the approved schedule at a finalized block.",
+      "expected": "No deployed cap, unit, decimal, asset, or allowlist mismatch",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "raise-path-governed",
+      "description": "Only the approved multisig/timelock path can raise caps or enable risk; emergency paths can only perform their documented bounded transitions.",
+      "expected": "Least-privilege cap administration verified and exercised",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "significant-tvl-phase-configuration",
+      "description": "The evidence identifies the requested gate. For mainnet-canary, Significant-TVL exposure is locked with no approved activation. For significant-tvl, the guard remains locked while completed canary, professional-audit completion, and separate approval reconcile to the exact guard/deployment, current and proposed operational epochs, accounting-asset address/decimals, base-unit value, approved maximum, and configuration/calldata digest.",
+      "expected": "Pre-action state: guard locked; significant-tvl proposal, when applicable, exactly hash-pinned and separately approved",
+      "observed": null,
+      "result": "pending"
+    }
+  ],
+  "notes": "Attach a machine-readable base-unit cap schedule with token addresses and decimals, risk rationale, boundary tests, approval records, deployment state queries, governance-path exercise, and requested-gate record. This template supplies no cap value. A release-specific copy must use the pre-action phase expectation without weakening it; use the post-activation template only after a passing gate and separate decision."
+}

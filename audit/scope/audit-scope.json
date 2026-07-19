@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "packageStatus": "blocked",
+  "repository": {
+    "slug": "cakeindex/monorepo",
+    "baselineCommit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+    "baselineCommittedAt": "2026-07-18T11:02:37-07:00",
+    "auditTargetCommit": null,
+    "finalRetestCommit": null
+  },
+  "auditTarget": {
+    "includedPaths": [],
+    "missingRequiredComponents": [
+      "protocol contracts",
+      "contract tests and invariant harnesses",
+      "deployment and verification artifacts",
+      "keeper implementation and simulator",
+      "governance and privileged-role implementation"
+    ],
+    "excludedComponents": [
+      {
+        "path": "workers/www-cakeindex",
+        "reason": "The present static marketing worker is outside the smart-contract audit target; its production security posture remains an operational dependency."
+      },
+      {
+        "path": "audit",
+        "reason": "Audit packaging and launch-gate tooling are process controls, not protocol runtime code. The gate tests remain in review scope for release engineering."
+      },
+      {
+        "component": "Hyperliquid HyperCore, HyperEVM, and system contracts",
+        "reason": "External protocol code is not maintained in this repository; CAKE integration assumptions, encodings, timing, and failure handling remain in scope."
+      },
+      {
+        "component": "Wallets, block explorers, RPC providers, and independent auditor infrastructure",
+        "reason": "Third-party implementations are out of source scope; their trust assumptions and evidence are in operational scope."
+      }
+    ]
+  },
+  "compiler": {
+    "status": "unavailable",
+    "foundryConfigPath": null,
+    "solcVersion": null,
+    "optimizer": null,
+    "evmVersion": null,
+    "viaIR": null,
+    "reason": "No Solidity source or foundry.toml exists at the pinned baseline. The final package must record values read from the committed compiler configuration and build metadata."
+  },
+  "dependencyManifest": "audit/scope/dependencies.json",
+  "deploymentManifest": "audit/scope/deployments.json",
+  "roleManifest": "audit/scope/privileged-roles.json",
+  "assetManifest": "audit/scope/assets.json",
+  "blockers": [
+    "audit target commit is not sealed",
+    "contract compiler and settings are unavailable",
+    "protocol dependency graph is unavailable",
+    "production deployment and source-verification evidence is unavailable",
+    "privileged role holders and controls are unavailable",
+    "supported asset addresses and risk parameters are unavailable"
+  ]
+}

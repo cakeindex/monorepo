@@ -1,0 +1,752 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cakeindex:audit:release-evidence:1",
+  "title": "CAKE launch-gate release evidence",
+  "description": "Structural schema only. The Bun validator also enforces commit binding, hashes, time ordering, freshness, findings policy, caps, funding, canary, and stage transitions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "release",
+    "scope",
+    "auditPackage",
+    "reviews",
+    "professionalAudit",
+    "controls"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "requestedGate", "finalCommit", "createdAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "requestedGate": {
+          "enum": ["mainnet-canary", "significant-tvl"]
+        },
+        "finalCommit": { "$ref": "#/$defs/commit" },
+        "createdAt": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commit",
+        "compiler",
+        "dependencies",
+        "deployments",
+        "privilegedRoles",
+        "assetManifest",
+        "excludedComponents"
+      ],
+      "properties": {
+        "commit": { "$ref": "#/$defs/commit" },
+        "compiler": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version", "settings"],
+          "properties": {
+            "name": { "const": "solc" },
+            "version": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^\\d+\\.\\d+\\.\\d+(?:\\+commit\\.[0-9a-fA-F]{8})?$"
+            },
+            "settings": { "$ref": "#/$defs/artifact" }
+          }
+        },
+        "dependencies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["manifests", "lockfiles"],
+          "properties": {
+            "manifests": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/artifact" }
+            },
+            "lockfiles": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/artifact" }
+            }
+          }
+        },
+        "deployments": { "$ref": "#/$defs/artifact" },
+        "privilegedRoles": { "$ref": "#/$defs/artifact" },
+        "assetManifest": { "$ref": "#/$defs/artifact" },
+        "excludedComponents": { "$ref": "#/$defs/artifact" }
+      }
+    },
+    "auditPackage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolAdr",
+        "threatModel",
+        "invariants",
+        "accountingEquations",
+        "stateDiagrams",
+        "testMatrix",
+        "testResults",
+        "gasReport",
+        "sizeReport",
+        "knownLimitations",
+        "buildInstructions",
+        "simulatorFixtures"
+      ],
+      "properties": {
+        "protocolAdr": { "$ref": "#/$defs/artifact" },
+        "threatModel": { "$ref": "#/$defs/artifact" },
+        "invariants": { "$ref": "#/$defs/artifact" },
+        "accountingEquations": { "$ref": "#/$defs/artifact" },
+        "stateDiagrams": { "$ref": "#/$defs/artifact" },
+        "testMatrix": { "$ref": "#/$defs/artifact" },
+        "testResults": { "$ref": "#/$defs/artifact" },
+        "gasReport": { "$ref": "#/$defs/artifact" },
+        "sizeReport": { "$ref": "#/$defs/artifact" },
+        "knownLimitations": { "$ref": "#/$defs/artifact" },
+        "buildInstructions": { "$ref": "#/$defs/artifact" },
+        "simulatorFixtures": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/artifact" }
+        }
+      }
+    },
+    "reviews": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["triageReport", "sources", "findings"],
+      "properties": {
+        "triageReport": { "$ref": "#/$defs/artifact" },
+        "sources": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "$ref": "#/$defs/reviewSource" }
+        },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        }
+      }
+    },
+    "professionalAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completed",
+        "auditor",
+        "scopeCommit",
+        "completedAt",
+        "report",
+        "approved",
+        "approvedBy",
+        "approvedAt",
+        "approvalEvidence"
+      ],
+      "properties": {
+        "completed": { "type": "boolean" },
+        "auditor": { "$ref": "#/$defs/nonempty" },
+        "scopeCommit": { "$ref": "#/$defs/commit" },
+        "completedAt": { "$ref": "#/$defs/timestamp" },
+        "report": { "$ref": "#/$defs/artifact" },
+        "approved": { "type": "boolean" },
+        "approvedBy": { "$ref": "#/$defs/nonempty" },
+        "approvedAt": { "$ref": "#/$defs/timestamp" },
+        "approvalEvidence": { "$ref": "#/$defs/artifact" }
+      }
+    },
+    "controls": { "$ref": "#/$defs/controls" }
+  },
+  "$defs": {
+    "nonempty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^(?=\\S(?:.*\\S)?$)[^\\r\\n]+$"
+    },
+    "plainNonempty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^(?=\\S(?:.*\\S)?$)[^\\r\\n]+$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "address": {
+      "type": "string",
+      "pattern": "^0x(?!0{40}$)[0-9a-fA-F]{40}$"
+    },
+    "uintString": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^(?:0|[1-9]\\d*)$"
+    },
+    "seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 315360000
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*//)[^\\u0000]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "reviewSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "name",
+        "versionOrRevision",
+        "scopeCommit",
+        "completedAt",
+        "report",
+        "findingIds"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "type": {
+          "enum": ["static-analysis", "manual-review", "professional-audit"]
+        },
+        "name": { "$ref": "#/$defs/nonempty" },
+        "versionOrRevision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+:-]{0,127}$"
+        },
+        "scopeCommit": { "$ref": "#/$defs/commit" },
+        "completedAt": { "$ref": "#/$defs/timestamp" },
+        "report": { "$ref": "#/$defs/artifact" },
+        "findingIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sourceId", "severity", "owner", "status", "tracking"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "sourceId": { "$ref": "#/$defs/identifier" },
+        "severity": {
+          "enum": ["critical", "high", "medium", "low", "informational"]
+        },
+        "owner": { "$ref": "#/$defs/nonempty" },
+        "status": { "enum": ["open", "accepted", "resolved"] },
+        "tracking": { "$ref": "#/$defs/artifact" },
+        "resolutionCommit": { "$ref": "#/$defs/commit" },
+        "retest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "commit", "testedAt", "evidence"],
+          "properties": {
+            "status": { "enum": ["passed", "failed"] },
+            "commit": { "$ref": "#/$defs/commit" },
+            "testedAt": { "$ref": "#/$defs/timestamp" },
+            "evidence": { "$ref": "#/$defs/artifact" }
+          }
+        },
+        "riskAcceptance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["approvedBy", "expiresAt", "evidence"],
+          "properties": {
+            "approvedBy": { "$ref": "#/$defs/nonempty" },
+            "expiresAt": { "$ref": "#/$defs/timestamp" },
+            "evidence": { "$ref": "#/$defs/artifact" }
+          }
+        }
+      }
+    },
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "metric",
+        "comparator",
+        "threshold",
+        "observationWindowSeconds",
+        "action"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "metric": { "$ref": "#/$defs/nonempty" },
+        "comparator": { "enum": ["lt", "lte", "eq", "gte", "gt"] },
+        "threshold": { "$ref": "#/$defs/uintString" },
+        "observationWindowSeconds": { "$ref": "#/$defs/seconds" },
+        "action": { "enum": ["continue", "rollback", "withdraw-only"] }
+      }
+    },
+    "criterionResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterionId", "action", "decisionValue", "observedFrom", "observedUntil", "evidence"],
+      "properties": {
+        "criterionId": { "$ref": "#/$defs/identifier" },
+        "action": { "enum": ["continue", "rollback", "withdraw-only"] },
+        "decisionValue": { "$ref": "#/$defs/uintString" },
+        "observedFrom": { "$ref": "#/$defs/timestamp" },
+        "observedUntil": { "$ref": "#/$defs/timestamp" },
+        "evidence": { "$ref": "#/$defs/artifact" }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceVerification",
+        "governance",
+        "caps",
+        "keepers",
+        "monitoring",
+        "incidentResponse",
+        "withdrawalDrill",
+        "significantTvlGuard",
+        "canary"
+      ],
+      "properties": {
+        "sourceVerification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["verified", "commit", "deploymentId", "operationalEpoch", "freshnessWindowSeconds", "deployments"],
+          "properties": {
+            "verified": { "type": "boolean" },
+            "commit": { "$ref": "#/$defs/commit" },
+            "deploymentId": { "$ref": "#/$defs/identifier" },
+            "operationalEpoch": { "$ref": "#/$defs/identifier" },
+            "freshnessWindowSeconds": { "$ref": "#/$defs/seconds" },
+            "deployments": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "address", "chainId", "verifiedAt", "evidence"],
+                "properties": {
+                  "name": { "$ref": "#/$defs/identifier" },
+                  "address": { "$ref": "#/$defs/address" },
+                  "chainId": { "const": 999 },
+                  "verifiedAt": { "$ref": "#/$defs/timestamp" },
+                  "evidence": { "$ref": "#/$defs/artifact" }
+                }
+              }
+            }
+          }
+        },
+        "governance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commit", "deploymentId", "operationalEpoch", "freshnessWindowSeconds", "observedAt", "policy", "multisig", "timelock"],
+          "properties": {
+            "commit": { "$ref": "#/$defs/commit" },
+            "deploymentId": { "$ref": "#/$defs/identifier" },
+            "operationalEpoch": { "$ref": "#/$defs/identifier" },
+            "freshnessWindowSeconds": { "$ref": "#/$defs/seconds" },
+            "observedAt": { "$ref": "#/$defs/timestamp" },
+            "policy": { "$ref": "#/$defs/artifact" },
+            "multisig": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["active", "address", "threshold", "signerCount", "signerTopology", "evidence"],
+              "properties": {
+                "active": { "type": "boolean" },
+                "address": { "$ref": "#/$defs/address" },
+                "threshold": { "type": "integer", "minimum": 1, "maximum": 1024 },
+                "signerCount": { "type": "integer", "minimum": 1, "maximum": 1024 },
+                "signerTopology": { "$ref": "#/$defs/artifact" },
+                "evidence": { "$ref": "#/$defs/artifact" }
+              }
+            },
+            "timelock": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["active", "address", "delaySeconds", "policyMinimumDelaySeconds", "evidence"],
+              "properties": {
+                "active": { "type": "boolean" },
+                "address": { "$ref": "#/$defs/address" },
+                "delaySeconds": { "$ref": "#/$defs/seconds" },
+                "policyMinimumDelaySeconds": { "$ref": "#/$defs/seconds" },
+                "evidence": { "$ref": "#/$defs/artifact" }
+              }
+            }
+          }
+        },
+        "caps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commit", "deploymentId", "operationalEpoch", "approved", "approvedBy", "approvedAt", "freshnessWindowSeconds", "policy", "canaryTvl", "entries"],
+          "properties": {
+            "commit": { "$ref": "#/$defs/commit" },
+            "deploymentId": { "$ref": "#/$defs/identifier" },
+            "operationalEpoch": { "$ref": "#/$defs/identifier" },
+            "approved": { "type": "boolean" },
+            "approvedBy": { "$ref": "#/$defs/nonempty" },
+            "approvedAt": { "$ref": "#/$defs/timestamp" },
+            "freshnessWindowSeconds": { "$ref": "#/$defs/seconds" },
+            "policy": { "$ref": "#/$defs/artifact" },
+            "canaryTvl": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["guardAddress", "chainId", "accountingAsset", "decimals", "unit", "configuredMaximumTvl", "riskApprovedMaximumTvl", "observedAt", "configuration", "evidence"],
+              "properties": {
+                "guardAddress": { "$ref": "#/$defs/address" },
+                "chainId": { "const": 999 },
+                "accountingAsset": { "$ref": "#/$defs/address" },
+                "decimals": { "type": "integer", "minimum": 0, "maximum": 255 },
+                "unit": { "const": "accounting-asset-base-units" },
+                "configuredMaximumTvl": { "$ref": "#/$defs/uintString" },
+                "riskApprovedMaximumTvl": { "$ref": "#/$defs/uintString" },
+                "observedAt": { "$ref": "#/$defs/timestamp" },
+                "configuration": { "$ref": "#/$defs/artifact" },
+                "evidence": { "$ref": "#/$defs/artifact" }
+              }
+            },
+            "entries": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["asset", "kind", "chainId", "decimals", "unit", "configuredCap", "riskApprovedMaximum", "observedAt", "evidence"],
+                "properties": {
+                  "asset": { "$ref": "#/$defs/identifier" },
+                  "kind": { "enum": ["erc20", "native", "hypercore"] },
+                  "chainId": { "const": 999 },
+                  "address": { "$ref": "#/$defs/address" },
+                  "hypercoreIndex": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+                  "hypercoreIndexType": { "enum": ["asset", "token"] },
+                  "linkedEvmAddress": { "$ref": "#/$defs/address" },
+                  "decimals": { "type": "integer", "minimum": 0, "maximum": 255 },
+                  "unit": { "enum": ["token-base-units", "native-base-units", "hypercore-asset-base-units"] },
+                  "configuredCap": { "$ref": "#/$defs/uintString" },
+                  "riskApprovedMaximum": { "$ref": "#/$defs/uintString" },
+                  "observedAt": { "$ref": "#/$defs/timestamp" },
+                  "evidence": { "$ref": "#/$defs/artifact" }
+                },
+                "allOf": [
+                  {
+                    "if": { "properties": { "kind": { "const": "erc20" } }, "required": ["kind"] },
+                    "then": {
+                      "required": ["address"],
+                      "properties": {
+                        "unit": { "const": "token-base-units" },
+                        "hypercoreIndex": false,
+                        "hypercoreIndexType": false,
+                        "linkedEvmAddress": false
+                      }
+                    }
+                  },
+                  {
+                    "if": { "properties": { "kind": { "const": "native" } }, "required": ["kind"] },
+                    "then": {
+                      "properties": {
+                        "asset": { "const": "HYPE" },
+                        "decimals": { "const": 18 },
+                        "unit": { "const": "native-base-units" },
+                        "address": false,
+                        "hypercoreIndex": false,
+                        "hypercoreIndexType": false,
+                        "linkedEvmAddress": false
+                      }
+                    }
+                  },
+                  {
+                    "if": { "properties": { "kind": { "const": "hypercore" } }, "required": ["kind"] },
+                    "then": {
+                      "required": ["hypercoreIndex", "hypercoreIndexType"],
+                      "properties": {
+                        "unit": { "const": "hypercore-asset-base-units" },
+                        "address": false
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "keepers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commit", "deploymentId", "operationalEpoch", "fundingAsset", "requiredCount", "freshnessWindowSeconds", "keepers"],
+          "properties": {
+            "commit": { "$ref": "#/$defs/commit" },
+            "deploymentId": { "$ref": "#/$defs/identifier" },
+            "operationalEpoch": { "$ref": "#/$defs/identifier" },
+            "fundingAsset": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "symbol", "chainId", "decimals", "unit"],
+              "properties": {
+                "kind": { "const": "native" },
+                "symbol": { "const": "HYPE" },
+                "chainId": { "const": 999 },
+                "decimals": { "const": 18 },
+                "unit": { "const": "native-base-units" }
+              }
+            },
+            "requiredCount": { "type": "integer", "minimum": 2, "maximum": 1024 },
+            "freshnessWindowSeconds": { "$ref": "#/$defs/seconds" },
+            "keepers": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "operator", "address", "enabled", "balance", "minimumRequiredBalance", "observedAt", "evidence"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/identifier" },
+                  "operator": { "$ref": "#/$defs/nonempty" },
+                  "address": { "$ref": "#/$defs/address" },
+                  "enabled": { "type": "boolean" },
+                  "balance": { "$ref": "#/$defs/uintString" },
+                  "minimumRequiredBalance": { "$ref": "#/$defs/uintString" },
+                  "observedAt": { "$ref": "#/$defs/timestamp" },
+                  "evidence": { "$ref": "#/$defs/artifact" }
+                }
+              }
+            }
+          }
+        },
+        "monitoring": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commit", "deploymentId", "operationalEpoch", "enabled", "maxAlertTestAgeSeconds", "dashboards", "alertRoutes", "lastAlertTest"],
+          "properties": {
+            "commit": { "$ref": "#/$defs/commit" },
+            "deploymentId": { "$ref": "#/$defs/identifier" },
+            "operationalEpoch": { "$ref": "#/$defs/identifier" },
+            "enabled": { "type": "boolean" },
+            "maxAlertTestAgeSeconds": { "$ref": "#/$defs/seconds" },
+            "dashboards": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/artifact" } },
+            "alertRoutes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "enabled", "evidence"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/identifier" },
+                  "enabled": { "type": "boolean" },
+                  "evidence": { "$ref": "#/$defs/artifact" }
+                }
+              }
+            },
+            "lastAlertTest": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["passed", "testedAt", "evidence"],
+              "properties": {
+                "passed": { "type": "boolean" },
+                "testedAt": { "$ref": "#/$defs/timestamp" },
+                "evidence": { "$ref": "#/$defs/artifact" }
+              }
+            }
+          }
+        },
+        "incidentResponse": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commit", "deploymentId", "operationalEpoch", "freshnessWindowSeconds", "observedAt", "riskMode", "activeIncidentCount", "incidentLedger", "onCallConfigured", "maxTestAgeSeconds", "runbook", "onCallEvidence", "rollbackPlan", "withdrawOnlyModeTest"],
+          "properties": {
+            "commit": { "$ref": "#/$defs/commit" },
+            "deploymentId": { "$ref": "#/$defs/identifier" },
+            "operationalEpoch": { "$ref": "#/$defs/identifier" },
+            "freshnessWindowSeconds": { "$ref": "#/$defs/seconds" },
+            "observedAt": { "$ref": "#/$defs/timestamp" },
+            "riskMode": { "enum": ["normal", "withdraw-only", "incident-response", "recovery-canary"] },
+            "activeIncidentCount": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+            "incidentLedger": { "$ref": "#/$defs/artifact" },
+            "recoveryDecision": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["approved", "commit", "deploymentId", "priorOperationalEpoch", "newOperationalEpoch", "canaryPlanSha256", "canaryConfigurationSha256", "approvedBy", "approvedAt", "evidence"],
+              "properties": {
+                "approved": { "const": true },
+                "commit": { "$ref": "#/$defs/commit" },
+                "deploymentId": { "$ref": "#/$defs/identifier" },
+                "priorOperationalEpoch": { "$ref": "#/$defs/identifier" },
+                "newOperationalEpoch": { "$ref": "#/$defs/identifier" },
+                "canaryPlanSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "canaryConfigurationSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "approvedBy": { "$ref": "#/$defs/plainNonempty" },
+                "approvedAt": { "$ref": "#/$defs/timestamp" },
+                "evidence": { "$ref": "#/$defs/artifact" }
+              }
+            },
+            "onCallConfigured": { "type": "boolean" },
+            "maxTestAgeSeconds": { "$ref": "#/$defs/seconds" },
+            "runbook": { "$ref": "#/$defs/artifact" },
+            "onCallEvidence": { "$ref": "#/$defs/artifact" },
+            "rollbackPlan": { "$ref": "#/$defs/artifact" },
+            "withdrawOnlyModeTest": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["passed", "commit", "testedAt", "evidence"],
+              "properties": {
+                "passed": { "type": "boolean" },
+                "commit": { "$ref": "#/$defs/commit" },
+                "testedAt": { "$ref": "#/$defs/timestamp" },
+                "evidence": { "$ref": "#/$defs/artifact" }
+              }
+            }
+          }
+        },
+        "withdrawalDrill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["passed", "commit", "deploymentId", "operationalEpoch", "completedAt", "maxAgeSeconds", "evidence"],
+          "properties": {
+            "passed": { "type": "boolean" },
+            "commit": { "$ref": "#/$defs/commit" },
+            "deploymentId": { "$ref": "#/$defs/identifier" },
+            "operationalEpoch": { "$ref": "#/$defs/identifier" },
+            "completedAt": { "$ref": "#/$defs/timestamp" },
+            "maxAgeSeconds": { "$ref": "#/$defs/seconds" },
+            "evidence": { "$ref": "#/$defs/artifact" }
+          }
+        },
+        "significantTvlGuard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enforced", "auditCompletionRequired", "auditApprovalRequired", "commit", "deploymentId", "operationalEpoch", "freshnessWindowSeconds", "observedAt", "mode", "evidence"],
+          "properties": {
+            "enforced": { "type": "boolean" },
+            "auditCompletionRequired": { "type": "boolean" },
+            "auditApprovalRequired": { "type": "boolean" },
+            "commit": { "$ref": "#/$defs/commit" },
+            "deploymentId": { "$ref": "#/$defs/identifier" },
+            "operationalEpoch": { "$ref": "#/$defs/identifier" },
+            "freshnessWindowSeconds": { "$ref": "#/$defs/seconds" },
+            "observedAt": { "$ref": "#/$defs/timestamp" },
+            "mode": { "const": "locked" },
+            "evidence": { "$ref": "#/$defs/artifact" },
+            "activationProposal": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["guardAddress", "chainId", "deploymentId", "currentOperationalEpoch", "proposedOperationalEpoch", "proposedLimit", "accountingAsset", "decimals", "unit", "riskApprovedMaximum", "approvedBy", "approvedAt", "configuration", "executionPayload", "encodingVerification", "approvalEvidence"],
+              "properties": {
+                "guardAddress": { "$ref": "#/$defs/address" },
+                "chainId": { "const": 999 },
+                "deploymentId": { "$ref": "#/$defs/identifier" },
+                "currentOperationalEpoch": { "$ref": "#/$defs/identifier" },
+                "proposedOperationalEpoch": { "$ref": "#/$defs/identifier" },
+                "proposedLimit": { "$ref": "#/$defs/uintString" },
+                "accountingAsset": { "$ref": "#/$defs/address" },
+                "decimals": { "type": "integer", "minimum": 0, "maximum": 255 },
+                "unit": { "const": "accounting-asset-base-units" },
+                "riskApprovedMaximum": { "$ref": "#/$defs/uintString" },
+                "approvedBy": { "$ref": "#/$defs/plainNonempty" },
+                "approvedAt": { "$ref": "#/$defs/timestamp" },
+                "configuration": { "$ref": "#/$defs/artifact" },
+                "executionPayload": { "$ref": "#/$defs/artifact" },
+                "encodingVerification": { "$ref": "#/$defs/artifact" },
+                "approvalEvidence": { "$ref": "#/$defs/artifact" }
+              }
+            }
+          }
+        },
+        "canary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commit", "deploymentId", "operationalEpoch", "guardAddress", "chainId", "accountingAsset", "decimals", "unit", "status", "durationSeconds", "policyMinimumDurationSeconds", "minimumActivityCount", "maximumTvl", "riskApprovedMaximumTvl", "configuration", "plan", "successCriteria", "rollbackCriteria", "withdrawOnlyCriteria"],
+          "properties": {
+            "commit": { "$ref": "#/$defs/commit" },
+            "deploymentId": { "$ref": "#/$defs/identifier" },
+            "operationalEpoch": { "$ref": "#/$defs/identifier" },
+            "guardAddress": { "$ref": "#/$defs/address" },
+            "chainId": { "const": 999 },
+            "accountingAsset": { "$ref": "#/$defs/address" },
+            "decimals": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "unit": { "const": "accounting-asset-base-units" },
+            "status": { "enum": ["not-started", "in-progress", "completed"] },
+            "durationSeconds": { "$ref": "#/$defs/seconds" },
+            "policyMinimumDurationSeconds": { "$ref": "#/$defs/seconds" },
+            "minimumActivityCount": { "type": "integer", "minimum": 1, "maximum": 1000000000 },
+            "maximumTvl": { "$ref": "#/$defs/uintString" },
+            "riskApprovedMaximumTvl": { "$ref": "#/$defs/uintString" },
+            "configuration": { "$ref": "#/$defs/artifact" },
+            "plan": { "$ref": "#/$defs/artifact" },
+            "successCriteria": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/criterion" } },
+            "rollbackCriteria": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/criterion" } },
+            "withdrawOnlyCriteria": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/criterion" } },
+            "startedAt": { "$ref": "#/$defs/timestamp" },
+            "completedAt": { "$ref": "#/$defs/timestamp" },
+            "outcome": { "enum": ["passed", "failed"] },
+            "resultEvidence": { "$ref": "#/$defs/artifact" },
+            "observedActivityCount": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+            "activityEvidence": { "$ref": "#/$defs/artifact" },
+            "criterionResults": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/criterionResult" } },
+            "mainnetCanaryGate": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["releaseId", "deploymentId", "operationalEpoch", "evaluatedAt", "manifest", "result", "signature", "keyId"],
+              "properties": {
+                "releaseId": { "$ref": "#/$defs/identifier" },
+                "deploymentId": { "$ref": "#/$defs/identifier" },
+                "operationalEpoch": { "$ref": "#/$defs/identifier" },
+                "evaluatedAt": { "$ref": "#/$defs/timestamp" },
+                "manifest": { "$ref": "#/$defs/artifact" },
+                "result": { "$ref": "#/$defs/artifact" },
+                "signature": { "$ref": "#/$defs/artifact" },
+                "keyId": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+              }
+            },
+            "startDecision": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["approved", "deploymentId", "operationalEpoch", "phaseOneReleaseId", "phaseOneManifestSha256", "phaseOneResultSha256", "phaseOneSignatureSha256", "phaseOneKeyId", "operationalFingerprint", "approvedBy", "approvedAt", "evidence"],
+              "properties": {
+                "approved": { "const": true },
+                "deploymentId": { "$ref": "#/$defs/identifier" },
+                "operationalEpoch": { "$ref": "#/$defs/identifier" },
+                "phaseOneReleaseId": { "$ref": "#/$defs/identifier" },
+                "phaseOneManifestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "phaseOneResultSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "phaseOneSignatureSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "phaseOneKeyId": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "operationalFingerprint": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "approvedBy": { "$ref": "#/$defs/plainNonempty" },
+                "approvedAt": { "$ref": "#/$defs/timestamp" },
+                "evidence": { "$ref": "#/$defs/artifact" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

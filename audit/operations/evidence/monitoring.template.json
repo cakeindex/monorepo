@@ -1,0 +1,62 @@
+{
+  "$schema": "../control-evidence.schema.json",
+  "schema_version": "1.0.0",
+  "record_id": "TEMPLATE-monitoring",
+  "record_type": "monitoring",
+  "template": true,
+  "status": "draft",
+  "not_an_approval": true,
+  "subject": {
+    "commit": null,
+    "network": null,
+    "chain_id": null,
+    "deployment_id": null,
+    "addresses": []
+  },
+  "owner": null,
+  "collected_at": null,
+  "collected_by": null,
+  "verified_at": null,
+  "verified_by": null,
+  "expires_at": null,
+  "evidence": [],
+  "assertions": [
+    {
+      "id": "signal-catalog-mapped",
+      "description": "Every required deployment, governance, vault, accounting, asset, CoreWriter, keeper, funding, withdrawal, chain/RPC, pipeline, and public-origin signal maps to the frozen ABI/state and production query.",
+      "expected": "Complete signal mapping with explicit units and independent sources",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "thresholds-and-owners-approved",
+      "description": "Warning/critical/missing-data thresholds, finality behavior, owners, backups, routes, escalation, suppression, and runbook links have immutable approval evidence.",
+      "expected": "No unset threshold, owner, route, or response procedure",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "independent-data-path",
+      "description": "Safety assertions use independent finalized chain data and monitoring blindness is detected through a separate dead-man path.",
+      "expected": "No single application, keeper, indexer, RPC, or monitoring provider can silently report health",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "end-to-end-alert-tests",
+      "description": "Warning, critical, missing-data, recovery, provider/RPC loss, stale-dashboard, backup-route, and acknowledgement tests traverse production evaluation and delivery paths.",
+      "expected": "All required alert tests pass with raw input and delivery evidence",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "retention-and-integrity",
+      "description": "Raw state/log retention, clocks, access, configuration versioning, query digests, and evidence export support incident reconstruction for the approved period.",
+      "expected": "Monitoring evidence is complete, time-aligned, and tamper-evident",
+      "observed": null,
+      "result": "pending"
+    }
+  ],
+  "notes": "Attach rule/dashboard/query configuration, ABI mapping, threshold approvals, on-call routes by controlled reference, end-to-end page results, provider topology, and retention evidence."
+}
+

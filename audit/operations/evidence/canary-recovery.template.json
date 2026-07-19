@@ -1,0 +1,61 @@
+{
+  "$schema": "../control-evidence.schema.json",
+  "schema_version": "1.0.0",
+  "record_id": "TEMPLATE-canary-exit",
+  "record_type": "canary_recovery",
+  "template": true,
+  "status": "draft",
+  "not_an_approval": true,
+  "subject": {
+    "commit": null,
+    "network": null,
+    "chain_id": null,
+    "deployment_id": null,
+    "addresses": []
+  },
+  "owner": null,
+  "collected_at": null,
+  "collected_by": null,
+  "verified_at": null,
+  "verified_by": null,
+  "expires_at": null,
+  "evidence": [],
+  "assertions": [
+    {
+      "id": "parameters-approved",
+      "description": "Canary caps, significant-TVL definition, minimum duration, activity coverage, safety thresholds, keeper/funding requirements, owners, communication channels, and rollbackable artifacts are explicit and independently approved.",
+      "expected": "No unset canary, recovery, or significant-TVL parameter",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "start-gate-and-authorization",
+      "description": "Every launch control was verified and a separate start decision authorized the exact deployment and conservative configuration before the finalized canary start.",
+      "expected": "Hash-pinned start authorization and configuration transaction",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "observation-and-activity-complete",
+      "description": "The approved duration and activity coverage completed without unresolved anomaly, monitoring gap, incident, invariant failure, role drift, keeper/funding gap, withdrawal failure, or blocking finding.",
+      "expected": "Complete continuous canary evidence satisfying every exit criterion",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "withdraw-only-and-recovery-tested",
+      "description": "Safety triggers, actual withdraw-only transactions/probes, off-chain artifact restoration boundaries, accounting reconciliation, and recovery-canary procedure were exercised.",
+      "expected": "Every mapped recovery action passes without assuming on-chain rollback",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "exit-separately-authorized",
+      "description": "An independent exit review reconciled all evidence and the authorized body separately approved the next exact limited configuration; significant-TVL remains separately gated.",
+      "expected": "Immutable canary exit decision scoped to exact configuration",
+      "observed": null,
+      "result": "pending"
+    }
+  ],
+  "notes": "Post-canary template for the canary_exit control at the significant-tvl gate. It cannot satisfy the pre-start canary_plan or recovery_and_withdraw_only controls. Attach approved parameters, start/exit decisions, configuration transactions, continuous dashboards/raw queries, action ledger, alerts/incidents/findings, withdrawal/failover evidence, and recovery exercise."
+}

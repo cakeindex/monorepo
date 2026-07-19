@@ -1,0 +1,69 @@
+{
+  "$schema": "../control-evidence.schema.json",
+  "schema_version": "1.0.0",
+  "record_id": "TEMPLATE-governance",
+  "record_type": "governance",
+  "template": true,
+  "status": "draft",
+  "not_an_approval": true,
+  "subject": {
+    "commit": null,
+    "network": null,
+    "chain_id": null,
+    "deployment_id": null,
+    "addresses": []
+  },
+  "owner": null,
+  "collected_at": null,
+  "collected_by": null,
+  "verified_at": null,
+  "verified_by": null,
+  "expires_at": null,
+  "evidence": [],
+  "assertions": [
+    {
+      "id": "multisig-code-and-state",
+      "description": "The production multisig address, deployed code/version, modules/guards, signer set, threshold, nonce, and fallback/recovery behavior match the independently approved configuration.",
+      "expected": "Exact approved multisig configuration at a finalized block",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "signer-independence",
+      "description": "Signer custody, organizational independence, availability, replacement, and separation-of-duties evidence meet the approved policy without exposing secret material.",
+      "expected": "Approved signer and custody policy is evidenced",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "timelock-code-and-state",
+      "description": "Timelock code/version, delay, proposer, executor, canceller, admin, open-role behavior, and predecessor/salt assumptions match the independently approved configuration.",
+      "expected": "Exact approved timelock configuration at a finalized block",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "privileged-role-reconciliation",
+      "description": "Every contract role and owner reconciles with the privileged-role manifest; deployer and undocumented EOA privileges are absent.",
+      "expected": "No privileged-role drift or undocumented authority",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "governance-drill",
+      "description": "Queue, inspect, execute, cancel, expiration, signer-loss, and monitoring behavior were exercised using the actual authorized path without broadening authority.",
+      "expected": "All approved governance and recovery scenarios pass",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "emergency-boundaries",
+      "description": "Emergency capabilities, callers, timelock exceptions, allowed state transitions, and withdrawal guarantees exactly match the frozen specification and incident runbook.",
+      "expected": "No undocumented or untested emergency authority",
+      "observed": null,
+      "result": "pending"
+    }
+  ],
+  "notes": "Record identities and addresses only from approved production evidence; this template defines no signer, threshold, delay, or emergency power."
+}
+

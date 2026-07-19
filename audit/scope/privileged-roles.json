@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "status": "implementation-unavailable",
+  "capturedFromCommit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+  "roles": [],
+  "privilegedCapabilitiesThatMustBeEnumerated": [
+    "upgrade or implementation replacement",
+    "asset admission or removal",
+    "allocation and risk-parameter changes",
+    "deposit, mint, withdrawal, or redemption controls",
+    "withdraw-only or emergency-mode activation and recovery",
+    "keeper admission, removal, and rebalance authorization",
+    "voting, proposal, quorum, and execution configuration",
+    "fee configuration and fee collection",
+    "ownership, role administration, and timelock administration"
+  ],
+  "requiredPerRoleEvidence": [
+    "exact on-chain role identifier or authority path",
+    "grantee address and contract/account type",
+    "allowed calls and parameter bounds",
+    "multisig owners and threshold",
+    "timelock minimum delay and proposer/executor/canceller sets",
+    "emergency bypasses and their bounds",
+    "grant or transfer transaction",
+    "independent on-chain readback at the gated block"
+  ],
+  "blockingReason": "No protocol contracts or deployed authorities exist in the baseline repository. Empty or externally owned privileged-role assignments block launch."
+}

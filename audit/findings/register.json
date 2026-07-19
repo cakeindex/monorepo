@@ -1,0 +1,243 @@
+{
+  "$schema": "./register.schema.json",
+  "schema_version": "1.0.0",
+  "package_status": "blocked",
+  "not_an_approval": true,
+  "audit_scope_commit": null,
+  "review_runs": [
+    {
+      "id": "javascript-dependency-audit",
+      "kind": "static_analysis",
+      "status": "completed",
+      "owner": "Release engineering",
+      "scope_commit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+      "scope": [
+        "bun.lock",
+        "workers/www-cakeindex/package.json"
+      ],
+      "method": "bun audit --json with Bun 1.3.0; dependency paths reconciled with bun pm why",
+      "started_at": "2026-07-18T23:46:16Z",
+      "completed_at": "2026-07-18T23:46:16Z",
+      "evidence": [
+        {
+          "path": "audit/reports/bun-audit.json",
+          "sha256": "a77ab4ebb0aacfc60208fb3d44e7332c0ab9222877de3569447d8c0a44f065bb"
+        },
+        {
+          "path": "audit/reports/automated-analysis.md",
+          "sha256": "5569c8f3640a728821c571912cfbce4ad42f78317bd53c9c91f66df339034bf0"
+        },
+        {
+          "path": "audit/reports/current-results.json",
+          "sha256": "8366b045bc5f8faedd4e22671be540a6cabdd1953ab25f56691181530852e43b"
+        }
+      ],
+      "notes": "Completed only for the JavaScript dependency advisory scope. The non-zero command result is represented by DEP-001 and DEP-002; it is not a clean scan and does not cover protocol contracts."
+    },
+    {
+      "id": "solidity-static-analysis",
+      "kind": "static_analysis",
+      "status": "blocked",
+      "owner": "Protocol security engineering",
+      "scope_commit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+      "scope": [],
+      "method": "forge build, forge test, and expected Solidity analyzer coverage",
+      "started_at": "2026-07-18T23:46:16Z",
+      "completed_at": null,
+      "evidence": [
+        {
+          "path": "audit/reports/automated-analysis.md",
+          "sha256": "5569c8f3640a728821c571912cfbce4ad42f78317bd53c9c91f66df339034bf0"
+        },
+        {
+          "path": "audit/reports/current-results.json",
+          "sha256": "8366b045bc5f8faedd4e22671be540a6cabdd1953ab25f56691181530852e43b"
+        }
+      ],
+      "notes": "No Solidity source exists at the observed commit, Forge had nothing to compile or test, and Slither was unavailable. This run cannot complete until the final contract scope and analysis configuration exist."
+    },
+    {
+      "id": "manual-web-review",
+      "kind": "manual_review",
+      "status": "completed",
+      "owner": "Web application security review",
+      "scope_commit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+      "scope": [
+        ".gitignore",
+        "workers/www-cakeindex"
+      ],
+      "method": "Manual enumeration of authored web entrypoints and review for browser, request-handling, trust-boundary, injection, navigation, storage, secret, and state-change risks",
+      "started_at": "2026-07-18T23:50:43Z",
+      "completed_at": "2026-07-18T23:50:43Z",
+      "evidence": [
+        {
+          "path": "audit/reports/manual-security-review.md",
+          "sha256": "3e9808c418b24b0133f85b7a96b1ab3baba89c45269a1c9dd371f42bdc2331e4"
+        }
+      ],
+      "notes": "Completed only for the existing static web surface. Contracts, keeper, governance, deployments, monitoring, and gate code were unavailable or outside this run and require full review on the frozen audit commit."
+    },
+    {
+      "id": "protocol-manual-review",
+      "kind": "manual_review",
+      "status": "not_run",
+      "owner": null,
+      "scope_commit": null,
+      "scope": [],
+      "method": null,
+      "started_at": null,
+      "completed_at": null,
+      "evidence": [],
+      "notes": "Blocked until the final protocol, keeper, governance, deployment, monitoring, and launch-gate scope is frozen."
+    },
+    {
+      "id": "professional-audit",
+      "kind": "professional_audit",
+      "status": "not_run",
+      "owner": null,
+      "scope_commit": null,
+      "scope": [],
+      "method": null,
+      "started_at": null,
+      "completed_at": null,
+      "evidence": [],
+      "notes": "No independent professional audit completion has been documented."
+    }
+  ],
+  "findings": [
+    {
+      "id": "DEP-001",
+      "source_run_ids": ["javascript-dependency-audit"],
+      "external_references": ["GHSA-xcpc-8h2w-3j85"],
+      "title": "adm-zip crafted archive can trigger excessive memory allocation",
+      "summary": "bun audit reports adm-zip@0.5.18 as affected by GHSA-xcpc-8h2w-3j85. The package is introduced through the direct rclone.js@0.6.6 dependency and the @opennextjs/cloudflare@1.20.1 optional peer relationship. Reachability in production has not been established or excluded.",
+      "severity": "high",
+      "owner": "Web dependency maintenance",
+      "status": "open",
+      "affected_components": [
+        "workers/www-cakeindex: rclone.js@0.6.6 > adm-zip@0.5.18",
+        "workers/www-cakeindex: @opennextjs/cloudflare@1.20.1 optional peer > rclone.js@0.6.6 > adm-zip@0.5.18"
+      ],
+      "observed_commit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+      "opened_at": "2026-07-18T23:46:16Z",
+      "updated_at": "2026-07-18T23:46:16Z",
+      "evidence": [
+        {
+          "path": "audit/reports/bun-audit.json",
+          "sha256": "a77ab4ebb0aacfc60208fb3d44e7332c0ab9222877de3569447d8c0a44f065bb"
+        },
+        {
+          "path": "audit/reports/automated-analysis.md",
+          "sha256": "5569c8f3640a728821c571912cfbce4ad42f78317bd53c9c91f66df339034bf0"
+        },
+        {
+          "path": "audit/reports/current-results.json",
+          "sha256": "8366b045bc5f8faedd4e22671be540a6cabdd1953ab25f56691181530852e43b"
+        }
+      ],
+      "remediation": null,
+      "retest": null,
+      "duplicate_of": null,
+      "risk_acceptance": null,
+      "notes": "Launch-blocking. Resolution requires an unaffected dependency or a reviewed reachability disposition with compensating controls, followed by an independent dependency/reachability retest on the final commit."
+    },
+    {
+      "id": "DEP-002",
+      "source_run_ids": ["javascript-dependency-audit"],
+      "external_references": ["GHSA-qx2v-qp2m-jg93"],
+      "title": "PostCSS stringification can emit an unescaped style terminator",
+      "summary": "bun audit reports postcss@8.4.31 as affected by GHSA-qx2v-qp2m-jg93. The version is introduced by next@16.2.10. Whether attacker-controlled CSS reaches the affected stringification behavior has not been established or excluded.",
+      "severity": "medium",
+      "owner": "Web dependency maintenance",
+      "status": "open",
+      "affected_components": [
+        "workers/www-cakeindex: next@16.2.10 > postcss@8.4.31"
+      ],
+      "observed_commit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+      "opened_at": "2026-07-18T23:46:16Z",
+      "updated_at": "2026-07-18T23:46:16Z",
+      "evidence": [
+        {
+          "path": "audit/reports/bun-audit.json",
+          "sha256": "a77ab4ebb0aacfc60208fb3d44e7332c0ab9222877de3569447d8c0a44f065bb"
+        },
+        {
+          "path": "audit/reports/automated-analysis.md",
+          "sha256": "5569c8f3640a728821c571912cfbce4ad42f78317bd53c9c91f66df339034bf0"
+        },
+        {
+          "path": "audit/reports/current-results.json",
+          "sha256": "8366b045bc5f8faedd4e22671be540a6cabdd1953ab25f56691181530852e43b"
+        }
+      ],
+      "remediation": null,
+      "retest": null,
+      "duplicate_of": null,
+      "risk_acceptance": null,
+      "notes": "Requires dependency remediation or a documented reachability decision, plus retest on the final commit."
+    },
+    {
+      "id": "GAP-001",
+      "source_run_ids": ["solidity-static-analysis"],
+      "external_references": [],
+      "title": "Protocol contract analysis scope is unavailable",
+      "summary": "The observed commit contains no Solidity source, Forge reports nothing to compile or test, and no Solidity analyzer run can cover the intended protocol. This is an assurance coverage gap, not a clean analysis result.",
+      "severity": "high",
+      "owner": "Protocol security engineering",
+      "status": "open",
+      "affected_components": [
+        "Protocol contracts and deployment configuration absent from the observed commit"
+      ],
+      "observed_commit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+      "opened_at": "2026-07-18T23:46:16Z",
+      "updated_at": "2026-07-18T23:46:16Z",
+      "evidence": [
+        {
+          "path": "audit/reports/automated-analysis.md",
+          "sha256": "5569c8f3640a728821c571912cfbce4ad42f78317bd53c9c91f66df339034bf0"
+        },
+        {
+          "path": "audit/reports/current-results.json",
+          "sha256": "8366b045bc5f8faedd4e22671be540a6cabdd1953ab25f56691181530852e43b"
+        }
+      ],
+      "remediation": null,
+      "retest": null,
+      "duplicate_of": null,
+      "risk_acceptance": null,
+      "notes": "Launch-blocking until final contract sources, compiler configuration, tests, and analyzer configuration are present and the complete frozen scope passes review with all resulting findings imported."
+    },
+    {
+      "id": "WEB-001",
+      "source_run_ids": ["manual-web-review"],
+      "external_references": [
+        "NEXT-HEADERS-001",
+        "NEXT-CSP-001",
+        "REACT-HEADERS-001"
+      ],
+      "title": "Baseline browser security headers are not evidenced",
+      "summary": "Repository configuration applies immutable caching to Next.js static assets but does not evidence a content security policy, framing restriction, X-Content-Type-Options, Referrer-Policy, or Permissions-Policy for public HTML responses. Edge-managed headers, if any, were not available as runtime evidence.",
+      "severity": "medium",
+      "owner": "Web application maintainer",
+      "status": "open",
+      "affected_components": [
+        "workers/www-cakeindex/public/_headers",
+        "workers/www-cakeindex/wrangler.jsonc"
+      ],
+      "observed_commit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+      "opened_at": "2026-07-18T23:50:43Z",
+      "updated_at": "2026-07-18T23:50:43Z",
+      "evidence": [
+        {
+          "path": "audit/reports/manual-security-review.md",
+          "sha256": "3e9808c418b24b0133f85b7a96b1ab3baba89c45269a1c9dd371f42bdc2331e4"
+        }
+      ],
+      "remediation": null,
+      "retest": null,
+      "duplicate_of": null,
+      "risk_acceptance": null,
+      "notes": "Define and test production response headers for all HTML responses, or capture immutable runtime evidence of equivalent edge configuration. The final CSP must be derived from the final resource graph rather than guessed from this static baseline."
+    }
+  ]
+}

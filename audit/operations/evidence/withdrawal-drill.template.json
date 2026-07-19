@@ -1,0 +1,62 @@
+{
+  "$schema": "../control-evidence.schema.json",
+  "schema_version": "1.0.0",
+  "record_id": "TEMPLATE-withdrawal-drill",
+  "record_type": "withdrawal_drill",
+  "template": true,
+  "status": "draft",
+  "not_an_approval": true,
+  "subject": {
+    "commit": null,
+    "network": null,
+    "chain_id": null,
+    "deployment_id": null,
+    "addresses": []
+  },
+  "owner": null,
+  "collected_at": null,
+  "collected_by": null,
+  "verified_at": null,
+  "verified_by": null,
+  "expires_at": null,
+  "evidence": [],
+  "assertions": [
+    {
+      "id": "subject-and-fixture-match",
+      "description": "Source, bytecode, roles, assets, decimals, caps, state inputs, pending effects, and expected-result fixture match the release deployment at the recorded finalized block.",
+      "expected": "Exact release and fixture reconciliation before execution",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "required-scenarios-pass",
+      "description": "Every applicable WD-01 through WD-11 scenario in withdrawal-drill.md passes using approved test-owned positions on the release deployment.",
+      "expected": "No skipped, failed, non-final, or unexplained scenario",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "accounting-reconciles",
+      "description": "Raw share, asset, supply, total-assets input, fee, rounding, liquidity, and pending-effect deltas match precommitted expected results and accounting bounds.",
+      "expected": "Exact reconciliation subject only to predeclared rounding rules",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "withdraw-only-proven",
+      "description": "The actual authorized path establishes the documented semantic withdraw-only state, blocks mapped risk-increasing actions, and preserves correct withdraw/redeem behavior.",
+      "expected": "On-chain mode and positive/negative probes prove withdraw-only semantics",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "alerts-and-cleanup-pass",
+      "description": "Production alert routes observe the drill, evidence is complete, test authority is removed, and the deployment returns to the separately approved post-drill state.",
+      "expected": "Passing alert evidence and no residual test privilege or unexplained state",
+      "observed": null,
+      "result": "pending"
+    }
+  ],
+  "notes": "Attach precommitted fixture, raw calls/receipts/logs/state, independent RPC output, simulator comparison, asset provenance, alert delivery, scenario table, cleanup, and observer record."
+}
+

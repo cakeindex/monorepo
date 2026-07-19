@@ -1,0 +1,55 @@
+{
+  "$schema": "../control-evidence.schema.json",
+  "schema_version": "1.0.0",
+  "record_id": "TEMPLATE-incident-readiness",
+  "record_type": "incident_readiness",
+  "template": true,
+  "status": "draft",
+  "not_an_approval": true,
+  "subject": {
+    "commit": null,
+    "network": null,
+    "chain_id": null,
+    "deployment_id": null,
+    "addresses": []
+  },
+  "owner": null,
+  "collected_at": null,
+  "collected_by": null,
+  "verified_at": null,
+  "verified_by": null,
+  "expires_at": null,
+  "evidence": [],
+  "assertions": [
+    {
+      "id": "roles-and-contacts-assigned",
+      "description": "Incident command, security, protocol/accounting, governance, keeper/infrastructure, communications, legal/compliance, and backup roles have current controlled contact and escalation records.",
+      "expected": "Every required incident role and backup is assigned and reachable",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "capability-map-verified",
+      "description": "Every containment, credential response, withdraw-only, governance, and recovery action maps to actual deployed code, authorized callers, ordering, calldata, and verification queries; unsupported actions are explicit.",
+      "expected": "No runbook action relies on an assumed contract capability",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "evidence-and-comms-ready",
+      "description": "Private/public channels, evidence repository, access, log/state retention, independent RPC sources, disclosure contacts, and message approval process are operational.",
+      "expected": "Evidence preservation and factual communications can start immediately",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "tabletop-passed",
+      "description": "Key compromise, accounting breach, CoreWriter mismatch, keeper outage, withdrawal failure, and monitoring/RPC integrity scenarios were exercised against the release deployment map.",
+      "expected": "Every required tabletop scenario passes and all gaps are closed/retested",
+      "observed": null,
+      "result": "pending"
+    }
+  ],
+  "notes": "Attach the assigned runbook digest, controlled contact-record reference, capability map, tabletop timeline, decisions, pages, findings, remediation, and retest evidence."
+}
+

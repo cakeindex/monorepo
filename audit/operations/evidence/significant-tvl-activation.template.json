@@ -1,0 +1,61 @@
+{
+  "$schema": "../control-evidence.schema.json",
+  "schema_version": "1.0.0",
+  "record_id": "TEMPLATE-significant-tvl-activation",
+  "record_type": "caps",
+  "template": true,
+  "status": "draft",
+  "not_an_approval": true,
+  "subject": {
+    "commit": null,
+    "network": null,
+    "chain_id": null,
+    "deployment_id": null,
+    "addresses": []
+  },
+  "owner": null,
+  "collected_at": null,
+  "collected_by": null,
+  "verified_at": null,
+  "verified_by": null,
+  "expires_at": null,
+  "evidence": [],
+  "assertions": [
+    {
+      "id": "prior-gate-and-decision-bound",
+      "description": "The finalized action references the exact passing significant-tvl gate manifest/output and separate decision for the same commit, deployment, guard, proposed operational epoch, accounting asset, decimals, base-unit value, approved maximum, canonical configuration, execution-payload digest, and encoding-verification digest.",
+      "expected": "No action field differs from the hash-pinned pre-activation proposal and decision",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "execution-after-authorization",
+      "description": "The finalized configuration transaction occurred only after both the passing gate evaluation and separate authorized decision, through the approved multisig/timelock path.",
+      "expected": "Block/time ordering and governance execution prove no pre-authorization enablement",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "onchain-readback-exact",
+      "description": "Independent RPC queries at a finalized block show the exact approved guard, new operational epoch, accounting-asset address/decimals, base-unit limit, and configuration/code identities, with no broader or additional capability enabled.",
+      "expected": "On-chain post-state exactly equals the approved proposal",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "monitoring-and-alerts-reconciled",
+      "description": "Configuration, governance, cap, accounting, keeper, withdrawal, and incident signals observed the action and an end-to-end alert test remained healthy in the new epoch.",
+      "expected": "No telemetry gap, stale route, unresolved anomaly, or active incident",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "mismatch-response-enforced",
+      "description": "Any failed transaction, unexpected post-state, missing observation, or proposal mismatch invokes the approved rollback or withdraw-only response and cannot be recorded as a successful activation.",
+      "expected": "Mismatch closes exposure and preserves evidence; no retroactive approval",
+      "observed": null,
+      "result": "pending"
+    }
+  ],
+  "notes": "Post-action verification only. This record cannot authorize activation or substitute for the pre-action significant-tvl gate and separate exact-proposal decision. Attach prior manifest/output digests, decision, canonical configuration, exact execution payload and deterministic decode evidence, multisig/timelock transaction, finalized readbacks from independent RPCs, and monitoring evidence."
+}
