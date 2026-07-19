@@ -14,6 +14,11 @@ out/
 .wrangler/
 .dev.vars
 
+# Foundry
+contracts/cache/
+contracts/out/
+contracts/broadcast/
+
 # Environment files
 .env
 .env.*
