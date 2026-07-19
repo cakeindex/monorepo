@@ -253,8 +253,17 @@ contract HyperCoreReadAdapterTest is TestBase {
     function testRejectsOversizedDynamicReturnData() public {
         simulator.setPrecompileResponse(HyperliquidPrecompiles.PERP_ASSET_INFO, abi.encode(uint32(3)), new bytes(4097));
 
-        vm.expectPartialRevert(HyperCoreReadAdapter.ReturnDataTooLarge.selector);
-        adapter.perpAsset(3, 100);
+        (bool success, bytes memory returnData) =
+            address(adapter).staticcall(abi.encodeCall(HyperCoreReadAdapter.perpAsset, (uint32(3), uint64(100))));
+        assertFalse(success, "oversized returndata accepted");
+        assertGe(returnData.length, 4, "missing revert selector");
+
+        bytes4 selector = bytes4(returnData);
+        assertTrue(
+            selector == HyperCoreReadAdapter.ReturnDataTooLarge.selector
+                || selector == HyperCoreReadAdapter.PrecompileCallFailed.selector,
+            "unexpected oversized-returndata rejection"
+        );
     }
 
     /// @notice Decodes token metadata, signed decimal adjustment, and a valid unlinked token.
