@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "recordKind": "non-qualifying-observation-summary",
+  "recordedAt": "2026-07-19T01:29:34Z",
+  "baselineCommit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+  "sourceState": "dirty issue-24 working tree",
+  "eligibleForAuditSignoff": false,
+  "matrixResult": "NOT RUN",
+  "qualificationGaps": [
+    "observations were made from a dirty working tree rather than a clean frozen audit commit",
+    "complete raw logs and per-run environment records were not retained",
+    "protocol contracts and a Foundry manifest were absent"
+  ],
+  "observations": [
+    {
+      "command": "bun install --frozen-lockfile",
+      "exitCode": 0,
+      "summary": "610 installs checked across 731 packages with Bun 1.3.0; no changes"
+    },
+    {
+      "command": "TURBO_FORCE=true bun run lint",
+      "exitCode": 0,
+      "summary": "1 of 1 workspace tasks executed without cache and succeeded; sandbox emitted a non-fatal Turborepo IO warning"
+    },
+    {
+      "command": "TURBO_FORCE=true bun run typecheck",
+      "exitCode": 0,
+      "summary": "1 of 1 workspace tasks executed without cache and succeeded; sandbox emitted a non-fatal Turborepo IO warning"
+    },
+    {
+      "command": "bunx turbo run build --force --env-mode=loose with WRANGLER_WRITE_LOGS=false and temporary WRANGLER_LOG_PATH/WRANGLER_REGISTRY_PATH",
+      "exitCode": 0,
+      "summary": "1 of 1 workspace tasks executed without cache; Next.js compiled, typechecked, and generated 3 static pages. Redirection was required because the managed sandbox forbids Wrangler writes under macOS Preferences."
+    },
+    {
+      "command": "forge build",
+      "exitCode": 0,
+      "summary": "Nothing to compile"
+    },
+    {
+      "command": "forge test",
+      "exitCode": 0,
+      "summary": "Nothing to compile"
+    },
+    {
+      "command": "bun audit --json",
+      "exitCode": 1,
+      "summary": "GHSA-xcpc-8h2w-3j85 (high) and GHSA-qx2v-qp2m-jg93 (moderate)"
+    },
+    {
+      "command": "bun test audit/gate/tests",
+      "exitCode": 0,
+      "summary": "49 launch-gate tests passed with 103 assertions"
+    },
+    {
+      "command": "bun audit/fixtures/verify-fixtures.ts audit/fixtures/simulator-vectors.json",
+      "exitCode": 0,
+      "summary": "4 accounting, 1 valuation, and 1 voting reference fixtures passed"
+    },
+    {
+      "command": "strict TypeScript check over audit/gate/src with the workspace Node type root",
+      "exitCode": 0,
+      "summary": "Launch-gate CLI, parser, types, and validator compiled under strict TypeScript settings"
+    },
+    {
+      "command": "Draft 2020-12 JSON Schema adversarial validation suite",
+      "exitCode": 0,
+      "summary": "Findings, 11 control templates, verified-control cases, both readiness phases, and activation configuration accepted valid cases and rejected the tested unsafe cases"
+    }
+  ]
+}

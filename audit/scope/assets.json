@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "status": "manifest-unavailable",
+  "capturedFromCommit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+  "accountingAsset": null,
+  "basketAssets": [],
+  "requiredPerAssetEvidence": [
+    "tagged identity: native HYPE, ERC-20 address, or HyperCore asset/token index; include chain ID or Core revision as applicable",
+    "linked Core and EVM identity only when an asset has both representations",
+    "symbol and decimals read on-chain",
+    "pricing source and stale/deviation policy",
+    "liquidity and concentration limits",
+    "deposit, position, trade, and withdrawal caps",
+    "fee-on-transfer, rebasing, callback, pause, blacklist, and upgrade behavior",
+    "admission rationale and approval transaction"
+  ],
+  "blockingReason": "The baseline contains no production asset selection or addresses. No deposit cap may be enabled until this manifest is complete and independently checked."
+}

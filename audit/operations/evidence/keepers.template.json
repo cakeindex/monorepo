@@ -1,0 +1,62 @@
+{
+  "$schema": "../control-evidence.schema.json",
+  "schema_version": "1.0.0",
+  "record_id": "TEMPLATE-keepers",
+  "record_type": "keepers",
+  "template": true,
+  "status": "draft",
+  "not_an_approval": true,
+  "subject": {
+    "commit": null,
+    "network": null,
+    "chain_id": null,
+    "deployment_id": null,
+    "addresses": []
+  },
+  "owner": null,
+  "collected_at": null,
+  "collected_by": null,
+  "verified_at": null,
+  "verified_by": null,
+  "expires_at": null,
+  "evidence": [],
+  "assertions": [
+    {
+      "id": "minimum-redundancy",
+      "description": "Healthy keeper instances meet the approved minimum and are independent across documented operators, credentials, hosts/regions/providers, RPCs, funding, deployment, and paging failure domains.",
+      "expected": "Approved redundancy and independence requirement met",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "least-privilege-signers",
+      "description": "Keeper signer addresses, custody, roles, rotation/revocation, and transaction permissions match the privileged-role manifest and cannot move treasury funds outside the intended function.",
+      "expected": "Every keeper uses an approved least-privilege identity",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "fee-runway",
+      "description": "Finalized fee-token balances and the approved stress-cost model demonstrate the required runway for every independent keeper/funding domain.",
+      "expected": "Approved funding runway met with warning and critical alerts",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "action-reconciliation",
+      "description": "Intended, submitted, accepted, rejected, ambiguous, finalized, and externally effected actions reconcile exactly once before retry or failover.",
+      "expected": "No missing, duplicated, replayed, or ambiguous action remains",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "failover-exercises",
+      "description": "Instance, RPC, funding, stale-config, ambiguous-response, key-rotation, and restart/failover exercises in keeper-readiness.md pass on the release configuration.",
+      "expected": "All mandatory keeper exercises pass with immutable evidence",
+      "observed": null,
+      "result": "pending"
+    }
+  ],
+  "notes": "Attach the private inventory by controlled reference, public signer/role evidence, failure-domain analysis, raw balance/cost calculation, action ledgers, drill logs, transactions, and pages."
+}
+

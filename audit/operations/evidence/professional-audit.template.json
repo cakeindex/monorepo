@@ -1,0 +1,62 @@
+{
+  "$schema": "../control-evidence.schema.json",
+  "schema_version": "1.0.0",
+  "record_id": "TEMPLATE-professional-audit",
+  "record_type": "professional_audit",
+  "template": true,
+  "status": "draft",
+  "not_an_approval": true,
+  "subject": {
+    "commit": null,
+    "network": null,
+    "chain_id": null,
+    "deployment_id": null,
+    "addresses": []
+  },
+  "owner": null,
+  "collected_at": null,
+  "collected_by": null,
+  "verified_at": null,
+  "verified_by": null,
+  "expires_at": null,
+  "evidence": [],
+  "assertions": [
+    {
+      "id": "auditor-and-engagement-identified",
+      "description": "The independent professional auditor, engagement dates, report status, and authentic publication/delivery evidence are recorded without relying on this template as attestation.",
+      "expected": "Authentic final professional-audit report and engagement identity",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "scope-matches-freeze",
+      "description": "Audited commit, compiler/settings, dependencies, contracts, deployment assumptions, privileged roles, assets, tests, and exclusions exactly reconcile with the frozen launch scope.",
+      "expected": "No unaudited release difference or hidden exclusion",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "findings-complete",
+      "description": "Every report observation, including informational, disputed, duplicate, and out-of-scope items, maps to a retained entry in the canonical findings register.",
+      "expected": "One-to-one report-to-register reconciliation",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "blocking-findings-retested",
+      "description": "Every critical/high finding is resolved and independently retested against the final commit with auditor/reviewer evidence; changes after review are reconciled.",
+      "expected": "No open, accepted-risk, stale, or wrong-commit critical/high finding",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "completion-approved",
+      "description": "The authorized body separately documented acceptance of professional audit completion for this exact scope and deployment assumptions.",
+      "expected": "Immutable external approval record for exact audit scope",
+      "observed": null,
+      "result": "pending"
+    }
+  ],
+  "notes": "Attach the final report, authenticity/provenance evidence, report digest, scope reconciliation, finding mapping, final-commit retests, change review, and separate completion approval. No auditor or outcome is assumed here."
+}
+

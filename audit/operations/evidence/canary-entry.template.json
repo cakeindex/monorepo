@@ -1,0 +1,61 @@
+{
+  "$schema": "../control-evidence.schema.json",
+  "schema_version": "1.0.0",
+  "record_id": "TEMPLATE-canary-entry",
+  "record_type": "canary_recovery",
+  "template": true,
+  "status": "draft",
+  "not_an_approval": true,
+  "subject": {
+    "commit": null,
+    "network": null,
+    "chain_id": null,
+    "deployment_id": null,
+    "addresses": []
+  },
+  "owner": null,
+  "collected_at": null,
+  "collected_by": null,
+  "verified_at": null,
+  "verified_by": null,
+  "expires_at": null,
+  "evidence": [],
+  "assertions": [
+    {
+      "id": "parameters-and-criteria-approved",
+      "description": "Canary caps, duration, activity coverage, success criteria, rollback and withdraw-only criteria, safety thresholds, owners, communication channels, and exit authority are explicit and independently approved for the exact deployment.",
+      "expected": "No unset canary entry, observation, exit, or safety parameter",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "entry-configuration-prepared",
+      "description": "The conservative canary configuration is reproducibly prepared, Significant-TVL exposure is disabled, and the exact configuration transaction or deployment procedure is ready for the separate start decision.",
+      "expected": "Prepared configuration matches approved canary caps and keeps Significant-TVL locked",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "withdraw-only-capability-tested",
+      "description": "Authorized withdraw-only transitions, blocked risk-increasing actions, preserved withdrawals, alerts, and state reconciliation were exercised against the release deployment or an approved state-equivalent fork.",
+      "expected": "Withdraw-only behavior passes without relying on a UI flag or on-chain rollback",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "recovery-boundaries-tested",
+      "description": "Rollbackable off-chain artifacts, non-rollbackable on-chain state, recovery authorities, action ordering, accounting reconciliation, and recovery-canary procedure are explicitly mapped and exercised.",
+      "expected": "Every recovery action has bounded authority, pinned artifacts, and passing evidence",
+      "observed": null,
+      "result": "pending"
+    },
+    {
+      "id": "prestart-evidence-reconciled",
+      "description": "The entry record references the release-specific source, governance, caps, keeper, monitoring, incident, withdrawal-drill, professional-audit, and findings evidence needed for an independent start decision.",
+      "expected": "Complete hash-pinned pre-start evidence index with no claim that canary has already begun or exited",
+      "observed": null,
+      "result": "pending"
+    }
+  ],
+  "notes": "Pre-start template for canary_plan and recovery_and_withdraw_only at the mainnet-canary gate. It records readiness observations only and is not the separate start authorization. It cannot satisfy canary_exit or authorize Significant-TVL exposure."
+}

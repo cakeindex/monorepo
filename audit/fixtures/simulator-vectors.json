@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "status": "implementation-neutral",
+  "purpose": "Canonical integer vectors for an auditor-owned simulator adapter. They exercise the documented accounting model without defining a contract ABI or production asset list.",
+  "accounting": [
+    {
+      "id": "ACC-PRO_RATA-001",
+      "operation": "deposit",
+      "pre": { "totalAssets": "1500", "totalSupply": "1000" },
+      "inputAssets": "300",
+      "expectedShares": "200",
+      "rounding": "down"
+    },
+    {
+      "id": "ACC-DEPOSIT_DUST-002",
+      "operation": "deposit",
+      "pre": { "totalAssets": "3", "totalSupply": "2" },
+      "inputAssets": "2",
+      "expectedShares": "1",
+      "rounding": "down"
+    },
+    {
+      "id": "ACC-WITHDRAW_DUST-003",
+      "operation": "withdraw",
+      "pre": { "totalAssets": "3", "totalSupply": "2" },
+      "inputAssets": "2",
+      "expectedShares": "2",
+      "rounding": "up"
+    },
+    {
+      "id": "ACC-REDEEM_DUST-004",
+      "operation": "redeem",
+      "pre": { "totalAssets": "3", "totalSupply": "2" },
+      "inputShares": "1",
+      "expectedAssets": "1",
+      "rounding": "down"
+    }
+  ],
+  "basketValuation": [
+    {
+      "id": "VAL-MIXED_DECIMALS-001",
+      "outputScale": "1000000000000000000",
+      "assets": [
+        {
+          "label": "SYNTHETIC_A",
+          "balanceAtomic": "2000000000000000000",
+          "tokenScale": "1000000000000000000",
+          "priceUsdScaled": "3000000000000000000"
+        },
+        {
+          "label": "SYNTHETIC_B",
+          "balanceAtomic": "5000000",
+          "tokenScale": "1000000",
+          "priceUsdScaled": "4000000000000000000"
+        }
+      ],
+      "expectedValueUsdScaled": "26000000000000000000"
+    }
+  ],
+  "stakeWeightedVoting": [
+    {
+      "id": "VOTE-WEIGHTED_TARGET-001",
+      "basisPointScale": "10000",
+      "ballots": [
+        {
+          "stake": "60",
+          "allocations": { "SYNTHETIC_A": "7000", "SYNTHETIC_B": "3000" }
+        },
+        {
+          "stake": "40",
+          "allocations": { "SYNTHETIC_A": "2000", "SYNTHETIC_B": "8000" }
+        }
+      ],
+      "expectedAllocations": { "SYNTHETIC_A": "5000", "SYNTHETIC_B": "5000" }
+    }
+  ]
+}

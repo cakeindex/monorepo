@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "status": "not-deployed",
+  "capturedFromCommit": "1d0ccbbbfed69491e7816c5bfedd25550bdf7bee",
+  "intendedProductionNetwork": {
+    "name": "HyperEVM Mainnet",
+    "chainId": 999,
+    "source": "https://hyperliquid.gitbook.io/hyperliquid-docs/onboarding/how-to-use-the-hyperevm"
+  },
+  "contracts": [],
+  "requiredPerContractEvidence": [
+    "chain ID and deployment address",
+    "deployment transaction and block",
+    "deployer address",
+    "fully qualified contract name",
+    "constructor arguments",
+    "implementation and proxy relationship, if any",
+    "runtime bytecode hash",
+    "compiler input and output hashes",
+    "source verification URL and timestamp",
+    "source commit equal to the gated commit"
+  ],
+  "blockingReason": "No deployment artifacts exist in the baseline repository. An empty deployment list can never satisfy the mainnet launch gate."
+}

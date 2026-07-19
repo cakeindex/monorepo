@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cakeindex:audit:activation-configuration:1",
+  "title": "CAKE canonical significant-TVL activation configuration",
+  "description": "The strict pre-action record mirrored by the executable launch gate. It binds the approved semantic values to exact execution, encoding-verification, and approval-evidence digests.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "commit",
+    "deploymentId",
+    "currentOperationalEpoch",
+    "proposedOperationalEpoch",
+    "guardAddress",
+    "chainId",
+    "accountingAsset",
+    "decimals",
+    "unit",
+    "proposedLimit",
+    "riskApprovedMaximum",
+    "approvedBy",
+    "approvedAt",
+    "executionPayloadSha256",
+    "encodingVerificationSha256",
+    "approvalEvidenceSha256"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "deploymentId": { "$ref": "#/$defs/identifier" },
+    "currentOperationalEpoch": { "$ref": "#/$defs/identifier" },
+    "proposedOperationalEpoch": { "$ref": "#/$defs/identifier" },
+    "guardAddress": { "$ref": "#/$defs/address" },
+    "chainId": { "const": 999 },
+    "accountingAsset": { "$ref": "#/$defs/address" },
+    "decimals": { "type": "integer", "minimum": 0, "maximum": 255 },
+    "unit": { "const": "accounting-asset-base-units" },
+    "proposedLimit": { "$ref": "#/$defs/uintString" },
+    "riskApprovedMaximum": { "$ref": "#/$defs/uintString" },
+    "approvedBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^(?=\\S(?:.*\\S)?$)[^\\r\\n]+$"
+    },
+    "approvedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "executionPayloadSha256": { "$ref": "#/$defs/digest" },
+    "encodingVerificationSha256": { "$ref": "#/$defs/digest" },
+    "approvalEvidenceSha256": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$"
+    },
+    "address": {
+      "type": "string",
+      "pattern": "^0x(?!0{40}$)[0-9a-fA-F]{40}$"
+    },
+    "uintString": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}
