@@ -1,6 +1,7 @@
 import { createReadContract } from 'wagmi/codegen'
 
 import { createUseReadContract } from 'wagmi/codegen'
+import { erc20Abi, erc4626Abi } from 'viem'
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // CakeGovernor
@@ -91,74 +92,13 @@ export const cakeRewardsAbi = [
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 export const cakeVaultAbi = [
-  {
-    type: 'function',
-    inputs: [],
-    name: 'asset',
-    outputs: [{ name: 'assetTokenAddress', type: 'address' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [{ name: 'account', type: 'address' }],
-    name: 'balanceOf',
-    outputs: [{ name: 'shares', type: 'uint256' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [{ name: 'shares', type: 'uint256' }],
-    name: 'convertToAssets',
-    outputs: [{ name: 'assets', type: 'uint256' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'decimals',
-    outputs: [{ name: '', type: 'uint8' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [{ name: 'owner', type: 'address' }],
-    name: 'maxWithdraw',
-    outputs: [{ name: 'maxAssets', type: 'uint256' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'name',
-    outputs: [{ name: '', type: 'string' }],
-    stateMutability: 'view',
-  },
+  ...erc20Abi,
+  ...erc4626Abi,
   {
     type: 'function',
     inputs: [],
     name: 'paused',
     outputs: [{ name: '', type: 'bool' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'symbol',
-    outputs: [{ name: '', type: 'string' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'totalAssets',
-    outputs: [{ name: 'totalManagedAssets', type: 'uint256' }],
-    stateMutability: 'view',
-  },
-  {
-    type: 'function',
-    inputs: [],
-    name: 'totalSupply',
-    outputs: [{ name: '', type: 'uint256' }],
     stateMutability: 'view',
   },
 ] as const

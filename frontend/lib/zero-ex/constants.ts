@@ -1,18 +1,10 @@
-import { defineChain, type Abi, type Address } from "viem";
+import { erc20Abi as standardErc20Abi, type Abi, type Address } from "viem";
 
-export const HYPEREVM_CHAIN_ID = 999;
+import { cakeVaultAbi } from "@/lib/contracts/generated";
+import { hyperEvmMainnet } from "@/lib/web3/chains";
 
-export const hyperEvmChain = defineChain({
-  id: HYPEREVM_CHAIN_ID,
-  name: "HyperEVM",
-  nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 },
-  rpcUrls: {
-    default: { http: ["https://rpc.hyperliquid.xyz/evm"] },
-  },
-  blockExplorers: {
-    default: { name: "HyperEVM Scan", url: "https://hyperevmscan.io" },
-  },
-});
+export const HYPEREVM_CHAIN_ID = hyperEvmMainnet.id;
+export const hyperEvmChain = hyperEvmMainnet;
 
 export const NATIVE_HYPE_ADDRESS =
   "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" as Address;
@@ -92,55 +84,8 @@ export const settlerRegistryAbi = [
   },
 ] as const satisfies Abi;
 
-export const erc20Abi = [
-  {
-    type: "function",
-    name: "allowance",
-    stateMutability: "view",
-    inputs: [
-      { name: "owner", type: "address" },
-      { name: "spender", type: "address" },
-    ],
-    outputs: [{ name: "allowance", type: "uint256" }],
-  },
-  {
-    type: "function",
-    name: "approve",
-    stateMutability: "nonpayable",
-    inputs: [
-      { name: "spender", type: "address" },
-      { name: "amount", type: "uint256" },
-    ],
-    outputs: [{ name: "success", type: "bool" }],
-  },
-  {
-    type: "function",
-    name: "balanceOf",
-    stateMutability: "view",
-    inputs: [{ name: "account", type: "address" }],
-    outputs: [{ name: "balance", type: "uint256" }],
-  },
-] as const satisfies Abi;
-
-export const erc4626Abi = [
-  {
-    type: "function",
-    name: "previewDeposit",
-    stateMutability: "view",
-    inputs: [{ name: "assets", type: "uint256" }],
-    outputs: [{ name: "shares", type: "uint256" }],
-  },
-  {
-    type: "function",
-    name: "deposit",
-    stateMutability: "nonpayable",
-    inputs: [
-      { name: "assets", type: "uint256" },
-      { name: "receiver", type: "address" },
-    ],
-    outputs: [{ name: "shares", type: "uint256" }],
-  },
-] as const satisfies Abi;
+export const erc20Abi = standardErc20Abi;
+export const erc4626Abi = cakeVaultAbi;
 
 export function sameAddress(left: string, right: string): boolean {
   return left.toLowerCase() === right.toLowerCase();

@@ -1,5 +1,8 @@
 export { PositionExperience } from "./PositionExperience";
-export type { PositionExperienceProps } from "./PositionExperience";
+export type {
+  PositionExperienceProps,
+  PositionExperienceUnavailableProps,
+} from "./PositionExperience";
 export { TransactionCoordinator } from "./coordinator";
 export type {
   CoordinatorOptions,

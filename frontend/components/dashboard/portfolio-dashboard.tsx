@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { PerformanceChart } from "@/app/components/performance-chart";
 import {
   formatAddress,
   formatBps,
@@ -74,6 +75,11 @@ function DashboardHeader({
           <small>Portfolio</small>
         </span>
       </Link>
+      <nav className={styles.dashboardNav} aria-label="Application navigation">
+        <Link href="/position">Position</Link>
+        <Link href="/deposit">Fund</Link>
+        <Link href="/vote">Vote</Link>
+      </nav>
       {account ? (
         <div className={styles.accountControls}>
           <span>{formatAddress(account)}</span>
@@ -198,6 +204,7 @@ function ReadyDashboard({
       <MetricGrid snapshot={snapshot} />
       <RebalancePanel snapshot={snapshot} />
       <FiveLayerPortfolio assets={snapshot.positions} />
+      <PerformanceChart />
     </>
   );
 }
@@ -276,6 +283,7 @@ export function PortfolioDashboard({
           <FiveLayerPortfolio assets={unresolvedPositions(registry)} />
         </>
       ) : null}
+      <PerformanceChart />
     </main>
   );
 }

@@ -2,7 +2,6 @@
 
 import {
   useEffect,
-  useEffectEvent,
   useId,
   useRef,
   useSyncExternalStore,
@@ -51,14 +50,13 @@ export function AccessibleDialog({
   const portalTarget = isBrowser ? document.body : null;
   const backdropRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const closeStateRef = useRef({ onClose, preventClose });
   const titleId = useId();
   const descriptionId = useId();
 
-  const handleEscape = useEffectEvent((event: KeyboardEvent) => {
-    if (preventClose) return;
-    event.preventDefault();
-    onClose();
-  });
+  useEffect(() => {
+    closeStateRef.current = { onClose, preventClose };
+  }, [onClose, preventClose]);
 
   useEffect(() => {
     if (!open || !portalTarget) return;
@@ -106,7 +104,11 @@ export function AccessibleDialog({
     function onKeyDown(event: KeyboardEvent) {
       if (!containerRef.current) return;
       if (event.key === "Escape") {
-        handleEscape(event);
+        const closeState = closeStateRef.current;
+        if (!closeState.preventClose) {
+          event.preventDefault();
+          closeState.onClose();
+        }
         return;
       }
       if (event.key !== "Tab") return;

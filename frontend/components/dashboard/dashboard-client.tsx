@@ -1,35 +1,56 @@
 "use client";
 
-import { useAccount, useChainId, useConnect, useDisconnect } from "wagmi";
+import {
+  useLogin,
+  useLogout,
+  useModalStatus,
+  usePrivy,
+} from "@privy-io/react-auth";
+import { useState } from "react";
+import { useAccount, useChainId } from "wagmi";
 
 import { usePortfolioSnapshot } from "@/hooks/use-portfolio-snapshot";
+import { walletErrorMessage } from "@/lib/web3/wallet-safety";
 
 import { PortfolioDashboard, type DashboardViewState } from "./portfolio-dashboard";
 
 export function DashboardClient() {
+  const { ready: privyReady, authenticated } = usePrivy();
+  const { isOpen: isPrivyModalOpen } = useModalStatus();
   const account = useAccount();
   const configuredChainId = useChainId();
   const chainId = account.chainId ?? configuredChainId;
-  const { connectors, connect, error: connectError, isPending: connecting } =
-    useConnect();
-  const { disconnect } = useDisconnect();
+  const [authError, setAuthError] = useState<string>();
+  const { login } = useLogin({
+    onComplete: () => setAuthError(undefined),
+    onError: (error) => setAuthError(walletErrorMessage(error)),
+  });
+  const { logout } = useLogout({
+    onSuccess: () => setAuthError(undefined),
+  });
   const { deployment, query } = usePortfolioSnapshot({
     account: account.address,
     chainId,
   });
+  const disconnect = () => void logout();
 
   let state: DashboardViewState;
-  if (account.status === "connecting" || account.status === "reconnecting") {
+  if (
+    !privyReady ||
+    account.status === "connecting" ||
+    account.status === "reconnecting"
+  ) {
     state = { kind: "loading" };
-  } else if (!account.isConnected || !account.address) {
+  } else if (!authenticated || !account.isConnected || !account.address) {
     state = {
       kind: "unauthenticated",
-      connecting,
-      error: connectError?.message,
-      onConnect:
-        connectors.length > 0
-          ? () => connect({ connector: connectors[0] })
-          : undefined,
+      connecting: isPrivyModalOpen,
+      error:
+        authError ??
+        (authenticated
+          ? "Your Privy session has no active EVM wallet. Open the login dialog to select or create one."
+          : undefined),
+      onConnect: login,
     };
   } else if (!deployment || deployment.status !== "deployed") {
     state = {

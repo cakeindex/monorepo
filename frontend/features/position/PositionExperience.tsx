@@ -55,7 +55,29 @@ export interface PositionExperienceProps<WalletRequest> {
   onPositionChange?: (position: PositionSnapshot) => void;
 }
 
-export function PositionExperience<WalletRequest>({
+export interface PositionExperienceUnavailableProps {
+  availability: "unavailable";
+  title: string;
+  detail: string;
+}
+
+export function PositionExperience<WalletRequest>(
+  props:
+    | PositionExperienceProps<WalletRequest>
+    | PositionExperienceUnavailableProps,
+) {
+  if ("availability" in props) {
+    return (
+      <PositionFrame>
+        <ConnectionIssue title={props.title} detail={props.detail} />
+      </PositionFrame>
+    );
+  }
+
+  return <AvailablePositionExperience {...props} />;
+}
+
+function AvailablePositionExperience<WalletRequest>({
   config,
   session,
   gateway,

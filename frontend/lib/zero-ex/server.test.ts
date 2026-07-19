@@ -1,4 +1,3 @@
-// @ts-expect-error -- Bun provides bun:test at runtime; this app omits @types/bun.
 import { describe, expect, it } from "bun:test";
 import {
   encodeFunctionData,

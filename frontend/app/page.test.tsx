@@ -4,15 +4,22 @@ import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
 
 describe("public landing page", () => {
-  it("renders without any Privy or wallet provider", () => {
+  it("renders the authoritative marketing surface without wallet providers", () => {
     render(<Home />);
 
     expect(
-      screen.getByRole("heading", { name: /the index for the ai 5-layer cake/i }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: /the crowd-powered ai five layer cake index/i,
+      }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /open wallet access/i })).toHaveAttribute(
-      "href",
-      "/wallet",
-    );
+
+    const appLinks = screen.getAllByRole("link", { name: /enter app/i });
+    expect(appLinks.length).toBeGreaterThan(0);
+    for (const link of appLinks) expect(link).toHaveAttribute("href", "/wallet");
+
+    expect(
+      screen.getByRole("link", { name: /open portfolio dashboard/i }),
+    ).toHaveAttribute("href", "/dashboard");
   });
 });

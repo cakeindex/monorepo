@@ -1,28 +1,4 @@
-<<<<<<< HEAD:frontend/app/page.tsx
 import Link from "next/link";
-
-export default function Home() {
-  return (
-    <main>
-      <p className="eyebrow">$CAKE</p>
-      <h1>
-        The Index for the <span className="highlight">AI 5-Layer Cake.</span>
-      </h1>
-      <p className="lede">
-        A clear view of the models, infrastructure, tooling, applications, and
-        services shaping the AI stack. Coming soon.
-      </p>
-<<<<<<< HEAD:frontend/app/page.tsx
-      <a className="wallet-link" href="/wallet">
-        Open wallet access
-      </a>
-=======
-      <Link className="dashboard-link" href="/dashboard">
-        Open portfolio dashboard
-      </Link>
->>>>>>> issue-19-contract-data-layer:workers/www-cakeindex/app/page.tsx
-    </main>
-=======
 import { FiveLayerCake } from "./_components/five-layer-cake";
 import { LandingCta } from "./_components/landing-cta";
 import {
@@ -235,6 +211,9 @@ export default function Home() {
             until verified contracts are deployed.
           </p>
           <LandingCta />
+          <Link className="dashboard-link" href="/dashboard">
+            Open portfolio dashboard
+          </Link>
         </section>
       </main>
 
@@ -252,6 +231,5 @@ export default function Home() {
         </div>
       </footer>
     </>
->>>>>>> issue-18-landing-page:workers/www-cakeindex/app/page.tsx
   );
 }

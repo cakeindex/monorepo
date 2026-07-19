@@ -33,6 +33,14 @@ describe("portfolio dashboard states", () => {
     expect(html).toContain("read access only");
   });
 
+  test("keeps position, funding, voting, and performance history reachable", () => {
+    const html = renderDashboard({ kind: "unauthenticated" });
+    expect(html).toContain('href="/position"');
+    expect(html).toContain('href="/deposit"');
+    expect(html).toContain('href="/vote"');
+    expect(html).toContain("CAKE performance");
+  });
+
   test("renders unsupported-market state and retains all 68 registry slots", () => {
     const html = renderDashboard({
       kind: "unsupported",

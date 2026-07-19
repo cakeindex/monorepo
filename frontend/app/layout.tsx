@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from "next";
+
+import { Providers } from "@/components/providers";
+
 import "./globals.css";
 
 const title = "$CAKE — The Crowd-Powered AI Five Layer Cake Index";
@@ -62,8 +65,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

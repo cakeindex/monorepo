@@ -59,6 +59,24 @@
   font-size: 0.72rem;
 }
 
+.dashboardNav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.8rem, 2vw, 1.5rem);
+  margin-inline: auto;
+}
+
+.dashboardNav a {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.dashboardNav a:hover {
+  color: var(--ink);
+}
+
 .accountControls {
   display: flex;
   align-items: center;
@@ -642,6 +660,10 @@
   .accountControls > span,
   .readOnlyPill {
     display: none;
+  }
+
+  .dashboardNav {
+    margin-inline: 0;
   }
 
   .snapshotHeader {
