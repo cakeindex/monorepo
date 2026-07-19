@@ -1,0 +1,1537 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deployment-artifact.schema.json",
+  "title": "CAKE Deterministic Deployment Artifact",
+  "description": "Immutable provenance, transaction, address, role, activation, and verification record emitted by finalize-deployment-artifact.ts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "release",
+    "network",
+    "chainId",
+    "source",
+    "toolchain",
+    "deterministicDeployment",
+    "constructorArguments",
+    "addresses",
+    "transactions",
+    "roles",
+    "authorities",
+    "effectiveConfiguration",
+    "activationRequest",
+    "activation",
+    "smoke",
+    "verification",
+    "mainnetHandoff"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^hyperevm-(mainnet|testnet):0x[0-9a-f]{40}$"
+    },
+    "network": {
+      "enum": [
+        "hyperevm-mainnet",
+        "hyperevm-testnet"
+      ]
+    },
+    "chainId": {
+      "enum": [
+        998,
+        999
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commit",
+        "gitDirty",
+        "preflightAttestationSha256",
+        "deploymentPlanSha256",
+        "activationRequestEvidenceSha256",
+        "activationEvidenceSha256",
+        "smokeEvidenceSha256",
+        "networkManifestSha256",
+        "canonicalAssetSnapshotSha256",
+        "foundryConfigSha256",
+        "vaultBuildArtifactSha256",
+        "registryBuildArtifactSha256",
+        "activationAttestorBuildArtifactSha256",
+        "activationFoundryBroadcastSha256s",
+        "foundryBroadcastSha256s"
+      ],
+      "properties": {
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "gitDirty": {
+          "const": false
+        },
+        "preflightAttestationSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "deploymentPlanSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "activationRequestEvidenceSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "activationEvidenceSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "smokeEvidenceSha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/hash32"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "networkManifestSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "canonicalAssetSnapshotSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "foundryConfigSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "vaultBuildArtifactSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "registryBuildArtifactSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "activationAttestorBuildArtifactSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "activationFoundryBroadcastSha256s": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/hash32"
+          }
+        },
+        "foundryBroadcastSha256s": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/hash32"
+          }
+        }
+      }
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "forge",
+        "bun",
+        "solc",
+        "compiler"
+      ],
+      "properties": {
+        "forge": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "bun": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+        },
+        "solc": {
+          "type": "string",
+          "pattern": "^0\\.8\\.26\\+commit\\.[0-9a-fA-F]{8}$"
+        },
+        "compiler": {
+          "$ref": "#/$defs/compiler"
+        }
+      }
+    },
+    "deterministicDeployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "factory",
+        "factoryRuntimeCodeHash",
+        "registrySalt",
+        "registryInitCodeHash",
+        "vaultSalt",
+        "vaultInitCodeHash",
+        "dualBlockDeployment"
+      ],
+      "properties": {
+        "factory": {
+          "$ref": "#/$defs/address"
+        },
+        "factoryRuntimeCodeHash": {
+          "$ref": "#/$defs/hash32"
+        },
+        "registrySalt": {
+          "$ref": "#/$defs/hash32"
+        },
+        "registryInitCodeHash": {
+          "$ref": "#/$defs/hash32"
+        },
+        "vaultSalt": {
+          "$ref": "#/$defs/hash32"
+        },
+        "vaultInitCodeHash": {
+          "$ref": "#/$defs/hash32"
+        },
+        "dualBlockDeployment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["policy", "preflight", "deployerUsingBigBlocksAfterDeployment"],
+          "properties": {
+            "policy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "usingBigBlocksRpcMethod",
+                "bigBlockGasPriceRpcMethod",
+                "bigBlockGasLimit",
+                "maxDeploymentGas",
+                "gasEstimateMultiplierPercent",
+                "recentBlockLookback"
+              ],
+              "properties": {
+                "usingBigBlocksRpcMethod": { "const": "eth_usingBigBlocks" },
+                "bigBlockGasPriceRpcMethod": { "const": "eth_bigBlockGasPrice" },
+                "bigBlockGasLimit": { "const": 30000000 },
+                "maxDeploymentGas": { "const": 27000000 },
+                "gasEstimateMultiplierPercent": { "const": 110 },
+                "recentBlockLookback": { "const": 128 }
+              }
+            },
+            "preflight": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "usingBigBlocks",
+                "bigBlockGasPrice",
+                "observedBigBlock",
+                "registry",
+                "vault"
+              ],
+              "properties": {
+                "usingBigBlocks": { "const": true },
+                "bigBlockGasPrice": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+                "observedBigBlock": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["number", "hash", "gasLimit"],
+                  "properties": {
+                    "number": { "type": "integer", "minimum": 1 },
+                    "hash": { "$ref": "#/$defs/hash32" },
+                    "gasLimit": { "const": 30000000 }
+                  }
+                },
+                "registry": { "$ref": "#/$defs/deploymentGasCheck" },
+                "vault": { "$ref": "#/$defs/deploymentGasCheck" }
+              }
+            },
+            "deployerUsingBigBlocksAfterDeployment": { "const": false }
+          }
+        }
+      }
+    },
+    "constructorArguments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registry",
+        "vault"
+      ],
+      "properties": {
+        "registry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "named",
+            "abiEncoded"
+          ],
+          "properties": {
+            "named": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "admin"
+              ],
+              "properties": {
+                "admin": {
+                  "$ref": "#/$defs/address"
+                }
+              }
+            },
+            "abiEncoded": {
+              "$ref": "#/$defs/hexBytes"
+            }
+          }
+        },
+        "vault": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "named",
+            "abiEncoded"
+          ],
+          "properties": {
+            "named": {
+              "$ref": "#/$defs/vaultConfiguration"
+            },
+            "abiEncoded": {
+              "$ref": "#/$defs/hexBytes"
+            }
+          }
+        }
+      }
+    },
+    "addresses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registry",
+        "registryRuntimeCodeHash",
+        "vault",
+        "vaultRuntimeCodeHash"
+      ],
+      "properties": {
+        "registry": {
+          "$ref": "#/$defs/address"
+        },
+        "registryRuntimeCodeHash": {
+          "$ref": "#/$defs/hash32"
+        },
+        "vault": {
+          "$ref": "#/$defs/address"
+        },
+        "vaultRuntimeCodeHash": {
+          "$ref": "#/$defs/hash32"
+        }
+      }
+    },
+    "transactions": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/transaction"
+      }
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/role"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "const": "DEFAULT_ADMIN_ROLE"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "const": "FEE_RECIPIENT_ROLE"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "const": "MANAGER_ROLE"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "const": "KEEPER_ROLE"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "const": "PAUSER_ROLE"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    },
+    "authorities": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/authority"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "const": "ASSET_REGISTRY_ADMIN"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "const": "FEE_RECIPIENT"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    },
+    "effectiveConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "launchMode",
+        "governanceDelaySeconds",
+        "rebalanceCooldownSeconds",
+        "withdrawalCooldownSeconds",
+        "canonicalAssetCount",
+        "canonicalAssetConfigHash",
+        "canonicalManifestRoot",
+        "sourceMetadataSha256",
+        "safetyDefaults"
+      ],
+      "properties": {
+        "launchMode": {
+          "enum": [
+            0,
+            3
+          ]
+        },
+        "governanceDelaySeconds": {
+          "const": 172800
+        },
+        "rebalanceCooldownSeconds": {
+          "const": 86400
+        },
+        "withdrawalCooldownSeconds": {
+          "const": 86400
+        },
+        "canonicalAssetCount": {
+          "const": 68
+        },
+        "canonicalAssetConfigHash": {
+          "const": "0x8830b4ce3656e294034e3369897215fd3c8acc672cb7590ba21cb22dbb8c4b41"
+        },
+        "canonicalManifestRoot": {
+          "$ref": "#/$defs/hash32"
+        },
+        "sourceMetadataSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "safetyDefaults": {
+          "$ref": "#/$defs/safetyDefaults"
+        }
+      }
+    },
+    "activation": {
+      "$ref": "#/$defs/activation"
+    },
+    "activationRequest": {
+      "$ref": "#/$defs/activationRequest"
+    },
+    "smoke": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "smoke-evidence.schema.json"
+        }
+      ]
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blockNumber",
+        "blockHash",
+        "blockTimestamp"
+      ],
+      "properties": {
+        "blockNumber": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "blockHash": {
+          "$ref": "#/$defs/hash32"
+        },
+        "blockTimestamp": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "mainnetHandoff": {
+      "$ref": "#/$defs/mainnetHandoff"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "network": {
+            "const": "hyperevm-mainnet"
+          }
+        },
+        "required": [
+          "network"
+        ]
+      },
+      "then": {
+        "properties": {
+          "chainId": {
+            "const": 999
+          },
+          "release": {
+            "pattern": "^hyperevm-mainnet:0x[0-9a-f]{40}$"
+          },
+          "constructorArguments": {
+            "properties": {
+              "vault": {
+                "properties": {
+                  "named": {
+                    "properties": {
+                      "asset": {
+                        "const": "0xb88339cb7199b77e23db6e890353e22632ba630f"
+                      },
+                      "initialMode": {
+                        "const": 3
+                      },
+                      "riskLimits": {
+                        "properties": {
+                          "maxGrossExposureUsd": {
+                            "const": "0"
+                          }
+                        }
+                      },
+                      "defaultMarketCapUsd": {
+                        "const": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "effectiveConfiguration": {
+            "properties": {
+              "launchMode": {
+                "const": 3
+              },
+              "safetyDefaults": {
+                "properties": {
+                  "launchMode": {
+                    "const": "WithdrawOnly"
+                  },
+                  "launchModeValue": {
+                    "const": 3
+                  },
+                  "maxGrossExposureUsd": {
+                    "const": "0"
+                  },
+                  "defaultMarketCapUsd": {
+                    "const": "0"
+                  }
+                }
+              }
+            }
+          },
+          "smoke": {
+            "type": "null"
+          },
+          "source": {
+            "properties": {
+              "smokeEvidenceSha256": {
+                "type": "null"
+              }
+            }
+          },
+          "mainnetHandoff": {
+            "properties": {
+              "required": {
+                "const": true
+              },
+              "vaultRemainsRestricted": {
+                "const": true
+              },
+              "status": {
+                "const": "awaiting-multisig-verification"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "chainId": {
+            "const": 998
+          },
+          "release": {
+            "pattern": "^hyperevm-testnet:0x[0-9a-f]{40}$"
+          },
+          "constructorArguments": {
+            "properties": {
+              "vault": {
+                "properties": {
+                  "named": {
+                    "properties": {
+                      "asset": {
+                        "const": "0x2b3370ee501b4a559b57d449569354196457d8ab"
+                      },
+                      "initialMode": {
+                        "const": 0
+                      },
+                      "riskLimits": {
+                        "properties": {
+                          "maxGrossExposureUsd": {
+                            "const": "1000000000000000000000000"
+                          }
+                        }
+                      },
+                      "defaultMarketCapUsd": {
+                        "const": "100000000000000000000000"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "effectiveConfiguration": {
+            "properties": {
+              "launchMode": {
+                "const": 0
+              },
+              "safetyDefaults": {
+                "properties": {
+                  "launchMode": {
+                    "const": "Normal"
+                  },
+                  "launchModeValue": {
+                    "const": 0
+                  },
+                  "maxGrossExposureUsd": {
+                    "const": "1000000000000000000000000"
+                  },
+                  "defaultMarketCapUsd": {
+                    "const": "100000000000000000000000"
+                  }
+                }
+              }
+            }
+          },
+          "mainnetHandoff": {
+            "properties": {
+              "required": {
+                "const": false
+              },
+              "vaultRemainsRestricted": {
+                "const": false
+              },
+              "status": {
+                "const": "not-applicable"
+              }
+            }
+          },
+          "smoke": {
+            "$ref": "smoke-evidence.schema.json"
+          },
+          "source": {
+            "properties": {
+              "smokeEvidenceSha256": {
+                "$ref": "#/$defs/hash32"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "deploymentGasCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alreadyDeployed", "estimatedGas"],
+      "properties": {
+        "alreadyDeployed": { "const": false },
+        "estimatedGas": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        }
+      }
+    },
+    "address": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{40}$"
+    },
+    "hash32": {
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{64}$"
+    },
+    "hexBytes": {
+      "type": "string",
+      "pattern": "^0x([0-9a-fA-F]{2})*$"
+    },
+    "decimalString": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "compiler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "version",
+        "evmVersion",
+        "viaIR",
+        "optimizer",
+        "metadata"
+      ],
+      "properties": {
+        "language": {
+          "const": "Solidity"
+        },
+        "version": {
+          "const": "0.8.26"
+        },
+        "evmVersion": {
+          "const": "cancun"
+        },
+        "viaIR": {
+          "const": true
+        },
+        "optimizer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "runs"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "runs": {
+              "const": 200
+            }
+          }
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bytecodeHash"
+          ],
+          "properties": {
+            "bytecodeHash": {
+              "const": "none"
+            }
+          }
+        }
+      }
+    },
+    "rolesObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "admin",
+        "manager",
+        "keeper",
+        "pauser",
+        "feeRecipient"
+      ],
+      "properties": {
+        "admin": {
+          "$ref": "#/$defs/address"
+        },
+        "manager": {
+          "$ref": "#/$defs/address"
+        },
+        "keeper": {
+          "$ref": "#/$defs/address"
+        },
+        "pauser": {
+          "$ref": "#/$defs/address"
+        },
+        "feeRecipient": {
+          "$ref": "#/$defs/address"
+        }
+      }
+    },
+    "riskLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxDrawdownBps",
+        "maxDailyLossBps",
+        "minMarginBps",
+        "maxLeverageBps",
+        "maxGrossExposureUsd",
+        "maxPriceAge"
+      ],
+      "properties": {
+        "maxDrawdownBps": {
+          "const": 500
+        },
+        "maxDailyLossBps": {
+          "const": 200
+        },
+        "minMarginBps": {
+          "const": 25000
+        },
+        "maxLeverageBps": {
+          "const": 15000
+        },
+        "maxGrossExposureUsd": {
+          "enum": [
+            "0",
+            "1000000000000000000000000"
+          ]
+        },
+        "maxPriceAge": {
+          "const": 900
+        }
+      }
+    },
+    "vaultConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset",
+        "assetRegistry",
+        "roles",
+        "governanceDelaySeconds",
+        "rebalanceCooldownSeconds",
+        "withdrawalCooldownSeconds",
+        "initialMode",
+        "riskLimits",
+        "defaultMarketCapUsd"
+      ],
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/address"
+        },
+        "assetRegistry": {
+          "$ref": "#/$defs/address"
+        },
+        "roles": {
+          "$ref": "#/$defs/rolesObject"
+        },
+        "governanceDelaySeconds": {
+          "const": 172800
+        },
+        "rebalanceCooldownSeconds": {
+          "const": 86400
+        },
+        "withdrawalCooldownSeconds": {
+          "const": 86400
+        },
+        "initialMode": {
+          "enum": [
+            0,
+            3
+          ]
+        },
+        "riskLimits": {
+          "$ref": "#/$defs/riskLimits"
+        },
+        "defaultMarketCapUsd": {
+          "enum": [
+            "0",
+            "100000000000000000000000"
+          ]
+        }
+      }
+    },
+    "transaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hash",
+        "type",
+        "from",
+        "to",
+        "nonce",
+        "value",
+        "input",
+        "blockNumber",
+        "blockHash",
+        "status",
+        "gasUsed"
+      ],
+      "properties": {
+        "hash": {
+          "$ref": "#/$defs/hash32"
+        },
+        "type": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "from": {
+          "$ref": "#/$defs/address"
+        },
+        "to": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/address"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nonce": {
+          "$ref": "#/$defs/decimalString"
+        },
+        "value": {
+          "$ref": "#/$defs/decimalString"
+        },
+        "input": {
+          "$ref": "#/$defs/hexBytes"
+        },
+        "blockNumber": {
+          "$ref": "#/$defs/decimalString"
+        },
+        "blockHash": {
+          "$ref": "#/$defs/hash32"
+        },
+        "status": {
+          "const": 1
+        },
+        "gasUsed": {
+          "$ref": "#/$defs/decimalString"
+        }
+      }
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "id",
+        "contract",
+        "holder",
+        "assignment",
+        "assignmentTransactionHash"
+      ],
+      "properties": {
+        "name": {
+          "enum": [
+            "DEFAULT_ADMIN_ROLE",
+            "MANAGER_ROLE",
+            "KEEPER_ROLE",
+            "PAUSER_ROLE",
+            "FEE_RECIPIENT_ROLE"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/hash32"
+        },
+        "contract": {
+          "$ref": "#/$defs/address"
+        },
+        "holder": {
+          "$ref": "#/$defs/address"
+        },
+        "assignment": {
+          "const": "constructor"
+        },
+        "assignmentTransactionHash": {
+          "$ref": "#/$defs/hash32"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "DEFAULT_ADMIN_ROLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "const": "0x0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "MANAGER_ROLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "const": "0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "KEEPER_ROLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "const": "0xfc8737ab85eb45125971625a9ebdb75cc78e01d5c1fa80c4c6e5203f47bc4fab"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "PAUSER_ROLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "const": "0x65d7a28e3265b37a6474929f336521b332c1681b933f6cb9f3376673440d862a"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "FEE_RECIPIENT_ROLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "const": "0xb6edeab710812f8917b946c63c63b900f456e6a1abea66a90b1f8277f035664b"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "contract",
+        "holder",
+        "assignment",
+        "assignmentTransactionHash"
+      ],
+      "properties": {
+        "name": {
+          "enum": [
+            "ASSET_REGISTRY_ADMIN",
+            "FEE_RECIPIENT"
+          ]
+        },
+        "contract": {
+          "$ref": "#/$defs/address"
+        },
+        "holder": {
+          "$ref": "#/$defs/address"
+        },
+        "assignment": {
+          "enum": [
+            "constructor",
+            "constructor-configuration"
+          ]
+        },
+        "assignmentTransactionHash": {
+          "$ref": "#/$defs/hash32"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "ASSET_REGISTRY_ADMIN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assignment": {
+                "const": "constructor"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "assignment": {
+                "const": "constructor-configuration"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "safetyDefaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "launchMode",
+        "launchModeValue",
+        "maxDrawdownBps",
+        "maxDailyLossBps",
+        "minMarginBps",
+        "maxLeverageBps",
+        "maxGrossExposureUsd",
+        "maxPriceAge",
+        "defaultMarketCapUsd",
+        "governanceDelaySeconds",
+        "rebalanceCooldownSeconds",
+        "withdrawalCooldownSeconds"
+      ],
+      "properties": {
+        "launchMode": {
+          "enum": [
+            "Normal",
+            "WithdrawOnly"
+          ]
+        },
+        "launchModeValue": {
+          "enum": [
+            0,
+            3
+          ]
+        },
+        "maxDrawdownBps": {
+          "const": 500
+        },
+        "maxDailyLossBps": {
+          "const": 200
+        },
+        "minMarginBps": {
+          "const": 25000
+        },
+        "maxLeverageBps": {
+          "const": 15000
+        },
+        "maxGrossExposureUsd": {
+          "enum": [
+            "0",
+            "1000000000000000000000000"
+          ]
+        },
+        "maxPriceAge": {
+          "const": 900
+        },
+        "defaultMarketCapUsd": {
+          "enum": [
+            "0",
+            "100000000000000000000000"
+          ]
+        },
+        "governanceDelaySeconds": {
+          "const": 172800
+        },
+        "rebalanceCooldownSeconds": {
+          "const": 86400
+        },
+        "withdrawalCooldownSeconds": {
+          "const": 86400
+        }
+      }
+    },
+    "attestorDeployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transactionHash", "deployer", "nonce", "value", "blockNumber", "blockHash",
+        "transactionIndex", "status", "gasUsed", "contractAddress", "initCodeHash", "runtimeCodeHash"
+      ],
+      "properties": {
+        "transactionHash": { "$ref": "#/$defs/hash32" },
+        "deployer": { "$ref": "#/$defs/address" },
+        "nonce": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+        "value": { "const": "0" },
+        "blockNumber": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "blockHash": { "$ref": "#/$defs/hash32" },
+        "transactionIndex": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+        "status": { "const": 1 },
+        "gasUsed": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "contractAddress": { "$ref": "#/$defs/address" },
+        "initCodeHash": { "$ref": "#/$defs/hash32" },
+        "runtimeCodeHash": { "$ref": "#/$defs/hash32" }
+      }
+    },
+    "activationTransaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transactionHash", "from", "to", "nonce", "value", "input", "blockNumber",
+        "blockHash", "transactionIndex", "status", "gasUsed", "eventLogIndex"
+      ],
+      "properties": {
+        "transactionHash": { "$ref": "#/$defs/hash32" },
+        "from": { "$ref": "#/$defs/address" },
+        "to": { "$ref": "#/$defs/address" },
+        "nonce": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+        "value": { "const": "0" },
+        "input": { "$ref": "#/$defs/hexBytes" },
+        "blockNumber": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "blockHash": { "$ref": "#/$defs/hash32" },
+        "transactionIndex": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+        "status": { "const": 1 },
+        "gasUsed": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "eventLogIndex": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" }
+      }
+    },
+    "activationObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "network",
+        "chainId",
+        "vault",
+        "attestor",
+        "observer",
+        "active",
+        "hyperCoreRole",
+        "sourceBroadcastSha256",
+        "attestorDeployment",
+        "observationTransaction",
+        "observedEvmBlockNumber",
+        "observedEvmBlockHash",
+        "observedEvmBlockTimestamp",
+        "observedL1Block",
+        "preActivationObservedEvmBlock",
+        "preActivationObservedL1Block",
+        "preActivationEvidenceSha256",
+        "checkedAt",
+        "networkManifestSha256"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 3
+        },
+        "network": {
+          "enum": [
+            "hyperevm-mainnet",
+            "hyperevm-testnet"
+          ]
+        },
+        "chainId": {
+          "enum": [
+            998,
+            999
+          ]
+        },
+        "vault": {
+          "$ref": "#/$defs/address"
+        },
+        "attestor": {
+          "$ref": "#/$defs/address"
+        },
+        "observer": {
+          "$ref": "#/$defs/address"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "hyperCoreRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sourceBroadcastSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "attestorDeployment": {
+          "oneOf": [
+            { "$ref": "#/$defs/attestorDeployment" },
+            { "type": "null" }
+          ]
+        },
+        "observationTransaction": {
+          "$ref": "#/$defs/activationTransaction"
+        },
+        "observedEvmBlockNumber": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "observedEvmBlockHash": {
+          "$ref": "#/$defs/hash32"
+        },
+        "observedEvmBlockTimestamp": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "observedL1Block": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "preActivationObservedEvmBlock": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preActivationObservedL1Block": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preActivationEvidenceSha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/hash32"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "networkManifestSha256": {
+          "$ref": "#/$defs/hash32"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "network": {
+                "const": "hyperevm-mainnet"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "chainId": {
+                "const": 999
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "chainId": {
+                "const": 998
+              }
+            }
+          }
+        }
+      ]
+    },
+    "activationRequest": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/activationObservation"
+        },
+        {
+          "properties": {
+            "active": {
+              "const": false
+            },
+            "hyperCoreRole": {
+              "const": "missing"
+            },
+            "preActivationObservedEvmBlock": {
+              "type": "null"
+            },
+            "preActivationObservedL1Block": {
+              "type": "null"
+            },
+            "preActivationEvidenceSha256": {
+              "type": "null"
+            },
+            "attestorDeployment": {
+              "$ref": "#/$defs/attestorDeployment"
+            }
+          }
+        }
+      ]
+    },
+    "activation": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/activationObservation"
+        },
+        {
+          "properties": {
+            "active": {
+              "const": true
+            },
+            "hyperCoreRole": {
+              "not": {
+                "const": "missing"
+              }
+            },
+            "preActivationObservedEvmBlock": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "preActivationObservedL1Block": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "preActivationEvidenceSha256": {
+              "$ref": "#/$defs/hash32"
+            },
+            "attestorDeployment": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "mainnetHandoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "finalRolesAssignedAtConstruction",
+        "deployerRetainsRole",
+        "vaultRemainsRestricted",
+        "unpauseIncluded",
+        "status"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "finalRolesAssignedAtConstruction": {
+          "const": true
+        },
+        "deployerRetainsRole": {
+          "const": false
+        },
+        "vaultRemainsRestricted": {
+          "type": "boolean"
+        },
+        "unpauseIncluded": {
+          "const": false
+        },
+        "status": {
+          "enum": [
+            "awaiting-multisig-verification",
+            "not-applicable"
+          ]
+        }
+      }
+    }
+  }
+}

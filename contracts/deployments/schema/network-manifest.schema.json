@@ -1,0 +1,1102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "network-manifest.schema.json",
+  "title": "CAKE HyperEVM Network Manifest",
+  "description": "Checked, fail-closed inputs for deterministic CAKE deployments.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "verifiedAt",
+    "network",
+    "compiler",
+    "deterministicDeployment",
+    "usdc",
+    "hyperCore",
+    "canonicalAssets",
+    "roles",
+    "deploymentPolicy",
+    "safetyDefaults",
+    "primarySources"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../deployments/schema/network-manifest.schema.json"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "verifiedAt": {
+      "type": "string",
+      "format": "date"
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "slug",
+        "environment",
+        "chainId",
+        "rpcUrl",
+        "infoApiUrl"
+      ],
+      "properties": {
+        "name": {
+          "enum": [
+            "HyperEVM Mainnet",
+            "HyperEVM Testnet"
+          ]
+        },
+        "slug": {
+          "enum": [
+            "hyperevm-mainnet",
+            "hyperevm-testnet"
+          ]
+        },
+        "environment": {
+          "enum": [
+            "mainnet",
+            "testnet"
+          ]
+        },
+        "chainId": {
+          "enum": [
+            998,
+            999
+          ]
+        },
+        "rpcUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "infoApiUrl": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "compiler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "version",
+        "evmVersion",
+        "viaIR",
+        "optimizer",
+        "metadata"
+      ],
+      "properties": {
+        "language": {
+          "const": "Solidity"
+        },
+        "version": {
+          "const": "0.8.26"
+        },
+        "evmVersion": {
+          "const": "cancun"
+        },
+        "viaIR": {
+          "const": true
+        },
+        "optimizer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "runs"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "runs": {
+              "const": 200
+            }
+          }
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bytecodeHash"
+          ],
+          "properties": {
+            "bytecodeHash": {
+              "const": "none"
+            }
+          }
+        }
+      }
+    },
+    "deterministicDeployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "factory",
+        "saltFormula",
+        "registrySaltLabel",
+        "registrySalt",
+        "vaultSaltLabel",
+        "vaultSalt",
+        "dualBlockDeployment"
+      ],
+      "properties": {
+        "factory": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "address",
+            "runtimeCodeHash"
+          ],
+          "properties": {
+            "address": {
+              "const": "0x4e59b44847b379578588920ca78fbf26c0b4956c"
+            },
+            "runtimeCodeHash": {
+              "const": "0x2fa86add0aed31f33a762c9d88e807c475bd51d0f52bd0955754b2608f7e4989"
+            }
+          }
+        },
+        "saltFormula": {
+          "const": "keccak256(abi.encode(label, chainId))"
+        },
+        "registrySaltLabel": {
+          "const": "CAKE_ASSET_REGISTRY_V1"
+        },
+        "registrySalt": {
+          "$ref": "#/$defs/lowercaseHash32"
+        },
+        "vaultSaltLabel": {
+          "const": "CAKE_VAULT_V1"
+        },
+        "vaultSalt": {
+          "$ref": "#/$defs/lowercaseHash32"
+        },
+        "dualBlockDeployment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "usingBigBlocksRpcMethod",
+            "bigBlockGasPriceRpcMethod",
+            "bigBlockGasLimit",
+            "maxDeploymentGas",
+            "gasEstimateMultiplierPercent",
+            "recentBlockLookback"
+          ],
+          "properties": {
+            "usingBigBlocksRpcMethod": {
+              "const": "eth_usingBigBlocks"
+            },
+            "bigBlockGasPriceRpcMethod": {
+              "const": "eth_bigBlockGasPrice"
+            },
+            "bigBlockGasLimit": {
+              "const": 30000000
+            },
+            "maxDeploymentGas": {
+              "const": 27000000
+            },
+            "gasEstimateMultiplierPercent": {
+              "const": 110
+            },
+            "recentBlockLookback": {
+              "const": 128
+            }
+          }
+        }
+      }
+    },
+    "usdc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "address",
+        "decimals",
+        "name",
+        "symbol",
+        "proxyRuntimeCodeHash",
+        "implementationSlot",
+        "implementationAddress",
+        "implementationRuntimeCodeHash"
+      ],
+      "properties": {
+        "address": {
+          "$ref": "#/$defs/address"
+        },
+        "decimals": {
+          "const": 6
+        },
+        "name": {
+          "const": "USDC"
+        },
+        "symbol": {
+          "const": "USDC"
+        },
+        "proxyRuntimeCodeHash": {
+          "$ref": "#/$defs/lowercaseHash32"
+        },
+        "implementationSlot": {
+          "const": "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3"
+        },
+        "implementationAddress": {
+          "$ref": "#/$defs/address"
+        },
+        "implementationRuntimeCodeHash": {
+          "$ref": "#/$defs/lowercaseHash32"
+        }
+      }
+    },
+    "hyperCore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coreWriter",
+        "precompileCallingConvention",
+        "precompiles",
+        "perpDex"
+      ],
+      "properties": {
+        "coreWriter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "address",
+            "runtimeCodeHash"
+          ],
+          "properties": {
+            "address": {
+              "const": "0x3333333333333333333333333333333333333333"
+            },
+            "runtimeCodeHash": {
+              "const": "0xba098fb2aaeb70bd4ec2ee44904a14009e95de0d93010f20026dcc1570e6a291"
+            }
+          }
+        },
+        "precompileCallingConvention": {
+          "description": "HyperEVM L1 reads consume abi.encode(args) without a Solidity selector and have empty EVM bytecode.",
+          "const": "rawAbiStaticcall"
+        },
+        "precompiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "oraclePrice",
+            "l1BlockNumber",
+            "perpAssetInfo",
+            "coreUserExists"
+          ],
+          "properties": {
+            "oraclePrice": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "address",
+                "inputTypes",
+                "outputType"
+              ],
+              "properties": {
+                "address": {
+                  "const": "0x0000000000000000000000000000000000000807"
+                },
+                "inputTypes": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "const": "uint32"
+                    }
+                  ],
+                  "minItems": 1,
+                  "maxItems": 1
+                },
+                "outputType": {
+                  "const": "uint64"
+                }
+              }
+            },
+            "l1BlockNumber": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "address",
+                "inputTypes",
+                "outputType"
+              ],
+              "properties": {
+                "address": {
+                  "const": "0x0000000000000000000000000000000000000809"
+                },
+                "inputTypes": {
+                  "type": "array",
+                  "maxItems": 0
+                },
+                "outputType": {
+                  "const": "uint64"
+                }
+              }
+            },
+            "perpAssetInfo": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "address",
+                "inputTypes",
+                "outputType"
+              ],
+              "properties": {
+                "address": {
+                  "const": "0x000000000000000000000000000000000000080a"
+                },
+                "inputTypes": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "const": "uint32"
+                    }
+                  ],
+                  "minItems": 1,
+                  "maxItems": 1
+                },
+                "outputType": {
+                  "const": "(string,uint32,uint8,uint8,bool)"
+                }
+              }
+            },
+            "coreUserExists": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "address",
+                "inputTypes",
+                "outputType"
+              ],
+              "properties": {
+                "address": {
+                  "const": "0x0000000000000000000000000000000000000810"
+                },
+                "inputTypes": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "const": "address"
+                    }
+                  ],
+                  "minItems": 1,
+                  "maxItems": 1
+                },
+                "outputType": {
+                  "const": "(bool)"
+                }
+              }
+            }
+          }
+        },
+        "perpDex": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "index",
+            "metaRequest",
+            "observedUniverseCount",
+            "perpDexsResponseSha256",
+            "metaResponseSha256"
+          ],
+          "properties": {
+            "name": {
+              "const": "xyz"
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "metaRequest": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "dex"
+              ],
+              "properties": {
+                "type": {
+                  "const": "meta"
+                },
+                "dex": {
+                  "const": "xyz"
+                }
+              }
+            },
+            "observedUniverseCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "perpDexsResponseSha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "metaResponseSha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        }
+      }
+    },
+    "canonicalAssets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshotPath",
+        "snapshotSha256",
+        "manifestRoot",
+        "expectedCount",
+        "availableCount",
+        "canonicalAssetsAvailable",
+        "missingMarkets"
+      ],
+      "properties": {
+        "snapshotPath": {
+          "const": "contracts/config/canonical-assets.json"
+        },
+        "snapshotSha256": {
+          "const": "233ce82bc4d4b09e9a13f53535354c160640dee9517517a24c12ebdb11d036e1"
+        },
+        "manifestRoot": {
+          "const": "0xcb9e0585016d90adac58defd8a6c3a4612286dd51172d12599e41e891307fa74"
+        },
+        "expectedCount": {
+          "const": 68
+        },
+        "availableCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 68
+        },
+        "canonicalAssetsAvailable": {
+          "type": "boolean"
+        },
+        "missingMarkets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requireDistinctAddresses",
+        "admin",
+        "manager",
+        "keeper",
+        "pauser",
+        "feeRecipient"
+      ],
+      "properties": {
+        "requireDistinctAddresses": {
+          "const": true
+        },
+        "admin": {
+          "$ref": "#/$defs/adminRole"
+        },
+        "manager": {
+          "$ref": "#/$defs/managerRole"
+        },
+        "keeper": {
+          "$ref": "#/$defs/keeperRole"
+        },
+        "pauser": {
+          "$ref": "#/$defs/pauserRole"
+        },
+        "feeRecipient": {
+          "$ref": "#/$defs/feeRecipientRole"
+        }
+      }
+    },
+    "deploymentPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dryRunOnly",
+        "requireCleanGit",
+        "requireCodeHashMatch",
+        "requireHyperCoreActivation"
+      ],
+      "properties": {
+        "dryRunOnly": {
+          "type": "boolean"
+        },
+        "requireCleanGit": {
+          "const": true
+        },
+        "requireCodeHashMatch": {
+          "const": true
+        },
+        "requireHyperCoreActivation": {
+          "const": true
+        }
+      }
+    },
+    "safetyDefaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "launchMode",
+        "launchModeValue",
+        "maxDrawdownBps",
+        "maxDailyLossBps",
+        "minMarginBps",
+        "maxLeverageBps",
+        "maxGrossExposureUsd",
+        "maxPriceAge",
+        "defaultMarketCapUsd",
+        "governanceDelaySeconds",
+        "rebalanceCooldownSeconds",
+        "withdrawalCooldownSeconds"
+      ],
+      "properties": {
+        "launchMode": {
+          "enum": [
+            "Normal",
+            "WithdrawOnly"
+          ]
+        },
+        "launchModeValue": {
+          "enum": [
+            0,
+            3
+          ]
+        },
+        "maxDrawdownBps": {
+          "const": 500
+        },
+        "maxDailyLossBps": {
+          "const": 200
+        },
+        "minMarginBps": {
+          "const": 25000
+        },
+        "maxLeverageBps": {
+          "const": 15000
+        },
+        "maxGrossExposureUsd": {
+          "enum": [
+            "0",
+            "1000000000000000000000000"
+          ]
+        },
+        "maxPriceAge": {
+          "const": 900
+        },
+        "defaultMarketCapUsd": {
+          "enum": [
+            "0",
+            "100000000000000000000000"
+          ]
+        },
+        "governanceDelaySeconds": {
+          "const": 172800
+        },
+        "rebalanceCooldownSeconds": {
+          "const": 86400
+        },
+        "withdrawalCooldownSeconds": {
+          "const": 86400
+        }
+      }
+    },
+    "primarySources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network",
+        "dualBlockArchitecture",
+        "coreWriterAndPrecompiles",
+        "assetIds",
+        "perpetualMetadata",
+        "activation",
+        "usdc",
+        "coreDepositWallet",
+        "create2Factory"
+      ],
+      "properties": {
+        "network": {
+          "const": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm"
+        },
+        "dualBlockArchitecture": {
+          "const": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm/dual-block-architecture"
+        },
+        "coreWriterAndPrecompiles": {
+          "const": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm/interacting-with-hypercore"
+        },
+        "assetIds": {
+          "const": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/asset-ids"
+        },
+        "perpetualMetadata": {
+          "const": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/perpetuals"
+        },
+        "activation": {
+          "const": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/activation-gas-fee"
+        },
+        "usdc": {
+          "const": "https://developers.circle.com/stablecoins/usdc-contract-addresses"
+        },
+        "coreDepositWallet": {
+          "const": "https://developers.circle.com/cctp/references/hypercore-contract-addresses"
+        },
+        "create2Factory": {
+          "const": "https://github.com/Arachnid/deterministic-deployment-proxy"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "address": {
+      "type": "string",
+      "pattern": "^0x[0-9A-Fa-f]{40}$"
+    },
+    "lowercaseHash32": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "roleBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "addressEnv",
+        "mustHaveCode"
+      ],
+      "properties": {
+        "addressEnv": {
+          "type": "string"
+        },
+        "mustHaveCode": {
+          "type": "boolean"
+        }
+      }
+    },
+    "adminRole": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/roleBinding"
+        },
+        {
+          "properties": {
+            "addressEnv": {
+              "const": "CAKE_ADMIN"
+            }
+          }
+        }
+      ]
+    },
+    "managerRole": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/roleBinding"
+        },
+        {
+          "properties": {
+            "addressEnv": {
+              "const": "CAKE_MANAGER"
+            }
+          }
+        }
+      ]
+    },
+    "keeperRole": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/roleBinding"
+        },
+        {
+          "properties": {
+            "addressEnv": {
+              "const": "CAKE_KEEPER"
+            }
+          }
+        }
+      ]
+    },
+    "pauserRole": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/roleBinding"
+        },
+        {
+          "properties": {
+            "addressEnv": {
+              "const": "CAKE_PAUSER"
+            }
+          }
+        }
+      ]
+    },
+    "feeRecipientRole": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/roleBinding"
+        },
+        {
+          "properties": {
+            "addressEnv": {
+              "const": "CAKE_FEE_RECIPIENT"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "network": {
+            "properties": {
+              "chainId": {
+                "const": 999
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "network": {
+            "properties": {
+              "name": {
+                "const": "HyperEVM Mainnet"
+              },
+              "slug": {
+                "const": "hyperevm-mainnet"
+              },
+              "environment": {
+                "const": "mainnet"
+              },
+              "rpcUrl": {
+                "const": "https://rpc.hyperliquid.xyz/evm"
+              },
+              "infoApiUrl": {
+                "const": "https://api.hyperliquid.xyz/info"
+              }
+            }
+          },
+          "deterministicDeployment": {
+            "properties": {
+              "registrySalt": {
+                "const": "0xf4c91ff072e531e58d2a703692e303e80dd1bbab42688496abaec661bce081e4"
+              },
+              "vaultSalt": {
+                "const": "0x7c5eead4a18e082a3fe628f05c22e0181e750237360aca23238d074f60b157bb"
+              }
+            }
+          },
+          "usdc": {
+            "properties": {
+              "address": {
+                "const": "0xb88339CB7199b77E23DB6E890353E22632Ba630f"
+              },
+              "proxyRuntimeCodeHash": {
+                "const": "0xa119f674d44072e257f162aee49c7aba9b7a04fe2e8c84fcefddb366ab6d40cd"
+              },
+              "implementationAddress": {
+                "const": "0x003f73F58Ca78880da3642C5CB71D7459B3fE4F8"
+              },
+              "implementationRuntimeCodeHash": {
+                "const": "0x8cfef4ac48d43548c119ca5858411f006f968896d98d7ed43d4ccad2ae9d355e"
+              }
+            }
+          },
+          "hyperCore": {
+            "properties": {
+              "perpDex": {
+                "properties": {
+                  "index": {
+                    "const": 1
+                  },
+                  "observedUniverseCount": {
+                    "const": 102
+                  },
+                  "perpDexsResponseSha256": {
+                    "const": "1bfb112256a7145953cad4fee451556eb21d45f6280b498e07c95e98d94fa50d"
+                  },
+                  "metaResponseSha256": {
+                    "const": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30"
+                  }
+                }
+              }
+            }
+          },
+          "canonicalAssets": {
+            "properties": {
+              "availableCount": {
+                "const": 68
+              },
+              "canonicalAssetsAvailable": {
+                "const": true
+              },
+              "missingMarkets": {
+                "maxItems": 0
+              }
+            }
+          },
+          "roles": {
+            "properties": {
+              "admin": {
+                "properties": {
+                  "mustHaveCode": {
+                    "const": true
+                  }
+                }
+              },
+              "manager": {
+                "properties": {
+                  "mustHaveCode": {
+                    "const": true
+                  }
+                }
+              },
+              "keeper": {
+                "properties": {
+                  "mustHaveCode": {
+                    "const": false
+                  }
+                }
+              },
+              "pauser": {
+                "properties": {
+                  "mustHaveCode": {
+                    "const": true
+                  }
+                }
+              },
+              "feeRecipient": {
+                "properties": {
+                  "mustHaveCode": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          "deploymentPolicy": {
+            "properties": {
+              "dryRunOnly": {
+                "const": false
+              }
+            }
+          },
+          "safetyDefaults": {
+            "properties": {
+              "launchMode": {
+                "const": "WithdrawOnly"
+              },
+              "launchModeValue": {
+                "const": 3
+              },
+              "maxGrossExposureUsd": {
+                "const": "0"
+              },
+              "defaultMarketCapUsd": {
+                "const": "0"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "network": {
+            "properties": {
+              "chainId": {
+                "const": 998
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "network": {
+            "properties": {
+              "name": {
+                "const": "HyperEVM Testnet"
+              },
+              "slug": {
+                "const": "hyperevm-testnet"
+              },
+              "environment": {
+                "const": "testnet"
+              },
+              "rpcUrl": {
+                "const": "https://rpc.hyperliquid-testnet.xyz/evm"
+              },
+              "infoApiUrl": {
+                "const": "https://api.hyperliquid-testnet.xyz/info"
+              }
+            }
+          },
+          "deterministicDeployment": {
+            "properties": {
+              "registrySalt": {
+                "const": "0x72d6886a53991b8b46eeff5b7f89fd2a963d6b3f4ed343598f2404ebeb4d6c3b"
+              },
+              "vaultSalt": {
+                "const": "0x157d66db8099030f611d795daf4c098216e743c9c61393d3ba23d23d49929ded"
+              }
+            }
+          },
+          "usdc": {
+            "properties": {
+              "address": {
+                "const": "0x2B3370eE501B4a559b57D449569354196457D8Ab"
+              },
+              "proxyRuntimeCodeHash": {
+                "const": "0x6da4aa9904515e9c7a4f4f5815c6532dd28a27c403310a1ac96869ec4a8ea516"
+              },
+              "implementationAddress": {
+                "const": "0x667454c82B1DDAc283cE360F34BA8dEe4C22f768"
+              },
+              "implementationRuntimeCodeHash": {
+                "const": "0x139ca8378c052ccf4f089bf68b399d0d30cdd6d4325ca01a359c98a2ad1b86e5"
+              }
+            }
+          },
+          "hyperCore": {
+            "properties": {
+              "perpDex": {
+                "properties": {
+                  "index": {
+                    "const": 65
+                  },
+                  "observedUniverseCount": {
+                    "const": 68
+                  },
+                  "perpDexsResponseSha256": {
+                    "const": "93030c3095bf3986f29a33bd74742e4e2e294c72de9c2507d1a3f268f4d5f31c"
+                  },
+                  "metaResponseSha256": {
+                    "const": "c49468e10ed3a90cc895762b3e15da2e1ec8983afc8ec4f76d311a8d63b486f9"
+                  }
+                }
+              }
+            }
+          },
+          "canonicalAssets": {
+            "properties": {
+              "availableCount": {
+                "const": 45
+              },
+              "canonicalAssetsAvailable": {
+                "const": false
+              },
+              "missingMarkets": {
+                "minItems": 23,
+                "maxItems": 23,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "AMAT",
+                    "ARM",
+                    "ASML",
+                    "BB",
+                    "BE",
+                    "BOT",
+                    "CBRS",
+                    "CXMT",
+                    "DELL",
+                    "DRAM",
+                    "EBAY",
+                    "EWT",
+                    "MINIMAX",
+                    "NOK",
+                    "QCOM",
+                    "QNT",
+                    "SHAZ",
+                    "SKHY",
+                    "SMH",
+                    "SPCX",
+                    "WDC",
+                    "ZHIPU",
+                    "ZM"
+                  ]
+                }
+              }
+            }
+          },
+          "roles": {
+            "properties": {
+              "admin": {
+                "properties": {
+                  "mustHaveCode": {
+                    "const": false
+                  }
+                }
+              },
+              "manager": {
+                "properties": {
+                  "mustHaveCode": {
+                    "const": false
+                  }
+                }
+              },
+              "keeper": {
+                "properties": {
+                  "mustHaveCode": {
+                    "const": false
+                  }
+                }
+              },
+              "pauser": {
+                "properties": {
+                  "mustHaveCode": {
+                    "const": false
+                  }
+                }
+              },
+              "feeRecipient": {
+                "properties": {
+                  "mustHaveCode": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          },
+          "deploymentPolicy": {
+            "properties": {
+              "dryRunOnly": {
+                "const": true
+              }
+            }
+          },
+          "safetyDefaults": {
+            "properties": {
+              "launchMode": {
+                "const": "Normal"
+              },
+              "launchModeValue": {
+                "const": 0
+              },
+              "maxGrossExposureUsd": {
+                "const": "1000000000000000000000000"
+              },
+              "defaultMarketCapUsd": {
+                "const": "100000000000000000000000"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

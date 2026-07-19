@@ -1,0 +1,728 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "smoke-evidence.schema.json",
+  "title": "CAKE HyperEVM Testnet Smoke Evidence",
+  "description": "Aggregated, resumable live-testnet smoke evidence emitted by finalize-smoke-evidence.ts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "network",
+    "chainId",
+    "vault",
+    "voting",
+    "rebalancer",
+    "runtimeCodeHashes",
+    "reviewedVoting",
+    "rebalancePolicy",
+    "stateReads",
+    "passed",
+    "completedAt",
+    "activationRequestEvidenceSha256",
+    "activationEvidenceSha256",
+    "activationObservedEvmBlock",
+    "sourceBroadcastSha256s",
+    "transactions",
+    "phases"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "network": {
+      "const": "hyperevm-testnet"
+    },
+    "chainId": {
+      "const": 998
+    },
+    "vault": {
+      "$ref": "#/$defs/address"
+    },
+    "voting": {
+      "$ref": "#/$defs/address"
+    },
+    "rebalancer": {
+      "$ref": "#/$defs/address"
+    },
+    "runtimeCodeHashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vault", "voting", "rebalancer"],
+      "properties": {
+        "vault": { "$ref": "#/$defs/hash32" },
+        "voting": { "$ref": "#/$defs/hash32" },
+        "rebalancer": { "$ref": "#/$defs/hash32" }
+      }
+    },
+    "reviewedVoting": {
+      "$ref": "#/$defs/reviewedVoting"
+    },
+    "rebalancePolicy": {
+      "$ref": "#/$defs/rebalancePolicy"
+    },
+    "stateReads": {
+      "$ref": "#/$defs/stateReads"
+    },
+    "passed": {
+      "const": true
+    },
+    "completedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "activationEvidenceSha256": {
+      "$ref": "#/$defs/hash32"
+    },
+    "activationRequestEvidenceSha256": {
+      "$ref": "#/$defs/hash32"
+    },
+    "activationObservedEvmBlock": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sourceBroadcastSha256s": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/hash32"
+      }
+    },
+    "transactions": {
+      "type": "array",
+      "minItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/transaction"
+      }
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "$ref": "#/$defs/phaseEvidence"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "$ref": "#/$defs/depositAndVote"
+          },
+          "minContains": 1
+        },
+        {
+          "contains": {
+            "$ref": "#/$defs/rebalanceStart"
+          },
+          "minContains": 1
+        },
+        {
+          "contains": {
+            "$ref": "#/$defs/rebalanceAdvance"
+          },
+          "minContains": 1
+        },
+        {
+          "contains": {
+            "$ref": "#/$defs/rebalanceComplete"
+          },
+          "minContains": 1
+        },
+        {
+          "contains": {
+            "$ref": "#/$defs/withdrawalRequest"
+          },
+          "minContains": 1
+        },
+        {
+          "contains": {
+            "$ref": "#/$defs/withdrawalClaim"
+          },
+          "minContains": 1
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "address": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{40}$"
+    },
+    "hash32": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "uint": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        }
+      ]
+    },
+    "uintString": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "positiveUintString": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "reviewedVoting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact", "buildArtifactSha256", "shareToken", "runtimeCodeHash"],
+      "properties": {
+        "artifact": {
+          "const": "src/governance/CrowdVoting.sol:CrowdVoting"
+        },
+        "buildArtifactSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "shareToken": {
+          "$ref": "#/$defs/address"
+        },
+        "runtimeCodeHash": {
+          "$ref": "#/$defs/hash32"
+        }
+      }
+    },
+    "rebalancePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "epoch",
+        "planHash",
+        "deadline",
+        "startBlockTimestamp",
+        "retryDelayL1Blocks",
+        "maxSlippageBps",
+        "maxAttempts",
+        "confirmationL1Blocks",
+        "leg",
+        "cancellationCount",
+        "advanceActionBudget"
+      ],
+      "properties": {
+        "epoch": { "$ref": "#/$defs/positiveUintString" },
+        "planHash": { "$ref": "#/$defs/hash32" },
+        "deadline": { "$ref": "#/$defs/positiveUintString" },
+        "startBlockTimestamp": { "$ref": "#/$defs/positiveUintString" },
+        "retryDelayL1Blocks": { "const": "5" },
+        "maxSlippageBps": { "const": "100" },
+        "maxAttempts": { "const": "2" },
+        "confirmationL1Blocks": { "const": "5" },
+        "leg": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["asset", "targetSzi", "maxOrderSzi", "toleranceSzi"],
+          "properties": {
+            "asset": { "$ref": "#/$defs/uintString" },
+            "targetSzi": {
+              "type": "string",
+              "pattern": "^(0|-?[1-9][0-9]*)$"
+            },
+            "maxOrderSzi": { "$ref": "#/$defs/positiveUintString" },
+            "toleranceSzi": { "$ref": "#/$defs/uintString" }
+          }
+        },
+        "cancellationCount": { "const": "0" },
+        "advanceActionBudget": { "const": "1" }
+      }
+    },
+    "stateReads": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accounting", "rebalance"],
+      "properties": {
+        "accounting": { "$ref": "#/$defs/accountingReads" },
+        "rebalance": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/rebalanceStateRead" },
+          "allOf": [
+            {
+              "contains": {
+                "type": "object",
+                "properties": { "operation": { "const": "start" } },
+                "required": ["operation"]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": { "operation": { "const": "advance" } },
+                "required": ["operation"]
+              },
+              "minContains": 1
+            }
+          ]
+        }
+      }
+    },
+    "accountingReads": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blockNumber",
+        "blockHash",
+        "depositTransactionHash",
+        "actor",
+        "mintedShares",
+        "actorShares",
+        "totalAssets",
+        "convertedAssets"
+      ],
+      "properties": {
+        "blockNumber": { "$ref": "#/$defs/positiveUintString" },
+        "blockHash": { "$ref": "#/$defs/hash32" },
+        "depositTransactionHash": { "$ref": "#/$defs/hash32" },
+        "actor": { "$ref": "#/$defs/address" },
+        "mintedShares": { "$ref": "#/$defs/positiveUintString" },
+        "actorShares": { "$ref": "#/$defs/positiveUintString" },
+        "totalAssets": { "$ref": "#/$defs/positiveUintString" },
+        "convertedAssets": { "$ref": "#/$defs/positiveUintString" }
+      }
+    },
+    "rebalanceStateRead": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "blockNumber",
+        "blockHash",
+        "transactionHash",
+        "phase",
+        "lastCompletedEpoch",
+        "active"
+      ],
+      "properties": {
+        "operation": { "enum": ["start", "advance"] },
+        "blockNumber": { "$ref": "#/$defs/positiveUintString" },
+        "blockHash": { "$ref": "#/$defs/hash32" },
+        "transactionHash": { "$ref": "#/$defs/hash32" },
+        "phase": { "$ref": "#/$defs/uintString" },
+        "lastCompletedEpoch": { "$ref": "#/$defs/uintString" },
+        "active": { "type": "boolean" }
+      }
+    },
+    "transaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hash",
+        "from",
+        "to",
+        "input",
+        "blockNumber",
+        "blockHash",
+        "transactionIndex",
+        "status",
+        "gasUsed"
+      ],
+      "properties": {
+        "hash": {
+          "$ref": "#/$defs/hash32"
+        },
+        "from": {
+          "$ref": "#/$defs/address"
+        },
+        "to": {
+          "$ref": "#/$defs/address"
+        },
+        "input": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]*$"
+        },
+        "blockNumber": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "blockHash": {
+          "$ref": "#/$defs/hash32"
+        },
+        "transactionIndex": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "status": {
+          "const": 1
+        },
+        "gasUsed": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        }
+      }
+    },
+    "phaseEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "network",
+        "chainId",
+        "vault",
+        "actor",
+        "voting",
+        "rebalancer",
+        "phase",
+        "operation",
+        "transactionSent",
+        "resultA",
+        "resultB",
+        "passed",
+        "sourceEvidenceSha256",
+        "sourceBroadcastSha256",
+        "transactionHashes",
+        "observedBlockNumber",
+        "observedBlockHash",
+        "resultLogs",
+        "derivedResultA",
+        "derivedResultB"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "network": {
+          "const": "hyperevm-testnet"
+        },
+        "chainId": {
+          "const": 998
+        },
+        "vault": {
+          "$ref": "#/$defs/address"
+        },
+        "actor": {
+          "$ref": "#/$defs/address"
+        },
+        "voting": {
+          "$ref": "#/$defs/address"
+        },
+        "rebalancer": {
+          "$ref": "#/$defs/address"
+        },
+        "phase": {
+          "enum": [
+            "deposit-vote",
+            "rebalance",
+            "request-withdrawal",
+            "claim"
+          ]
+        },
+        "operation": {
+          "enum": [
+            "deposit-and-vote",
+            "vote-only",
+            "start",
+            "advance",
+            "already-complete",
+            "request",
+            "already-requested",
+            "claim",
+            "already-claimed"
+          ]
+        },
+        "transactionSent": {
+          "type": "boolean"
+        },
+        "resultA": {
+          "$ref": "#/$defs/uint"
+        },
+        "resultB": {
+          "$ref": "#/$defs/uint"
+        },
+        "passed": {
+          "const": true
+        },
+        "sourceEvidenceSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "sourceBroadcastSha256": {
+          "$ref": "#/$defs/hash32"
+        },
+        "transactionHashes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/hash32" }
+        },
+        "observedBlockNumber": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "observedBlockHash": {
+          "$ref": "#/$defs/hash32"
+        },
+        "resultLogs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/resultLog" }
+        },
+        "derivedResultA": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "derivedResultB": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "deposit-vote"
+              }
+            },
+            "required": [
+              "phase"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "deposit-and-vote",
+                  "vote-only"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "rebalance"
+              }
+            },
+            "required": [
+              "phase"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "start",
+                  "advance",
+                  "already-complete"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "request-withdrawal"
+              }
+            },
+            "required": [
+              "phase"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "request",
+                  "already-requested"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "claim"
+              }
+            },
+            "required": [
+              "phase"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "claim",
+                  "already-claimed"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "resultLog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["address", "topics", "data", "logIndex"],
+      "properties": {
+        "address": { "$ref": "#/$defs/address" },
+        "topics": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/hash32" }
+        },
+        "data": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]*$"
+        },
+        "logIndex": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        }
+      }
+    },
+    "depositAndVote": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "const": "deposit-vote"
+        },
+        "operation": {
+          "const": "deposit-and-vote"
+        },
+        "transactionSent": {
+          "const": true
+        }
+      },
+      "required": [
+        "phase",
+        "operation",
+        "transactionSent"
+      ]
+    },
+    "rebalanceStart": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "const": "rebalance"
+        },
+        "operation": {
+          "const": "start"
+        },
+        "transactionSent": {
+          "const": true
+        }
+      },
+      "required": [
+        "phase",
+        "operation",
+        "transactionSent"
+      ]
+    },
+    "rebalanceAdvance": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "const": "rebalance"
+        },
+        "operation": {
+          "const": "advance"
+        },
+        "transactionSent": {
+          "const": true
+        }
+      },
+      "required": [
+        "phase",
+        "operation",
+        "transactionSent"
+      ]
+    },
+    "rebalanceComplete": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "const": "rebalance"
+        },
+        "operation": {
+          "const": "advance"
+        },
+        "transactionSent": {
+          "const": true
+        },
+        "resultA": {
+          "oneOf": [
+            {
+              "const": 11
+            },
+            {
+              "const": "11"
+            }
+          ]
+        },
+        "resultB": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "phase",
+        "operation",
+        "transactionSent",
+        "resultA",
+        "resultB"
+      ]
+    },
+    "withdrawalRequest": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "const": "request-withdrawal"
+        },
+        "operation": {
+          "const": "request"
+        },
+        "transactionSent": {
+          "const": true
+        }
+      },
+      "required": [
+        "phase",
+        "operation",
+        "transactionSent"
+      ]
+    },
+    "withdrawalClaim": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "const": "claim"
+        },
+        "operation": {
+          "const": "claim"
+        },
+        "transactionSent": {
+          "const": true
+        }
+      },
+      "required": [
+        "phase",
+        "operation",
+        "transactionSent"
+      ]
+    }
+  }
+}

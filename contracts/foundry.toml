@@ -1,0 +1,45 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+cache_path = "cache"
+libs = ["lib"]
+
+auto_detect_solc = false
+solc_version = "0.8.26"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+bytecode_hash = "none"
+cbor_metadata = false
+build_info = true
+
+create2_deployer = "0x4e59b44847b379578588920cA78FbF26c0B4956C"
+always_use_create_2_factory = true
+
+fs_permissions = [
+  { access = "read", path = "./config" },
+  { access = "read", path = "./out" },
+  { access = "read", path = "./deployments/attestations" },
+  { access = "read-write", path = "./deployments/staging" },
+]
+
+[rpc_endpoints]
+hyperevm_mainnet = "https://rpc.hyperliquid.xyz/evm"
+hyperevm_testnet = "https://rpc.hyperliquid-testnet.xyz/evm"
+
+[fmt]
+line_length = 120
+tab_width = 4
+bracket_spacing = true
+sort_imports = true
+wrap_comments = true
+
+[fuzz]
+runs = 256
+
+[invariant]
+runs = 64
+depth = 32
