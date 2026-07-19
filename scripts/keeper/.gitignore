@@ -1,0 +1,7 @@
+.env
+keeper-state/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite.alerts.json
+tsconfig.tsbuildinfo
