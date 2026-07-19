@@ -1,17 +1,20 @@
 import { FlatCompat } from "@eslint/eslintrc";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const compat = new FlatCompat({ baseDirectory: import.meta.dirname });
+const baseDirectory = dirname(fileURLToPath(import.meta.url));
+const compat = new FlatCompat({ baseDirectory });
 
 const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
+  ...compat.extends("next/core-web-vitals", "next/typescript", "prettier"),
   {
     ignores: [
       "node_modules/**",
       ".next/**",
       ".open-next/**",
-      ".wrangler/**",
-      "out/**",
-      "build/**",
+      "playwright/.cache/**",
+      "playwright-report/**",
+      "test-results/**",
       "cloudflare-env.d.ts",
       "next-env.d.ts",
     ],
