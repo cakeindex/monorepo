@@ -27,6 +27,11 @@ contracts/broadcast/
 coverage/
 lcov.info
 
+# Foundry
+contracts/cache/
+contracts/out/
+contracts/broadcast/
+
 # Environment files
 .env
 .env.*

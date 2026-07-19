@@ -1,16 +1,24 @@
 [profile.default]
 src = "contracts/src"
 test = "contracts/test"
+<<<<<<< HEAD
 script = "contracts/script"
 out = "contracts/out"
 cache_path = "contracts/cache"
 libs = []
 solc = "0.8.28"
+=======
+out = "contracts/out"
+cache_path = "contracts/cache"
+libs = []
+solc_version = "0.8.28"
+>>>>>>> issue-22-snapshots-chart
 evm_version = "cancun"
 optimizer = true
 optimizer_runs = 10_000
 bytecode_hash = "none"
 cbor_metadata = false
+<<<<<<< HEAD
 deny = "never"
 gas_reports = ["ProtocolHarness", "AllocationPlannerHarness"]
 fs_permissions = [{ access = "read", path = "./" }]
@@ -58,3 +66,12 @@ fail_on_revert = true
 
 [profile.smoke]
 test = "contracts/test/fork"
+=======
+
+[fmt]
+line_length = 100
+tab_width = 4
+bracket_spacing = true
+int_types = "long"
+
+>>>>>>> issue-22-snapshots-chart
