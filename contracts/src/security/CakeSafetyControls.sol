@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {ICakeSafetyControls} from "../interfaces/ICakeSafetyControls.sol";
-import {ICoreWriter} from "../interfaces/ICoreWriter.sol";
+import { ICakeSafetyControls } from "../interfaces/ICakeSafetyControls.sol";
+import { ICoreWriter } from "../interfaces/ICoreWriter.sol";
 
 /// @title CAKE Safety Controls
 /// @notice Least-privilege roles, delayed governance, circuit breakers, and guarded CoreWriter dispatch.
@@ -213,7 +213,7 @@ abstract contract CakeSafetyControls is ICakeSafetyControls {
         (uint48 validAfter, uint48 expiresAt) = _scheduleWindow();
         operationId = _newOperationId("ROLE_GRANT", abi.encode(role, account));
         _pendingRoleGrants[operationId] =
-            PendingRoleGrant({role: role, account: account, validAfter: validAfter, expiresAt: expiresAt});
+            PendingRoleGrant({ role: role, account: account, validAfter: validAfter, expiresAt: expiresAt });
         emit RoleGrantScheduled(operationId, role, account, validAfter, expiresAt);
     }
 
@@ -406,9 +406,9 @@ abstract contract CakeSafetyControls is ICakeSafetyControls {
         _checkDepositAllowed();
     }
 
-    function checkWithdrawalAllowed() external pure {}
+    function checkWithdrawalAllowed() external pure { }
 
-    function checkSettlementAllowed() external pure {}
+    function checkSettlementAllowed() external pure { }
 
     // -------------------------------------------------------------------------
     // Delayed risk configuration
@@ -696,12 +696,12 @@ abstract contract CakeSafetyControls is ICakeSafetyControls {
     }
 
     /// @dev Deliberately empty: user exits cannot be disabled by any role or mode.
-    function _checkWithdrawalAllowed() internal pure {}
+    function _checkWithdrawalAllowed() internal pure { }
 
     /// @dev Deliberately empty: settlement of already-accounted exits/rewards cannot be disabled. The integrating
     ///      vault must keep pending-order margin/loss commitments unavailable to settlement until reconciliation;
     ///      requests remain live while issue #7's liquidity sequencing unwinds or waits for the IOC.
-    function _checkSettlementAllowed() internal pure {}
+    function _checkSettlementAllowed() internal pure { }
 
     function _checkFeeRecipient(address account) internal view {
         _checkRole(FEE_RECIPIENT_ROLE, account);
@@ -729,8 +729,8 @@ abstract contract CakeSafetyControls is ICakeSafetyControls {
         returns (bytes32 authorizationId);
 
     /// @notice Proves an asynchronous IOC action was processed (with any fill visible in the risk state) or rejected.
-    /// @dev CoreWriter emission/acceptance alone is not finality. The hook must wait until the HyperCore snapshot read by
-    ///      `_currentRiskState` incorporates the fill and the unfilled IOC remainder is no longer live.
+    /// @dev CoreWriter emission/acceptance alone is not finality. The hook must wait until the HyperCore snapshot read
+    /// by `_currentRiskState` incorporates the fill and the unfilled IOC remainder is no longer live.
     function _isCoreWriterActionFinalized(bytes32 actionKey, PendingReservation memory pending)
         internal
         view
@@ -1026,6 +1026,6 @@ abstract contract CakeSafetyControls is ICakeSafetyControls {
     }
 
     function _zeroReservation() private pure returns (RiskReservation memory) {
-        return RiskReservation({grossExposureUsd: 0, marginRequirementUsd: 0, lossUsd: 0, marketExposureUsd: 0});
+        return RiskReservation({ grossExposureUsd: 0, marginRequirementUsd: 0, lossUsd: 0, marketExposureUsd: 0 });
     }
 }

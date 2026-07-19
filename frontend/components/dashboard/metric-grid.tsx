@@ -31,9 +31,7 @@ function MetricCard({
   return (
     <article className={styles.metricCard} title={title}>
       <p className={styles.metricLabel}>{label}</p>
-      <p
-        className={`${styles.metricValue} ${accent ? styles[accent] : ""}`}
-      >
+      <p className={`${styles.metricValue} ${accent ? styles[accent] : ""}`}>
         {value}
       </p>
       <div className={styles.metricDetail}>{detail}</div>
@@ -59,34 +57,19 @@ function RateDetail({ datum }: { datum: Datum<HistoricalRate> }) {
 function rateAccent(
   datum: Datum<HistoricalRate>,
 ): "positive" | "negative" | undefined {
-  if (datum.status !== "ready" || datum.value.bps === BigInt(0)) return undefined;
+  if (datum.status !== "ready" || datum.value.bps === BigInt(0))
+    return undefined;
   return datum.value.bps > BigInt(0) ? "positive" : "negative";
 }
 
-export function MetricGrid({ snapshot }: { snapshot: PortfolioSnapshot }) {
-  const rewards = formatDatum(snapshot.owner.rewards, (items) =>
-    items.length === 0
-      ? "0"
-      : items
-          .map(
-            ({ amount, symbol }) =>
-              `${formatFixed(amount, { maxFractionDigits: 4 })} ${symbol}`,
-          )
-          .join(", "),
-  );
-  const votingPower = formatDatum(snapshot.owner.votes, ({ votingPower }) =>
-    formatFixed(votingPower, { maxFractionDigits: 4 }),
-  );
-
+function VaultMetricCards({ snapshot }: { snapshot: PortfolioSnapshot }) {
   return (
-    <section className={styles.metricGrid} aria-label="Portfolio metrics">
+    <>
       <MetricCard
         label="Vault equity"
-        value={formatToken(
-          snapshot.vault.equity,
-          snapshot.vault.assetSymbol,
-          { maxFractionDigits: 2 },
-        )}
+        value={formatToken(snapshot.vault.equity, snapshot.vault.assetSymbol, {
+          maxFractionDigits: 2,
+        })}
         detail="ERC-4626 total managed assets"
         title={datumReason(snapshot.vault.equity)}
       />
@@ -117,6 +100,37 @@ export function MetricGrid({ snapshot }: { snapshot: PortfolioSnapshot }) {
         detail={<RateDetail datum={snapshot.vault.feeApy} />}
         title={datumReason(snapshot.vault.feeApy)}
       />
+    </>
+  );
+}
+
+/** Index-level metrics only; used by the /yield analytics page. */
+export function IndexMetricGrid({ snapshot }: { snapshot: PortfolioSnapshot }) {
+  return (
+    <section className={styles.metricGrid} aria-label="Index metrics">
+      <VaultMetricCards snapshot={snapshot} />
+    </section>
+  );
+}
+
+export function MetricGrid({ snapshot }: { snapshot: PortfolioSnapshot }) {
+  const rewards = formatDatum(snapshot.owner.rewards, (items) =>
+    items.length === 0
+      ? "0"
+      : items
+          .map(
+            ({ amount, symbol }) =>
+              `${formatFixed(amount, { maxFractionDigits: 4 })} ${symbol}`,
+          )
+          .join(", "),
+  );
+  const votingPower = formatDatum(snapshot.owner.votes, ({ votingPower }) =>
+    formatFixed(votingPower, { maxFractionDigits: 4 }),
+  );
+
+  return (
+    <section className={styles.metricGrid} aria-label="Portfolio metrics">
+      <VaultMetricCards snapshot={snapshot} />
       <MetricCard
         label="Your ownership"
         value={formatBps(snapshot.owner.ownershipBps)}
@@ -125,11 +139,9 @@ export function MetricGrid({ snapshot }: { snapshot: PortfolioSnapshot }) {
       />
       <MetricCard
         label={`${snapshot.vault.shareSymbol} balance`}
-        value={formatToken(
-          snapshot.owner.shares,
-          snapshot.vault.shareSymbol,
-          { maxFractionDigits: 4 },
-        )}
+        value={formatToken(snapshot.owner.shares, snapshot.vault.shareSymbol, {
+          maxFractionDigits: 4,
+        })}
         detail="ERC-4626 shares held by this wallet"
         title={datumReason(snapshot.owner.shares)}
       />
@@ -162,7 +174,8 @@ export function MetricGrid({ snapshot }: { snapshot: PortfolioSnapshot }) {
         value={votingPower}
         detail={formatDatum(
           snapshot.owner.votes,
-          ({ activeVotes }) => `${activeVotes} active vote${activeVotes === 1 ? "" : "s"}`,
+          ({ activeVotes }) =>
+            `${activeVotes} active vote${activeVotes === 1 ? "" : "s"}`,
         )}
         title={datumReason(snapshot.owner.votes)}
       />

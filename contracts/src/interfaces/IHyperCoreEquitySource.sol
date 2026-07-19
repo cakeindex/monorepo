@@ -34,10 +34,7 @@ interface IHyperCoreEquitySource {
 
     function spotBalance(address user, uint64 token) external view returns (SpotBalance memory);
 
-    function accountMarginSummary(uint32 perpDexIndex, address user)
-        external
-        view
-        returns (AccountMarginSummary memory);
+    function accountMarginSummary(uint32 perpDexIndex, address user) external view returns (AccountMarginSummary memory);
 
     function position(address user, uint32 asset) external view returns (Position memory);
 

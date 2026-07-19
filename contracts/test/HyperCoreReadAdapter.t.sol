@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {HyperCoreReadAdapter} from "../src/hyperevm/HyperCoreReadAdapter.sol";
-import {HyperCoreTypes} from "../src/hyperevm/HyperCoreTypes.sol";
-import {HyperliquidPrecompiles} from "../src/hyperevm/vendor/HyperliquidSystem.sol";
-import {HyperCoreSimulator} from "./mocks/HyperCoreSimulator.sol";
-import {TestBase} from "./TestBase.sol";
+import { HyperCoreReadAdapter } from "../src/hyperevm/HyperCoreReadAdapter.sol";
+import { HyperCoreTypes } from "../src/hyperevm/HyperCoreTypes.sol";
+import { HyperliquidPrecompiles } from "../src/hyperevm/vendor/HyperliquidSystem.sol";
+import { TestBase } from "./TestBase.sol";
+import { HyperCoreSimulator } from "./mocks/HyperCoreSimulator.sol";
 
 /// @title Defensive read-adapter tests
 contract HyperCoreReadAdapterTest is TestBase {
@@ -226,7 +226,7 @@ contract HyperCoreReadAdapterTest is TestBase {
     /// @notice Rejects a noncanonical dynamic tuple offset before decoding its string.
     function testRejectsMalformedDynamicOffset() public {
         bytes memory malformed = abi.encode(
-            RawPerpAsset({coin: "BTC", marginTableId: 0, sizeDecimals: 5, maxLeverage: 50, onlyIsolated: false})
+            RawPerpAsset({ coin: "BTC", marginTableId: 0, sizeDecimals: 5, maxLeverage: 50, onlyIsolated: false })
         );
         assembly ("memory-safe") {
             mstore(add(malformed, 0x40), 0xc0)
@@ -240,7 +240,7 @@ contract HyperCoreReadAdapterTest is TestBase {
     /// @notice Rejects nonzero ABI string right-padding.
     function testRejectsNoncanonicalStringPadding() public {
         bytes memory malformed = abi.encode(
-            RawPerpAsset({coin: "BTC", marginTableId: 0, sizeDecimals: 5, maxLeverage: 50, onlyIsolated: false})
+            RawPerpAsset({ coin: "BTC", marginTableId: 0, sizeDecimals: 5, maxLeverage: 50, onlyIsolated: false })
         );
         malformed[malformed.length - 1] = 0x01;
         simulator.setPrecompileResponse(HyperliquidPrecompiles.PERP_ASSET_INFO, abi.encode(uint32(3)), malformed);
@@ -333,7 +333,7 @@ contract HyperCoreReadAdapterTest is TestBase {
     /// @notice Derives spot-price decimals from canonical market and base-token metadata.
     function testReadsSpotPriceWithDerivedDecimals() public {
         uint64[2] memory tokenPair = [uint64(2), uint64(0)];
-        RawSpotMarket memory market = RawSpotMarket({name: "BTC/USDC", tokens: tokenPair});
+        RawSpotMarket memory market = RawSpotMarket({ name: "BTC/USDC", tokens: tokenPair });
         simulator.setPrecompileResponse(HyperliquidPrecompiles.SPOT_INFO, abi.encode(uint32(4)), abi.encode(market));
 
         uint64[] memory spots = new uint64[](1);

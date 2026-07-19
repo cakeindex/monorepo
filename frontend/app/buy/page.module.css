@@ -1,6 +1,6 @@
 .unavailable {
   display: grid;
-  min-height: 100vh;
+  min-height: calc(100vh - 5rem);
   place-content: center;
   padding: 2rem;
   text-align: left;

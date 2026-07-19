@@ -36,11 +36,11 @@ contract NetworkValidatorHarness {
 contract RoleRecipient { }
 
 contract DeploymentScriptsTest is TestBase {
-    bytes32 private constant CHECKED_MANIFEST_ROOT = 0xcb9e0585016d90adac58defd8a6c3a4612286dd51172d12599e41e891307fa74;
+    bytes32 private constant CHECKED_MANIFEST_ROOT = 0xc6c5550a7b85dc99cb6e3c4b003c5d0d14ce1bd175df3fecaaedab9948625c4a;
     bytes32 private constant CHECKED_METADATA_SHA256 =
         0xfa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30;
     bytes32 private constant CHECKED_ASSET_CONFIG_HASH =
-        0x8830b4ce3656e294034e3369897215fd3c8acc672cb7590ba21cb22dbb8c4b41;
+        0xdee3dc054aef31663c615ed8c6c6f48c27bd73f72fce73abc94ec38c1a702c77;
 
     function testDeterministicDeploymentIsIdempotentAndCollisionSafe() external {
         MockDeterministicFactory factory = new MockDeterministicFactory();
@@ -85,6 +85,7 @@ contract DeploymentScriptsTest is TestBase {
         uint256 totalTarget;
         uint256[5] memory layerTargets;
         uint256[5] memory layerCounts;
+        uint256[5] memory layerActiveCounts;
         for (uint256 i; i < assets.length; ++i) {
             DeploymentTypes.AssetConfig memory assetConfig = assets[i];
             assertEq(uint256(assetConfig.id), i, "asset ids must be contiguous");
@@ -101,7 +102,7 @@ contract DeploymentScriptsTest is TestBase {
             );
             assertTrue(assetConfig.enabled, "canonical asset disabled");
             assertFalse(assetConfig.isDelisted, "canonical asset delisted");
-            assertTrue(assetConfig.initialTargetWeightBps > 0, "canonical target is not positive");
+            assertTrue(assetConfig.initialTargetWeightBps >= 0, "canonical target is negative");
             assertTrue(
                 uint256(uint32(assetConfig.initialTargetWeightBps)) <= assetConfig.maxAbsWeightBps,
                 "initial target exceeds cap"
@@ -112,6 +113,7 @@ contract DeploymentScriptsTest is TestBase {
             totalTarget += uint32(assetConfig.initialTargetWeightBps);
             layerTargets[assetConfig.layer] += uint32(assetConfig.initialTargetWeightBps);
             ++layerCounts[assetConfig.layer];
+            if (assetConfig.initialTargetWeightBps != 0) ++layerActiveCounts[assetConfig.layer];
 
             for (uint256 j; j < i; ++j) {
                 assertTrue(assetConfig.actionAssetId != assets[j].actionAssetId, "duplicate CoreWriter asset id");
@@ -127,6 +129,7 @@ contract DeploymentScriptsTest is TestBase {
         for (uint256 layer; layer < 5; ++layer) {
             assertEq(layerTargets[layer], 2_000, "layer target must be 20 percent");
             assertEq(layerCounts[layer], expectedCounts[layer], "unexpected assets in layer");
+            assertEq(layerActiveCounts[layer], 2, "each layer must hold exactly 2 active assets");
         }
 
         bytes32 originalHash = DeploymentTypes.hashAssets(assets);
@@ -140,12 +143,12 @@ contract DeploymentScriptsTest is TestBase {
         assertEq(mainnet.chainId, 999, "mainnet chain id");
         assertEq(
             mainnet.networkManifestSha256,
-            0x8ff4a3f3a5275bb926c842840cd861bd902510a8af49d4137d4bc604bd5cfa18,
+            0x8241be2371b38bb2ec4a2b1496c3112c1cc9391a42e7e063a03610dcfa652bfe,
             "mainnet manifest digest"
         );
         assertEq(
             mainnet.assetSnapshotSha256,
-            0x233ce82bc4d4b09e9a13f53535354c160640dee9517517a24c12ebdb11d036e1,
+            0xaf3b4ddab00e3f8bf3b8797b047c6aa4d34c913279fc3f4c09f87cad7bd67332,
             "mainnet asset snapshot digest"
         );
         assertTrue(mainnet.canonicalAssetsAvailable, "mainnet canonical assets unavailable");
@@ -165,7 +168,7 @@ contract DeploymentScriptsTest is TestBase {
         assertEq(testnet.chainId, 998, "testnet chain id");
         assertEq(
             testnet.networkManifestSha256,
-            0x021df0bba3623443eb46dd1b9893ba95fc0b112d7234a57a6548cf874c30c841,
+            0xf39241ae491c96d6f97cbd3a1874f55bc0b7921b579c72bed0e26787eba762d7,
             "testnet manifest digest"
         );
         assertFalse(testnet.canonicalAssetsAvailable, "incomplete testnet universe must fail closed");

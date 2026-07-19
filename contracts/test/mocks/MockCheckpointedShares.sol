@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.19;
 
-import {ICheckpointedShares} from "../../src/interfaces/ICheckpointedShares.sol";
+import { ICheckpointedShares } from "../../src/interfaces/ICheckpointedShares.sol";
 
 /// @dev Test-only ownership checkpoint token. Values written at a timepoint replace that timepoint's prior value.
 contract MockCheckpointedShares is ICheckpointedShares {
@@ -80,7 +80,7 @@ contract MockCheckpointedShares is ICheckpointedShares {
         if (length != 0 && checkpoints[length - 1].timepoint == _clock) {
             checkpoints[length - 1].value = value;
         } else {
-            checkpoints.push(Checkpoint({timepoint: _clock, value: value}));
+            checkpoints.push(Checkpoint({ timepoint: _clock, value: value }));
         }
     }
 

@@ -203,9 +203,7 @@ contract CakeVaultAccountingTest is TestBase {
     function testLowGasRefreshCannotInvalidateLastGoodSnapshot() public {
         (bool success, bytes memory returnData) =
             address(vault).call{ gas: 1_000_000 }(abi.encodeCall(vault.refreshAccounting, ()));
-        assertRevertSelector(
-            success, returnData, CakeVaultAccounting.InsufficientRefreshGas.selector
-        );
+        assertRevertSelector(success, returnData, CakeVaultAccounting.InsufficientRefreshGas.selector);
         assertTrue(vault.accountingHealthy());
     }
 
@@ -384,11 +382,8 @@ contract CakeVaultAccountingTest is TestBase {
         assertEq(vault.maxRedeem(OWNER), 0);
 
         vm.prank(OWNER);
-        (bool success, bytes memory returnData) =
-            address(vault).call(abi.encodeCall(vault.redeem, (1e18, OWNER)));
-        assertRevertSelector(
-            success, returnData, CakeVaultAccounting.WithdrawalLimitExceeded.selector
-        );
+        (bool success, bytes memory returnData) = address(vault).call(abi.encodeCall(vault.redeem, (1e18, OWNER)));
+        assertRevertSelector(success, returnData, CakeVaultAccounting.WithdrawalLimitExceeded.selector);
 
         usdc.setBalance(address(vault), 10_000_000);
         assertEq(vault.maxWithdraw(OWNER), 10_000_000);
@@ -403,8 +398,7 @@ contract CakeVaultAccountingTest is TestBase {
         assertEq(vault.maxRedeem(OWNER), 0);
 
         vm.prank(OWNER);
-        (bool success, bytes memory returnData) =
-            address(vault).call(abi.encodeCall(vault.redeem, (1, OWNER)));
+        (bool success, bytes memory returnData) = address(vault).call(abi.encodeCall(vault.redeem, (1, OWNER)));
         assertRevertSelector(success, returnData, CakeVaultAccounting.ZeroAssets.selector);
     }
 
@@ -447,8 +441,7 @@ contract CakeVaultAccountingTest is TestBase {
         assertEq(vault.previewDeposit(1), 0);
 
         vm.prank(VICTIM);
-        (bool success, bytes memory returnData) =
-            address(vault).call(abi.encodeCall(vault.deposit, (1, VICTIM)));
+        (bool success, bytes memory returnData) = address(vault).call(abi.encodeCall(vault.deposit, (1, VICTIM)));
         assertRevertSelector(success, returnData, CakeVaultAccounting.ZeroShares.selector);
         assertEq(usdc.balanceOf(VICTIM), 1);
     }
@@ -475,11 +468,8 @@ contract CakeVaultAccountingTest is TestBase {
         _assertAllMaxMethodsZero();
         (bool guardSuccess, bytes memory guardReturnData) =
             address(vault).call(abi.encodeCall(vault.requireDepositAccounting, (1, 1)));
-        assertRevertSelector(
-            guardSuccess, guardReturnData, CakeVaultAccounting.DepositLimitExceeded.selector
-        );
-        (bool success, bytes memory returnData) =
-            address(vault).call(abi.encodeCall(vault.convertToShares, (1)));
+        assertRevertSelector(guardSuccess, guardReturnData, CakeVaultAccounting.DepositLimitExceeded.selector);
+        (bool success, bytes memory returnData) = address(vault).call(abi.encodeCall(vault.convertToShares, (1)));
         assertRevertSelector(success, returnData, CakeVaultAccounting.ShareSupplyOverflow.selector);
     }
 

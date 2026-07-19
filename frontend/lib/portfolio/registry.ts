@@ -10,6 +10,8 @@ export const LAYER_LABELS: Record<LayerId, string> = {
 
 // Issue #5 owns the canonical registry. Until it is merged, keep 68 explicit
 // structural slots so missing metadata remains visible instead of being dropped.
+// All 68 slots are voter-eligible candidates; at most 2 assets per layer are
+// active (nonzero target weight) at any time, chosen by the crowd signal.
 export const UNRESOLVED_ASSET_REGISTRY: readonly AssetDefinition[] = Array.from(
   { length: 68 },
   (_, index) => ({
@@ -27,7 +29,9 @@ export function validateAssetRegistry(
   assets: readonly AssetDefinition[],
 ): readonly AssetDefinition[] {
   if (assets.length !== 68) {
-    throw new Error(`CAKE asset registry must contain 68 entries; received ${assets.length}`);
+    throw new Error(
+      `CAKE asset registry must contain 68 entries; received ${assets.length}`,
+    );
   }
 
   const slots = new Set<number>();

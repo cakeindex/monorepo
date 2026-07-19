@@ -55,7 +55,7 @@ contract MockUSDC {
 /// @notice Minimal registry constructor seam used by the deterministic local dry run.
 contract MockAssetRegistry {
     uint256 public constant assetCount = 68;
-    bytes32 public constant manifestRoot = 0xcb9e0585016d90adac58defd8a6c3a4612286dd51172d12599e41e891307fa74;
+    bytes32 public constant manifestRoot = 0xc6c5550a7b85dc99cb6e3c4b003c5d0d14ce1bd175df3fecaaedab9948625c4a;
     bytes32 public constant sourceMetadataSha256 = 0xfa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30;
 
     address public immutable admin;

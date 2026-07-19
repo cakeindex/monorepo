@@ -8,17 +8,12 @@ library CoreWriterActions {
 
     uint8 internal constant TIF_IOC = 3;
 
-    function limitOrder(
-        uint32 asset,
-        bool isBuy,
-        uint64 limitPx,
-        uint64 size,
-        bool reduceOnly,
-        uint128 cloid
-    ) internal pure returns (bytes memory) {
-        return abi.encodePacked(
-            LIMIT_ORDER_HEADER, abi.encode(asset, isBuy, limitPx, size, reduceOnly, TIF_IOC, cloid)
-        );
+    function limitOrder(uint32 asset, bool isBuy, uint64 limitPx, uint64 size, bool reduceOnly, uint128 cloid)
+        internal
+        pure
+        returns (bytes memory)
+    {
+        return abi.encodePacked(LIMIT_ORDER_HEADER, abi.encode(asset, isBuy, limitPx, size, reduceOnly, TIF_IOC, cloid));
     }
 
     function cancelByCloid(uint32 asset, uint128 cloid) internal pure returns (bytes memory) {

@@ -10,7 +10,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import Link from "next/link";
 import { assertVotingUniverse, PREVIEW_UNIVERSE } from "./catalog";
 import {
   formatBias,
@@ -156,8 +155,12 @@ export function VotingScreen({
   );
   const [mode, setMode] = useState<EditorMode>("simple");
   const [controlsVisible, setControlsVisible] = useState(true);
-  const [reviewSnapshot, setReviewSnapshot] = useState<VotingSnapshot | null>(null);
-  const [reviewContext, setReviewContext] = useState<ReviewContext | null>(null);
+  const [reviewSnapshot, setReviewSnapshot] = useState<VotingSnapshot | null>(
+    null,
+  );
+  const [reviewContext, setReviewContext] = useState<ReviewContext | null>(
+    null,
+  );
   const [reviewOperations, setReviewOperations] = useState<VoteOperation[]>([]);
   const [flow, setFlow] = useState<FlowState>({ status: "idle" });
   const [notice, setNotice] = useState<string | null>(null);
@@ -175,13 +178,15 @@ export function VotingScreen({
   );
   const flowKind = getVoteFlowKind(snapshot, draft, operations);
   const hasVotingPower = (snapshot.account?.checkpointedPowerShares ?? 0n) > 0n;
-  const editorContextChanged = draftAnchorValue !== draftAnchor(snapshot, universe);
+  const editorContextChanged =
+    draftAnchorValue !== draftAnchor(snapshot, universe);
   const inReview = reviewSnapshot !== null && reviewContext !== null;
   const reviewIsStale = Boolean(
     reviewSnapshot &&
-      flow.status !== "submitting" &&
-      flow.status !== "complete" &&
-      snapshotGuard(reviewSnapshot, universe) !== snapshotGuard(snapshot, universe),
+    flow.status !== "submitting" &&
+    flow.status !== "complete" &&
+    snapshotGuard(reviewSnapshot, universe) !==
+      snapshotGuard(snapshot, universe),
   );
 
   useEffect(() => {
@@ -202,7 +207,8 @@ export function VotingScreen({
       !hasVotingPower ||
       editorContextChanged ||
       snapshot.epoch.phase !== "voting"
-    ) return;
+    )
+      return;
     const nextOperations = buildVoteOperations(snapshot, draft, universe);
     if (nextOperations.length === 0) return;
     setReviewSnapshot(snapshot);
@@ -257,7 +263,8 @@ export function VotingScreen({
   };
 
   const simulateReview = async () => {
-    if (!reviewContext || reviewIsStale || reviewOperations.length === 0) return;
+    if (!reviewContext || reviewIsStale || reviewOperations.length === 0)
+      return;
     setFlow({ status: "simulating" });
     try {
       const simulations: SimulatedVoteOperation[] = [];
@@ -269,7 +276,9 @@ export function VotingScreen({
       const gatewayError = error instanceof VotingGatewayError ? error : null;
       setFlow({
         status: "error",
-        message: gatewayError?.message ?? "The vote could not be simulated. No transaction was sent.",
+        message:
+          gatewayError?.message ??
+          "The vote could not be simulated. No transaction was sent.",
         code: gatewayError?.code,
         simulations: [],
         receipts: [],
@@ -292,7 +301,11 @@ export function VotingScreen({
     });
 
     try {
-      for (let index = receipts.length; index < simulations.length; index += 1) {
+      for (
+        let index = receipts.length;
+        index < simulations.length;
+        index += 1
+      ) {
         const receipt = await gateway.submit(simulations[index]);
         receipts.push(receipt);
         setFlow({
@@ -329,33 +342,34 @@ export function VotingScreen({
 
   return (
     <main className={styles.screen}>
-      <header className={styles.siteHeader}>
-        <Link href="/" className={styles.brand} aria-label="CAKE home">
-          <span className={styles.brandMark} aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span>CAKE</span>
-        </Link>
-        <div className={styles.headerMeta}>
-          {isPreview ? <span className={styles.previewPill}>Interface preview</span> : null}
-          <span className={styles.accountPill}>
-            <span className={snapshot.account ? styles.statusDot : styles.readOnlyDot} aria-hidden="true" />
-            {snapshot.account ? shortenAddress(snapshot.account.address) : "Read-only"}
-          </span>
-        </div>
-      </header>
+      <div className={styles.pageMeta}>
+        {isPreview ? (
+          <span className={styles.previewPill}>Interface preview</span>
+        ) : null}
+        <span className={styles.accountPill}>
+          <span
+            className={snapshot.account ? styles.statusDot : styles.readOnlyDot}
+            aria-hidden="true"
+          />
+          {snapshot.account
+            ? shortenAddress(snapshot.account.address)
+            : "Read-only"}
+        </span>
+      </div>
 
       <section className={styles.hero} aria-labelledby="vote-title">
         <div>
-          <p className={styles.kicker}>Crowd signal · Epoch {snapshot.epoch.id.toString()}</p>
+          <p className={styles.kicker}>
+            Crowd signal · Epoch {snapshot.epoch.id.toString()}
+          </p>
           <h1 id="vote-title" className={styles.title}>
             Shape the next slice.
           </h1>
           <p className={styles.subtitle}>
-            Express an allocation preference across the five-layer index. Your CAKE shares stay in
-            the default basket; voting never changes what you hold.
+            Express an allocation preference across the five-layer index. Each
+            layer holds at most 2 active assets, chosen by the crowd signal;
+            your CAKE shares stay in the default basket and voting never changes
+            what you hold.
           </p>
         </div>
         <EpochSummary snapshot={snapshot} />
@@ -363,22 +377,32 @@ export function VotingScreen({
 
       {isPreview ? (
         <div className={styles.previewDisclosure} role="note">
-          <span className={styles.previewIcon} aria-hidden="true">P</span>
+          <span className={styles.previewIcon} aria-hidden="true">
+            P
+          </span>
           <p>
-            <strong>Preview data.</strong> The controls are fully interactive, but this adapter does
-            not broadcast transactions. Canonical assets, addresses, and live receipts connect at
-            integration.
+            <strong>Preview data.</strong> The controls are fully interactive,
+            but this adapter does not broadcast transactions. Canonical assets,
+            addresses, and live receipts connect at integration.
           </p>
         </div>
       ) : null}
 
       {controlsVisible ? (
-        <section className={styles.optionalNote} aria-label="Voting is optional">
-          <div className={styles.optionalSymbol} aria-hidden="true">○</div>
+        <section
+          className={styles.optionalNote}
+          aria-label="Voting is optional"
+        >
+          <div className={styles.optionalSymbol} aria-hidden="true">
+            ○
+          </div>
           <div>
             <strong>Voting is optional.</strong>
             <p>
-              Holding CAKE continues to follow the default basket whether or not you vote.
+              Holding CAKE continues to follow the default basket whether or not
+              you vote. The crowd signal picks the top 2 active assets per
+              layer; every other registered asset stays a candidate at zero
+              weight.
               {activeScopeCount > 0
                 ? ` Hiding these controls will not withdraw your ${pluralize(activeScopeCount, "active ballot")}.`
                 : " You can inspect the crowd signal without connecting a wallet."}
@@ -394,7 +418,10 @@ export function VotingScreen({
           </button>
         </section>
       ) : (
-        <section className={styles.collapsedVoting} aria-label="Optional voting controls hidden">
+        <section
+          className={styles.collapsedVoting}
+          aria-label="Optional voting controls hidden"
+        >
           <div>
             <span className={styles.mutedLabel}>Optional</span>
             <strong>Shape the index</strong>
@@ -412,7 +439,10 @@ export function VotingScreen({
 
       <div className={styles.dashboardGrid}>
         {controlsVisible ? (
-          <section className={styles.editorCard} aria-labelledby="ballot-heading">
+          <section
+            className={styles.editorCard}
+            aria-labelledby="ballot-heading"
+          >
             {!inReview ? (
               <>
                 <div className={styles.cardHeader}>
@@ -429,8 +459,9 @@ export function VotingScreen({
                     <div>
                       <strong>Voting context changed</strong>
                       <p>
-                        The account, epoch, registry, balance, power, or a confirmed ballot changed.
-                        Choose whether to carry this draft forward or reload confirmed ballots.
+                        The account, epoch, registry, balance, power, or a
+                        confirmed ballot changed. Choose whether to carry this
+                        draft forward or reload confirmed ballots.
                       </p>
                     </div>
                     <div>
@@ -440,7 +471,9 @@ export function VotingScreen({
                         onClick={() => {
                           setDraft(draftFromSnapshot(snapshot, universe));
                           setDraftAnchorValue(draftAnchor(snapshot, universe));
-                          setNotice("Loaded confirmed ballots for the current voting context.");
+                          setNotice(
+                            "Loaded confirmed ballots for the current voting context.",
+                          );
                         }}
                       >
                         Load confirmed
@@ -450,7 +483,9 @@ export function VotingScreen({
                         className={styles.smallPrimary}
                         onClick={() => {
                           setDraftAnchorValue(draftAnchor(snapshot, universe));
-                          setNotice("Draft carried forward. Review it against the current epoch before confirming.");
+                          setNotice(
+                            "Draft carried forward. Review it against the current epoch before confirming.",
+                          );
                         }}
                       >
                         Use as template
@@ -463,8 +498,9 @@ export function VotingScreen({
                   <div className={styles.phaseNotice} role="status">
                     <InfoIcon />
                     <p>
-                      <strong>{epochStatusLabel(snapshot.epoch.phase)}.</strong> Controls remain
-                      available as a template, but no review or transaction can start in this phase.
+                      <strong>{epochStatusLabel(snapshot.epoch.phase)}.</strong>{" "}
+                      Controls remain available as a template, but no review or
+                      transaction can start in this phase.
                     </p>
                   </div>
                 ) : null}
@@ -473,8 +509,10 @@ export function VotingScreen({
                   <div className={styles.phaseNotice} role="status">
                     <InfoIcon />
                     <p>
-                      <strong>No checkpointed vote power.</strong> You can prepare a template, but
-                      shares acquired after block {snapshot.epoch.checkpointBlock.toLocaleString("en-US")} become eligible in a later epoch.
+                      <strong>No checkpointed vote power.</strong> You can
+                      prepare a template, but shares acquired after block{" "}
+                      {snapshot.epoch.checkpointBlock.toLocaleString("en-US")}{" "}
+                      become eligible in a later epoch.
                     </p>
                   </div>
                 ) : null}
@@ -487,7 +525,11 @@ export function VotingScreen({
                     onChange={setLayerBias}
                   />
                 ) : (
-                  <AdvancedBallot universe={universe} draft={draft} onChange={setDraft} />
+                  <AdvancedBallot
+                    universe={universe}
+                    draft={draft}
+                    onChange={setDraft}
+                  />
                 )}
 
                 <div className={styles.ballotUtilities}>
@@ -508,7 +550,9 @@ export function VotingScreen({
                     className={styles.textButton}
                     onClick={() => {
                       setDraft((current) => neutralizeDraft(current, universe));
-                      setNotice("Active scopes are set to explicit neutral. They still count toward quorum.");
+                      setNotice(
+                        "Active scopes are set to explicit neutral. They still count toward quorum.",
+                      );
                     }}
                   >
                     Neutralize vote
@@ -518,7 +562,9 @@ export function VotingScreen({
                     className={styles.textButton}
                     onClick={() => {
                       setDraft(withdrawDraft(universe));
-                      setNotice("Draft set to abstain. This removes your power from each active scope.");
+                      setNotice(
+                        "Draft set to abstain. This removes your power from each active scope.",
+                      );
                     }}
                   >
                     Stop participating
@@ -526,7 +572,9 @@ export function VotingScreen({
                 </div>
 
                 {notice ? (
-                  <p className={styles.inlineNotice} role="status">{notice}</p>
+                  <p className={styles.inlineNotice} role="status">
+                    {notice}
+                  </p>
                 ) : null}
 
                 <div className={styles.actionBar}>
@@ -537,8 +585,8 @@ export function VotingScreen({
                         : snapshot.epoch.phase !== "voting"
                           ? epochStatusLabel(snapshot.epoch.phase)
                           : operations.length === 0
-                        ? "No changes"
-                        : pluralize(operations.length, "on-chain write")}
+                            ? "No changes"
+                            : pluralize(operations.length, "on-chain write")}
                     </span>
                     <small>
                       {editorContextChanged
@@ -606,11 +654,6 @@ export function VotingScreen({
       </div>
 
       <RebalanceCard snapshot={snapshot} />
-
-      <footer className={styles.footer}>
-        <span>CAKE Index</span>
-        <p>Rules first. Crowd informed. On-chain verified.</p>
-      </footer>
     </main>
   );
 }
@@ -620,7 +663,9 @@ function EpochSummary({ snapshot }: { snapshot: VotingSnapshot }) {
   return (
     <aside className={styles.epochSummary} aria-label="Current voting epoch">
       <div className={styles.epochTopline}>
-        <span className={`${styles.liveBadge} ${!votingOpen ? styles.inactiveBadge : ""}`}>
+        <span
+          className={`${styles.liveBadge} ${!votingOpen ? styles.inactiveBadge : ""}`}
+        >
           <span aria-hidden="true" /> {epochStatusLabel(snapshot.epoch.phase)}
         </span>
         <span>Block {snapshot.blockNumber.toLocaleString("en-US")}</span>
@@ -636,10 +681,18 @@ function EpochSummary({ snapshot }: { snapshot: VotingSnapshot }) {
         </div>
         <div>
           <dt>{votingOpen ? "Voting closes" : "Voting window"}</dt>
-          <dd><time dateTime={snapshot.epoch.votingEndsAt}>{formatUtc(snapshot.epoch.votingEndsAt)}</time></dd>
+          <dd>
+            <time dateTime={snapshot.epoch.votingEndsAt}>
+              {formatUtc(snapshot.epoch.votingEndsAt)}
+            </time>
+          </dd>
         </div>
       </dl>
-      <p>Shares acquired after block {snapshot.epoch.checkpointBlock.toLocaleString("en-US")} apply next epoch.</p>
+      <p>
+        Shares acquired after block{" "}
+        {snapshot.epoch.checkpointBlock.toLocaleString("en-US")} apply next
+        epoch.
+      </p>
     </aside>
   );
 }
@@ -714,8 +767,9 @@ function SimpleBallot({
       <div className={styles.neutralExplainer}>
         <InfoIcon />
         <p>
-          <strong>Neutral is still participation.</strong> A 0% ballot counts your checkpointed
-          shares toward quorum. Choose “Abstain” to remove them from a layer.
+          <strong>Neutral is still participation.</strong> A 0% ballot counts
+          your checkpointed shares toward quorum. Choose “Abstain” to remove
+          them from a layer.
         </p>
       </div>
     </div>
@@ -738,28 +792,51 @@ function LayerBiasControl({
   const inputId = useId();
   const sliderValue = proposed ?? 0;
   return (
-    <article className={styles.layerControl} style={{ "--layer-accent": layer.accent } as CSSProperties}>
+    <article
+      className={styles.layerControl}
+      style={{ "--layer-accent": layer.accent } as CSSProperties}
+    >
       <div className={styles.layerIdentity}>
-        <span className={styles.layerNumber}>{String(index + 1).padStart(2, "0")}</span>
+        <span className={styles.layerNumber}>
+          {String(index + 1).padStart(2, "0")}
+        </span>
         <div>
           <label htmlFor={inputId}>{layer.name}</label>
           <p>{layer.description}</p>
         </div>
       </div>
       <div className={styles.biasReadout}>
-        <output htmlFor={inputId} className={proposed === null ? styles.abstainValue : undefined}>
+        <output
+          htmlFor={inputId}
+          className={proposed === null ? styles.abstainValue : undefined}
+        >
           {displayBallot(proposed)}
         </output>
         <small>On-chain: {displayBallot(current)}</small>
       </div>
-      <div className={styles.quickBias} aria-label={`${layer.name} quick values`}>
-        <button type="button" onClick={() => onChange(-2_500)} aria-label={`Reduce ${layer.name} by 25 percent`}>
+      <div
+        className={styles.quickBias}
+        aria-label={`${layer.name} quick values`}
+      >
+        <button
+          type="button"
+          onClick={() => onChange(-2_500)}
+          aria-label={`Reduce ${layer.name} by 25 percent`}
+        >
           Reduce
         </button>
-        <button type="button" onClick={() => onChange(0)} aria-label={`Set ${layer.name} neutral`}>
+        <button
+          type="button"
+          onClick={() => onChange(0)}
+          aria-label={`Set ${layer.name} neutral`}
+        >
           Neutral
         </button>
-        <button type="button" onClick={() => onChange(2_500)} aria-label={`Increase ${layer.name} by 25 percent`}>
+        <button
+          type="button"
+          onClick={() => onChange(2_500)}
+          aria-label={`Increase ${layer.name} by 25 percent`}
+        >
           Increase
         </button>
       </div>
@@ -768,7 +845,9 @@ function LayerBiasControl({
           type="button"
           className={styles.stepButton}
           aria-label={`Decrease ${layer.name}`}
-          onClick={() => onChange(Math.max(BIAS_MIN_BPS, sliderValue - BIAS_STEP_BPS))}
+          onClick={() =>
+            onChange(Math.max(BIAS_MIN_BPS, sliderValue - BIAS_STEP_BPS))
+          }
         >
           −
         </button>
@@ -785,17 +864,27 @@ function LayerBiasControl({
               : formatBias(sliderValue)
           }
           onChange={(event) => onChange(Number(event.currentTarget.value))}
-          style={{ "--range-value": `${(sliderValue - BIAS_MIN_BPS) / 200}%` } as CSSProperties}
+          style={
+            {
+              "--range-value": `${(sliderValue - BIAS_MIN_BPS) / 200}%`,
+            } as CSSProperties
+          }
         />
         <button
           type="button"
           className={styles.stepButton}
           aria-label={`Increase ${layer.name}`}
-          onClick={() => onChange(Math.min(BIAS_MAX_BPS, sliderValue + BIAS_STEP_BPS))}
+          onClick={() =>
+            onChange(Math.min(BIAS_MAX_BPS, sliderValue + BIAS_STEP_BPS))
+          }
         >
           +
         </button>
-        <button type="button" className={styles.abstainButton} onClick={() => onChange(null)}>
+        <button
+          type="button"
+          className={styles.abstainButton}
+          onClick={() => onChange(null)}
+        >
           Abstain
         </button>
       </div>
@@ -815,20 +904,34 @@ function AdvancedBallot({
   const [query, setQuery] = useState("");
   const [layerFilter, setLayerFilter] = useState<LayerId | "all">("all");
   const [onlyRefined, setOnlyRefined] = useState(false);
-  const [selectedId, setSelectedId] = useState<AssetDefinition["id"]>(universe.assets[0].id);
+  const [selectedId, setSelectedId] = useState<AssetDefinition["id"]>(
+    universe.assets[0].id,
+  );
   const [confirmApplyId, setConfirmApplyId] = useState<string | null>(null);
   const searchId = useId();
   const filteredAssets = useMemo(
-    () => filterAssets(universe.assets, query, layerFilter, draft.assets, onlyRefined),
+    () =>
+      filterAssets(
+        universe.assets,
+        query,
+        layerFilter,
+        draft.assets,
+        onlyRefined,
+      ),
     [universe.assets, query, layerFilter, draft.assets, onlyRefined],
   );
   const selected =
-    filteredAssets.find(({ id }) => id === selectedId) ?? filteredAssets[0] ?? null;
+    filteredAssets.find(({ id }) => id === selectedId) ??
+    filteredAssets[0] ??
+    null;
   const selectedLayer = selected
-    ? universe.layers.find(({ id }) => id === selected.layerId) ?? null
+    ? (universe.layers.find(({ id }) => id === selected.layerId) ?? null)
     : null;
 
-  const setAssetBias = (assetId: AssetDefinition["id"], value: BiasBps | null) => {
+  const setAssetBias = (
+    assetId: AssetDefinition["id"],
+    value: BiasBps | null,
+  ) => {
     onChange((current) => ({
       ...current,
       assets: { ...current.assets, [assetId]: value },
@@ -841,8 +944,8 @@ function AdvancedBallot({
       <div className={styles.advancedIntro}>
         <InfoIcon />
         <p>
-          Asset refinements are <strong>added to</strong> their qualified layer signal, then capped
-          at ±100%. They do not replace the layer vote.
+          Asset refinements are <strong>added to</strong> their qualified layer
+          signal, then capped at ±100%. They do not replace the layer vote.
         </p>
       </div>
 
@@ -889,7 +992,10 @@ function AdvancedBallot({
       </div>
 
       <div className={styles.assetWorkspace}>
-        <div className={styles.assetList} aria-label={`${filteredAssets.length} matching assets`}>
+        <div
+          className={styles.assetList}
+          aria-label={`${filteredAssets.length} matching assets`}
+        >
           {filteredAssets.length > 0 ? (
             filteredAssets.map((asset) => {
               const refinement = draft.assets[asset.id];
@@ -906,30 +1012,48 @@ function AdvancedBallot({
                     setConfirmApplyId(null);
                   }}
                   onKeyDown={(event) => {
-                    const currentIndex = filteredAssets.findIndex(({ id }) => id === asset.id);
+                    const currentIndex = filteredAssets.findIndex(
+                      ({ id }) => id === asset.id,
+                    );
                     let nextIndex = currentIndex;
-                    if (event.key === "ArrowDown") nextIndex = Math.min(filteredAssets.length - 1, currentIndex + 1);
-                    if (event.key === "ArrowUp") nextIndex = Math.max(0, currentIndex - 1);
+                    if (event.key === "ArrowDown")
+                      nextIndex = Math.min(
+                        filteredAssets.length - 1,
+                        currentIndex + 1,
+                      );
+                    if (event.key === "ArrowUp")
+                      nextIndex = Math.max(0, currentIndex - 1);
                     if (event.key === "Home") nextIndex = 0;
-                    if (event.key === "End") nextIndex = filteredAssets.length - 1;
-                    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+                    if (event.key === "End")
+                      nextIndex = filteredAssets.length - 1;
+                    if (
+                      !["ArrowDown", "ArrowUp", "Home", "End"].includes(
+                        event.key,
+                      )
+                    )
+                      return;
                     event.preventDefault();
                     if (nextIndex === currentIndex) return;
                     setSelectedId(filteredAssets[nextIndex].id);
                     setConfirmApplyId(null);
-                    const rows = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-                      "[data-asset-row]",
-                    );
+                    const rows =
+                      event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                        "[data-asset-row]",
+                      );
                     rows?.[nextIndex]?.focus();
                   }}
                 >
-                  <span className={styles.assetMonogram} aria-hidden="true">{asset.symbol.slice(0, 2)}</span>
+                  <span className={styles.assetMonogram} aria-hidden="true">
+                    {asset.symbol.slice(0, 2)}
+                  </span>
                   <span className={styles.assetName}>
                     <strong>{asset.symbol}</strong>
                     <small>{asset.name}</small>
                   </span>
                   <span className={styles.assetSignal}>
-                    {isBallotActive(refinement) ? formatBias(refinement, true) : "Layer only"}
+                    {isBallotActive(refinement)
+                      ? formatBias(refinement, true)
+                      : "Layer only"}
                   </span>
                 </button>
               );
@@ -989,16 +1113,26 @@ function AssetEditor({
   const refinementValue = refinement ?? 0;
   const effective = addBiasBps(layerBias, refinementValue);
   return (
-    <section className={styles.assetEditor} aria-labelledby={`${rangeId}-title`}>
+    <section
+      className={styles.assetEditor}
+      aria-labelledby={`${rangeId}-title`}
+    >
       <div className={styles.assetEditorHeader}>
-        <span className={styles.largeMonogram} aria-hidden="true">{asset.symbol.slice(0, 2)}</span>
+        <span className={styles.largeMonogram} aria-hidden="true">
+          {asset.symbol.slice(0, 2)}
+        </span>
         <div>
           <p>{layer.name} · Asset refinement</p>
-          <h3 id={`${rangeId}-title`}>{asset.symbol} <span>{asset.name}</span></h3>
+          <h3 id={`${rangeId}-title`}>
+            {asset.symbol} <span>{asset.name}</span>
+          </h3>
         </div>
       </div>
 
-      <div className={styles.equation} aria-label={`Effective signal ${formatBias(effective)}`}>
+      <div
+        className={styles.equation}
+        aria-label={`Effective signal ${formatBias(effective)}`}
+      >
         <div>
           <span>Layer baseline</span>
           <strong>{formatBias(layerBias, true)}</strong>
@@ -1006,7 +1140,9 @@ function AssetEditor({
         <b aria-hidden="true">+</b>
         <div>
           <span>Refinement</span>
-          <strong>{refinement === null ? "None" : formatBias(refinement, true)}</strong>
+          <strong>
+            {refinement === null ? "None" : formatBias(refinement, true)}
+          </strong>
         </div>
         <b aria-hidden="true">=</b>
         <div className={styles.effectiveSignal}>
@@ -1020,7 +1156,16 @@ function AssetEditor({
         <output htmlFor={rangeId}>{displayBallot(refinement)}</output>
       </label>
       <div className={styles.assetRange}>
-        <button type="button" className={styles.stepButton} onClick={() => onChange(Math.max(BIAS_MIN_BPS, refinementValue - BIAS_STEP_BPS))} aria-label={`Decrease ${asset.symbol} refinement`}>−</button>
+        <button
+          type="button"
+          className={styles.stepButton}
+          onClick={() =>
+            onChange(Math.max(BIAS_MIN_BPS, refinementValue - BIAS_STEP_BPS))
+          }
+          aria-label={`Decrease ${asset.symbol} refinement`}
+        >
+          −
+        </button>
         <input
           id={rangeId}
           type="range"
@@ -1034,14 +1179,33 @@ function AssetEditor({
               : formatBias(refinementValue)
           }
           onChange={(event) => onChange(Number(event.currentTarget.value))}
-          style={{ "--range-value": `${(refinementValue - BIAS_MIN_BPS) / 200}%` } as CSSProperties}
+          style={
+            {
+              "--range-value": `${(refinementValue - BIAS_MIN_BPS) / 200}%`,
+            } as CSSProperties
+          }
         />
-        <button type="button" className={styles.stepButton} onClick={() => onChange(Math.min(BIAS_MAX_BPS, refinementValue + BIAS_STEP_BPS))} aria-label={`Increase ${asset.symbol} refinement`}>+</button>
+        <button
+          type="button"
+          className={styles.stepButton}
+          onClick={() =>
+            onChange(Math.min(BIAS_MAX_BPS, refinementValue + BIAS_STEP_BPS))
+          }
+          aria-label={`Increase ${asset.symbol} refinement`}
+        >
+          +
+        </button>
       </div>
       <div className={styles.assetPresets}>
-        <button type="button" onClick={() => onChange(-2_500)}>Reduce −25%</button>
-        <button type="button" onClick={() => onChange(0)}>Neutral 0%</button>
-        <button type="button" onClick={() => onChange(2_500)}>Increase +25%</button>
+        <button type="button" onClick={() => onChange(-2_500)}>
+          Reduce −25%
+        </button>
+        <button type="button" onClick={() => onChange(0)}>
+          Neutral 0%
+        </button>
+        <button type="button" onClick={() => onChange(2_500)}>
+          Increase +25%
+        </button>
       </div>
       <p className={styles.assetHelp}>
         {refinement === null
@@ -1054,22 +1218,45 @@ function AssetEditor({
       {confirmingApply ? (
         <div className={styles.applyConfirm} role="alert">
           <p>
-            Apply <strong>{formatBias(effective, true)}</strong> to {layer.name}? This changes the
-            baseline for every eligible asset in the layer and removes {asset.symbol}’s separate
-            refinement to avoid double-counting.
+            Apply <strong>{formatBias(effective, true)}</strong> to {layer.name}
+            ? This changes the baseline for every eligible asset in the layer
+            and removes {asset.symbol}’s separate refinement to avoid
+            double-counting.
           </p>
-          <small>The final state requires separate layer and asset confirmations.</small>
+          <small>
+            The final state requires separate layer and asset confirmations.
+          </small>
           <div>
-            <button type="button" className={styles.textButton} onClick={onCancelApply}>Cancel</button>
-            <button type="button" className={styles.smallPrimary} onClick={onConfirmApply}>Apply to layer</button>
+            <button
+              type="button"
+              className={styles.textButton}
+              onClick={onCancelApply}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className={styles.smallPrimary}
+              onClick={onConfirmApply}
+            >
+              Apply to layer
+            </button>
           </div>
         </div>
       ) : (
         <div className={styles.assetEditorActions}>
-          <button type="button" className={styles.secondaryButton} onClick={() => onChange(null)}>
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={() => onChange(null)}
+          >
             Use layer only
           </button>
-          <button type="button" className={styles.applyButton} onClick={onRequestApply}>
+          <button
+            type="button"
+            className={styles.applyButton}
+            onClick={onRequestApply}
+          >
             Apply effective signal to layer
             <ArrowUpRightIcon />
           </button>
@@ -1095,7 +1282,10 @@ function AggregateCard({
   wide: boolean;
 }) {
   return (
-    <aside className={`${styles.aggregateCard} ${wide ? styles.aggregateWide : ""}`} aria-labelledby="aggregate-heading">
+    <aside
+      className={`${styles.aggregateCard} ${wide ? styles.aggregateWide : ""}`}
+      aria-labelledby="aggregate-heading"
+    >
       <div className={styles.cardHeader}>
         <div>
           <p className={styles.cardEyebrow}>Collective allocation preference</p>
@@ -1106,8 +1296,16 @@ function AggregateCard({
         </span>
       </div>
       <div className={styles.aggregateLegend}>
-        <span><i className={styles.confirmedMarker} /> Confirmed · block {snapshot.blockNumber.toLocaleString("en-US")}</span>
-        {showDraft ? <span><i className={styles.draftMarker} /> {pending ? "Your pending writes" : "Draft estimate"}</span> : null}
+        <span>
+          <i className={styles.confirmedMarker} /> Confirmed · block{" "}
+          {snapshot.blockNumber.toLocaleString("en-US")}
+        </span>
+        {showDraft ? (
+          <span>
+            <i className={styles.draftMarker} />{" "}
+            {pending ? "Your pending writes" : "Draft estimate"}
+          </span>
+        ) : null}
       </div>
 
       <div className={styles.aggregateList}>
@@ -1133,12 +1331,24 @@ function AggregateCard({
               >
                 <i className={styles.trackCenter} aria-hidden="true" />
                 <i className={styles.confirmedPoint} aria-hidden="true" />
-                {showDraft && estimate.changed ? <i className={styles.draftPoint} aria-hidden="true" /> : null}
+                {showDraft && estimate.changed ? (
+                  <i className={styles.draftPoint} aria-hidden="true" />
+                ) : null}
               </div>
               <div className={styles.participationLine}>
-                <span>Participation {formatParticipation(confirmed.participationBps)}</span>
-                <span className={confirmed.quorumMet ? styles.quorumMet : styles.quorumPending}>
-                  {confirmed.quorumMet ? "Quorum met" : "Below quorum"} · {formatParticipation(confirmed.quorumBps)} required
+                <span>
+                  Participation{" "}
+                  {formatParticipation(confirmed.participationBps)}
+                </span>
+                <span
+                  className={
+                    confirmed.quorumMet
+                      ? styles.quorumMet
+                      : styles.quorumPending
+                  }
+                >
+                  {confirmed.quorumMet ? "Quorum met" : "Below quorum"} ·{" "}
+                  {formatParticipation(confirmed.quorumBps)} required
                 </span>
               </div>
             </article>
@@ -1149,8 +1359,8 @@ function AggregateCard({
       <div className={styles.aggregateFootnote}>
         <InfoIcon />
         <p>
-          Confirmed values refresh from vote events and atomic state reads. Draft and pending marks
-          never replace the last confirmed block.
+          Confirmed values refresh from vote events and atomic state reads.
+          Draft and pending marks never replace the last confirmed block.
         </p>
       </div>
     </aside>
@@ -1185,7 +1395,10 @@ function ReviewStep({
   onBack: () => void;
   onRefresh: () => void;
   onSimulate: () => void;
-  onSubmit: (simulations: SimulatedVoteOperation[], receipts?: VoteReceipt[]) => void;
+  onSubmit: (
+    simulations: SimulatedVoteOperation[],
+    receipts?: VoteReceipt[],
+  ) => void;
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 }) {
   const estimate = projectAllLayerAggregates(reviewSnapshot, draft, universe);
@@ -1196,9 +1409,18 @@ function ReviewStep({
       : [],
   );
   return (
-    <section className={styles.review} aria-labelledby="review-heading" onKeyDown={onKeyDown}>
+    <section
+      className={styles.review}
+      aria-labelledby="review-heading"
+      onKeyDown={onKeyDown}
+    >
       <div className={styles.reviewTopline}>
-        <button type="button" className={styles.backButton} onClick={onBack} disabled={flowIsBusy(flow)}>
+        <button
+          type="button"
+          className={styles.backButton}
+          onClick={onBack}
+          disabled={flowIsBusy(flow)}
+        >
           <BackIcon /> Edit vote
         </button>
         <span>Step 2 of 2</span>
@@ -1206,9 +1428,13 @@ function ReviewStep({
       <div className={styles.reviewHeading}>
         <div>
           <p className={styles.cardEyebrow}>{action} allocation signal</p>
-          <h2 id="review-heading" ref={headingRef} tabIndex={-1}>Review before confirming</h2>
+          <h2 id="review-heading" ref={headingRef} tabIndex={-1}>
+            Review before confirming
+          </h2>
         </div>
-        <span className={styles.operationBadge}>{pluralize(operations.length, "write")}</span>
+        <span className={styles.operationBadge}>
+          {pluralize(operations.length, "write")}
+        </span>
       </div>
 
       {stale ? (
@@ -1217,11 +1443,18 @@ function ReviewStep({
           <div>
             <strong>On-chain context changed</strong>
             <p>
-              Your draft is preserved, but the epoch, account, balance, power, or confirmed ballot
-              changed after this review opened. Refresh before simulation.
+              Your draft is preserved, but the epoch, account, balance, power,
+              or confirmed ballot changed after this review opened. Refresh
+              before simulation.
             </p>
           </div>
-          <button type="button" className={styles.smallPrimary} onClick={onRefresh}>Refresh review</button>
+          <button
+            type="button"
+            className={styles.smallPrimary}
+            onClick={onRefresh}
+          >
+            Refresh review
+          </button>
         </div>
       ) : null}
 
@@ -1229,31 +1462,57 @@ function ReviewStep({
         <div>
           <dt>Epoch</dt>
           <dd>{context.epochId.toString()}</dd>
-          <small>Checkpoint block {context.checkpointBlock.toLocaleString("en-US")}</small>
+          <small>
+            Checkpoint block {context.checkpointBlock.toLocaleString("en-US")}
+          </small>
         </div>
         <div>
           <dt>Share-based vote power</dt>
-          <dd>{formatShares(context.checkpointedPowerShares, context.shareDecimals)} CAKE</dd>
-          <small>Live balance {formatShares(context.liveShareBalance, context.shareDecimals)} CAKE</small>
+          <dd>
+            {formatShares(
+              context.checkpointedPowerShares,
+              context.shareDecimals,
+            )}{" "}
+            CAKE
+          </dd>
+          <small>
+            Live balance{" "}
+            {formatShares(context.liveShareBalance, context.shareDecimals)} CAKE
+          </small>
         </div>
         <div>
           <dt>Voting closes</dt>
-          <dd><time dateTime={reviewSnapshot.epoch.votingEndsAt}>{formatUtc(reviewSnapshot.epoch.votingEndsAt)}</time></dd>
+          <dd>
+            <time dateTime={reviewSnapshot.epoch.votingEndsAt}>
+              {formatUtc(reviewSnapshot.epoch.votingEndsAt)}
+            </time>
+          </dd>
           <small>Transactions must confirm before close</small>
         </div>
         <div>
           <dt>Signal expiry</dt>
-          <dd><time dateTime={reviewSnapshot.epoch.signalExpiresAt}>{formatUtc(reviewSnapshot.epoch.signalExpiresAt)}</time></dd>
+          <dd>
+            <time dateTime={reviewSnapshot.epoch.signalExpiresAt}>
+              {formatUtc(reviewSnapshot.epoch.signalExpiresAt)}
+            </time>
+          </dd>
           <small>After expiry, the base basket applies</small>
         </div>
       </dl>
 
-      <section className={styles.changeSection} aria-labelledby="changes-heading">
+      <section
+        className={styles.changeSection}
+        aria-labelledby="changes-heading"
+      >
         <div className={styles.sectionHeading}>
           <h3 id="changes-heading">Current vs proposed</h3>
           <span>Per-scope participation</span>
         </div>
-        <div className={styles.changeTable} role="table" aria-label="Vote changes">
+        <div
+          className={styles.changeTable}
+          role="table"
+          aria-label="Vote changes"
+        >
           <div className={styles.changeTableHead} role="row">
             <span role="columnheader">Scope</span>
             <span role="columnheader">Current</span>
@@ -1263,37 +1522,60 @@ function ReviewStep({
             const current = currentValueForOperation(operation, reviewSnapshot);
             const proposed = valueFromOperation(operation);
             const scopeAggregate =
-              operation.kind === "cast-layer" || operation.kind === "abstain-layer"
+              operation.kind === "cast-layer" ||
+              operation.kind === "abstain-layer"
                 ? reviewSnapshot.layerAggregates[operation.layerId]
                 : reviewSnapshot.assetAggregates[operation.assetId];
             return (
-              <div key={operationKey(operation)} className={styles.changeRow} role="row">
+              <div
+                key={operationKey(operation)}
+                className={styles.changeRow}
+                role="row"
+              >
                 <span role="cell">
                   <strong>{operationLabel(operation, universe)}</strong>
                   <small>
-                    {operation.kind.includes("asset") ? "Asset" : "Layer"} participation {formatParticipation(scopeAggregate.participationBps)} · quorum {formatParticipation(scopeAggregate.quorumBps)}
+                    {operation.kind.includes("asset") ? "Asset" : "Layer"}{" "}
+                    participation{" "}
+                    {formatParticipation(scopeAggregate.participationBps)} ·
+                    quorum {formatParticipation(scopeAggregate.quorumBps)}
                   </small>
                 </span>
                 <span role="cell">{displayBallot(current)}</span>
-                <span role="cell" className={styles.proposedValue}>{displayBallot(proposed)}</span>
+                <span role="cell" className={styles.proposedValue}>
+                  {displayBallot(proposed)}
+                </span>
               </div>
             );
           })}
         </div>
       </section>
 
-      <section className={styles.estimateSection} aria-labelledby="estimate-heading">
+      <section
+        className={styles.estimateSection}
+        aria-labelledby="estimate-heading"
+      >
         <div className={styles.sectionHeading}>
           <h3 id="estimate-heading">Resulting aggregate estimate</h3>
-          <span>If voting closed at block {context.sourceBlock.toLocaleString("en-US")}</span>
+          <span>
+            If voting closed at block{" "}
+            {context.sourceBlock.toLocaleString("en-US")}
+          </span>
         </div>
         <div className={styles.estimateGrid}>
           {universe.layers.map((layer) => (
             <div key={layer.id}>
-              <span><i style={{ background: layer.accent }} />{layer.shortName}</span>
-              <strong>{formatBias(estimate[layer.id].qualifiedBiasBps, true)}</strong>
+              <span>
+                <i style={{ background: layer.accent }} />
+                {layer.shortName}
+              </span>
+              <strong>
+                {formatBias(estimate[layer.id].qualifiedBiasBps, true)}
+              </strong>
               <small>
-                {formatParticipation(estimate[layer.id].participationBps)} participation · {estimate[layer.id].quorumMet ? "qualified" : "below quorum"}
+                {formatParticipation(estimate[layer.id].participationBps)}{" "}
+                participation ·{" "}
+                {estimate[layer.id].quorumMet ? "qualified" : "below quorum"}
               </small>
             </div>
           ))}
@@ -1319,12 +1601,27 @@ function ReviewStep({
                   <span>
                     <strong>{asset.symbol} effective crowd signal</strong>
                     <small>
-                      Layer {formatBias(estimate[asset.layerId].qualifiedBiasBps, true)} + asset {formatBias(assetEstimate.qualifiedBiasBps, true)}
+                      Layer{" "}
+                      {formatBias(
+                        estimate[asset.layerId].qualifiedBiasBps,
+                        true,
+                      )}{" "}
+                      + asset {formatBias(assetEstimate.qualifiedBiasBps, true)}
                     </small>
                   </span>
                   <output>{formatBias(effective, true)}</output>
-                  <span className={assetEstimate.quorumMet ? styles.quorumMet : styles.quorumPending}>
-                    {formatParticipation(assetEstimate.participationBps)} participation · {assetEstimate.quorumMet ? "asset quorum met" : `${formatParticipation(assetEstimate.quorumBps)} required`}
+                  <span
+                    className={
+                      assetEstimate.quorumMet
+                        ? styles.quorumMet
+                        : styles.quorumPending
+                    }
+                  >
+                    {formatParticipation(assetEstimate.participationBps)}{" "}
+                    participation ·{" "}
+                    {assetEstimate.quorumMet
+                      ? "asset quorum met"
+                      : `${formatParticipation(assetEstimate.quorumBps)} required`}
                   </span>
                 </div>
               );
@@ -1337,21 +1634,34 @@ function ReviewStep({
         <div className={styles.multiWriteNote}>
           <StackIcon />
           <p>
-            <strong>This is not an atomic ballot.</strong> The contract stores each layer and asset
-            separately, so your wallet will request {operations.length} confirmations. Confirmed
-            writes remain valid if a later write is rejected; this screen can resume the rest.
+            <strong>This is not an atomic ballot.</strong> The contract stores
+            each layer and asset separately, so your wallet will request{" "}
+            {operations.length} confirmations. Confirmed writes remain valid if
+            a later write is rejected; this screen can resume the rest.
           </p>
         </div>
       ) : null}
 
-      <div className={styles.transactionBox} id="transaction-status" aria-live="polite">
+      <div
+        className={styles.transactionBox}
+        id="transaction-status"
+        aria-live="polite"
+      >
         {flow.status === "idle" ? (
           <>
             <div>
               <strong>Ready to simulate</strong>
-              <p>No wallet prompt yet. Each call is checked against epoch {context.epochId.toString()} and your checkpoint power.</p>
+              <p>
+                No wallet prompt yet. Each call is checked against epoch{" "}
+                {context.epochId.toString()} and your checkpoint power.
+              </p>
             </div>
-            <button type="button" className={styles.primaryButton} onClick={onSimulate} disabled={stale}>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={onSimulate}
+              disabled={stale}
+            >
               Simulate {pluralize(operations.length, "write")}
               <ArrowIcon />
             </button>
@@ -1361,7 +1671,12 @@ function ReviewStep({
         {flow.status === "simulating" ? (
           <div className={styles.progressState}>
             <SpinnerIcon />
-            <div><strong>Simulating every scope</strong><p>Checking epoch, power, participation, and contract execution.</p></div>
+            <div>
+              <strong>Simulating every scope</strong>
+              <p>
+                Checking epoch, power, participation, and contract execution.
+              </p>
+            </div>
           </div>
         ) : null}
 
@@ -1369,9 +1684,19 @@ function ReviewStep({
           <>
             <div className={styles.successState}>
               <CheckIcon />
-              <div><strong>All {flow.simulations.length} simulations passed</strong><p>Review complete. Wallet confirmations are next.</p></div>
+              <div>
+                <strong>
+                  All {flow.simulations.length} simulations passed
+                </strong>
+                <p>Review complete. Wallet confirmations are next.</p>
+              </div>
             </div>
-            <button type="button" className={styles.primaryButton} disabled={stale} onClick={() => onSubmit(flow.simulations)}>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              disabled={stale}
+              onClick={() => onSubmit(flow.simulations)}
+            >
               Confirm {pluralize(flow.simulations.length, "write")}
               <ArrowIcon />
             </button>
@@ -1383,11 +1708,21 @@ function ReviewStep({
             <div className={styles.progressState}>
               <SpinnerIcon />
               <div>
-                <strong>{flow.completed === flow.simulations.length ? "Reconciling confirmed state" : `Confirming write ${flow.completed + 1} of ${flow.simulations.length}`}</strong>
-                <p>Confirmed crowd values stay visible while pending estimates are outlined.</p>
+                <strong>
+                  {flow.completed === flow.simulations.length
+                    ? "Reconciling confirmed state"
+                    : `Confirming write ${flow.completed + 1} of ${flow.simulations.length}`}
+                </strong>
+                <p>
+                  Confirmed crowd values stay visible while pending estimates
+                  are outlined.
+                </p>
               </div>
             </div>
-            <ProgressDots total={flow.simulations.length} completed={flow.completed} />
+            <ProgressDots
+              total={flow.simulations.length}
+              completed={flow.completed}
+            />
           </div>
         ) : null}
 
@@ -1395,10 +1730,22 @@ function ReviewStep({
           <div className={styles.completeState}>
             <div className={styles.successState}>
               <CheckIcon />
-              <div><strong>Vote reconciled</strong><p>{pluralize(flow.receipts.length, "receipt")} confirmed against the latest state.</p></div>
+              <div>
+                <strong>Vote reconciled</strong>
+                <p>
+                  {pluralize(flow.receipts.length, "receipt")} confirmed against
+                  the latest state.
+                </p>
+              </div>
             </div>
             <ReceiptList receipts={flow.receipts} universe={universe} />
-            <button type="button" className={styles.secondaryButton} onClick={onBack}>Return to controls</button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={onBack}
+            >
+              Return to controls
+            </button>
           </div>
         ) : null}
 
@@ -1407,15 +1754,32 @@ function ReviewStep({
             <div className={styles.errorCopy}>
               <WarningIcon />
               <div>
-                <strong>{flow.code ? flow.code.replaceAll("_", " ") : "Submission stopped"}</strong>
+                <strong>
+                  {flow.code
+                    ? flow.code.replaceAll("_", " ")
+                    : "Submission stopped"}
+                </strong>
                 <p>{flow.message}</p>
               </div>
             </div>
-            {flow.receipts.length > 0 ? <ReceiptList receipts={flow.receipts} universe={universe} /> : null}
+            {flow.receipts.length > 0 ? (
+              <ReceiptList receipts={flow.receipts} universe={universe} />
+            ) : null}
             <div className={styles.errorActions}>
-              <button type="button" className={styles.secondaryButton} onClick={onRefresh}>Re-read state</button>
-              {flow.code === "WALLET_REJECTED" && flow.simulations.length > flow.receipts.length ? (
-                <button type="button" className={styles.primaryButton} onClick={() => onSubmit(flow.simulations, flow.receipts)}>
+              <button
+                type="button"
+                className={styles.secondaryButton}
+                onClick={onRefresh}
+              >
+                Re-read state
+              </button>
+              {flow.code === "WALLET_REJECTED" &&
+              flow.simulations.length > flow.receipts.length ? (
+                <button
+                  type="button"
+                  className={styles.primaryButton}
+                  onClick={() => onSubmit(flow.simulations, flow.receipts)}
+                >
                   Resume remaining
                 </button>
               ) : null}
@@ -1425,8 +1789,10 @@ function ReviewStep({
       </div>
 
       <p className={styles.reviewAnchor}>
-        Review anchored to chain {context.chainId}, account {shortenAddress(context.account)}, and
-        block {context.sourceBlock.toLocaleString("en-US")} · registry {universe.registryVersion}.
+        Review anchored to chain {context.chainId}, account{" "}
+        {shortenAddress(context.account)}, and block{" "}
+        {context.sourceBlock.toLocaleString("en-US")} · registry{" "}
+        {universe.registryVersion}.
         {currentSnapshot.blockNumber > context.sourceBlock
           ? ` Latest confirmed block ${currentSnapshot.blockNumber.toLocaleString("en-US")}.`
           : ""}
@@ -1435,34 +1801,81 @@ function ReviewStep({
   );
 }
 
-function ProgressDots({ total, completed }: { total: number; completed: number }) {
+function ProgressDots({
+  total,
+  completed,
+}: {
+  total: number;
+  completed: number;
+}) {
   return (
-    <ol className={styles.progressDots} aria-label={`${completed} of ${total} writes confirmed`}>
+    <ol
+      className={styles.progressDots}
+      aria-label={`${completed} of ${total} writes confirmed`}
+    >
       {Array.from({ length: total }, (_, index) => (
-        <li key={index} className={index < completed ? styles.dotComplete : index === completed ? styles.dotCurrent : ""}>
-          <span className={styles.srOnly}>Write {index + 1}: {index < completed ? "confirmed" : index === completed ? "current" : "waiting"}</span>
+        <li
+          key={index}
+          className={
+            index < completed
+              ? styles.dotComplete
+              : index === completed
+                ? styles.dotCurrent
+                : ""
+          }
+        >
+          <span className={styles.srOnly}>
+            Write {index + 1}:{" "}
+            {index < completed
+              ? "confirmed"
+              : index === completed
+                ? "current"
+                : "waiting"}
+          </span>
         </li>
       ))}
     </ol>
   );
 }
 
-function ReceiptList({ receipts, universe }: { receipts: VoteReceipt[]; universe: VotingUniverse }) {
+function ReceiptList({
+  receipts,
+  universe,
+}: {
+  receipts: VoteReceipt[];
+  universe: VotingUniverse;
+}) {
   return (
     <ul className={styles.receiptList}>
       {receipts.map((receipt) => (
-        <li key={receipt.kind === "chain" ? receipt.transactionHash : receipt.receiptId}>
+        <li
+          key={
+            receipt.kind === "chain"
+              ? receipt.transactionHash
+              : receipt.receiptId
+          }
+        >
           <CheckIcon />
           <span>
             <strong>{operationLabel(receipt.operation, universe)}</strong>
-            <small>Confirmed at block {receipt.blockNumber.toLocaleString("en-US")}</small>
+            <small>
+              Confirmed at block {receipt.blockNumber.toLocaleString("en-US")}
+            </small>
           </span>
           {receipt.kind === "chain" ? (
-            <a href={receipt.explorerUrl} target="_blank" rel="noreferrer" aria-label={`Open receipt for ${operationLabel(receipt.operation, universe)} in block explorer`}>
+            <a
+              href={receipt.explorerUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open receipt for ${operationLabel(receipt.operation, universe)} in block explorer`}
+            >
               Receipt <ArrowUpRightIcon />
             </a>
           ) : (
-            <a href="#transaction-status" aria-label={`Open preview receipt ${receipt.receiptId}`}>
+            <a
+              href="#transaction-status"
+              aria-label={`Open preview receipt ${receipt.receiptId}`}
+            >
               {receipt.receiptId}
             </a>
           )}
@@ -1487,20 +1900,27 @@ const phaseLabels: Record<VotingSnapshot["rebalance"]["phase"], string> = {
   Completed: "Completed",
 };
 
-const phaseDescriptions: Record<VotingSnapshot["rebalance"]["phase"], string> = {
-  Idle: "No rebalance is executing. Eligibility comes directly from the on-chain schedule.",
-  Cancelling: "Open HyperCore orders are being cancelled before positions can change.",
-  VerifyCancels: "Cancellation state is being verified on HyperCore before closes begin.",
-  Closing: "Positions above their target allocations are being reduced.",
-  VerifyCloses: "Closed positions are being verified before new exposure is opened.",
-  Opening: "Verified proceeds are being moved into the new target positions.",
-  VerifyOpens: "Target positions are being verified before the epoch can finalize.",
-  Finalizing: "Final balances and completion evidence are being recorded.",
-  Aborting: "The rebalancer is unwinding incomplete work to a safe state.",
-  VerifyAbort: "The safe abort state is being verified on HyperCore.",
-  Failed: "Execution stopped with an on-chain failure state. No progress is inferred by this client.",
-  Completed: "The latest rebalance completion is finalized with on-chain receipt evidence.",
-};
+const phaseDescriptions: Record<VotingSnapshot["rebalance"]["phase"], string> =
+  {
+    Idle: "No rebalance is executing. Eligibility comes directly from the on-chain schedule.",
+    Cancelling:
+      "Open HyperCore orders are being cancelled before positions can change.",
+    VerifyCancels:
+      "Cancellation state is being verified on HyperCore before closes begin.",
+    Closing: "Positions above their target allocations are being reduced.",
+    VerifyCloses:
+      "Closed positions are being verified before new exposure is opened.",
+    Opening: "Verified proceeds are being moved into the new target positions.",
+    VerifyOpens:
+      "Target positions are being verified before the epoch can finalize.",
+    Finalizing: "Final balances and completion evidence are being recorded.",
+    Aborting: "The rebalancer is unwinding incomplete work to a safe state.",
+    VerifyAbort: "The safe abort state is being verified on HyperCore.",
+    Failed:
+      "Execution stopped with an on-chain failure state. No progress is inferred by this client.",
+    Completed:
+      "The latest rebalance completion is finalized with on-chain receipt evidence.",
+  };
 
 const rebalanceIsActive = (phase: VotingSnapshot["rebalance"]["phase"]) =>
   !["Idle", "Failed", "Completed"].includes(phase);
@@ -1517,14 +1937,25 @@ function RebalanceCard({ snapshot }: { snapshot: VotingSnapshot }) {
   const accounting = rebalance.accounting;
   const active = rebalanceIsActive(rebalance.phase);
   return (
-    <section className={styles.rebalanceCard} aria-labelledby="rebalance-heading">
+    <section
+      className={styles.rebalanceCard}
+      aria-labelledby="rebalance-heading"
+    >
       <div className={styles.rebalanceHeader}>
         <div>
           <p className={styles.cardEyebrow}>Execution status</p>
           <h2 id="rebalance-heading">Rebalance</h2>
         </div>
-        <span className={`${styles.phaseBadge} ${rebalance.phase === "Failed" ? styles.failedBadge : ""}`}>
-          {active ? <SpinnerIcon /> : rebalance.phase === "Failed" ? <WarningIcon /> : <CheckIcon />}
+        <span
+          className={`${styles.phaseBadge} ${rebalance.phase === "Failed" ? styles.failedBadge : ""}`}
+        >
+          {active ? (
+            <SpinnerIcon />
+          ) : rebalance.phase === "Failed" ? (
+            <WarningIcon />
+          ) : (
+            <CheckIcon />
+          )}
           {phaseLabels[rebalance.phase]}
         </span>
       </div>
@@ -1532,16 +1963,26 @@ function RebalanceCard({ snapshot }: { snapshot: VotingSnapshot }) {
       <div className={styles.rebalanceBody}>
         <div className={styles.phasePanel}>
           <div className={styles.phaseVisual} aria-hidden="true">
-            <span className={`${styles.phaseRing} ${rebalance.phase === "Failed" ? styles.failedRing : ""}`}>
-              {active ? <i /> : rebalance.phase === "Failed" ? <WarningIcon /> : <CheckIcon />}
+            <span
+              className={`${styles.phaseRing} ${rebalance.phase === "Failed" ? styles.failedRing : ""}`}
+            >
+              {active ? (
+                <i />
+              ) : rebalance.phase === "Failed" ? (
+                <WarningIcon />
+              ) : (
+                <CheckIcon />
+              )}
             </span>
           </div>
           <div>
-            <span className={styles.mutedLabel}>Current phase · Epoch {rebalance.epochId.toString()}</span>
+            <span className={styles.mutedLabel}>
+              Current phase · Epoch {rebalance.epochId.toString()}
+            </span>
             <strong>{phaseLabels[rebalance.phase]}</strong>
             <p>
-              {phaseDescriptions[rebalance.phase]} Phase changes come from the rebalancer; this is
-              not a client-estimated progress bar.
+              {phaseDescriptions[rebalance.phase]} Phase changes come from the
+              rebalancer; this is not a client-estimated progress bar.
             </p>
           </div>
         </div>
@@ -1551,8 +1992,12 @@ function RebalanceCard({ snapshot }: { snapshot: VotingSnapshot }) {
             <dt>Last completion</dt>
             <dd>
               {rebalance.lastCompletedAt ? (
-                <time dateTime={rebalance.lastCompletedAt}>{formatUtc(rebalance.lastCompletedAt)}</time>
-              ) : "Unavailable"}
+                <time dateTime={rebalance.lastCompletedAt}>
+                  {formatUtc(rebalance.lastCompletedAt)}
+                </time>
+              ) : (
+                "Unavailable"
+              )}
             </dd>
             <small>
               {rebalance.lastCompletionHash
@@ -1562,20 +2007,42 @@ function RebalanceCard({ snapshot }: { snapshot: VotingSnapshot }) {
           </div>
           <div>
             <dt>Verified net PnL</dt>
-            <dd>{accounting ? formatUsdMicros(accounting.netPnlUsdMicros) : "Unavailable"}</dd>
-            <small>{accounting ? `Evidence at block ${accounting.sourceBlock.toLocaleString("en-US")}` : "No correlated accounting evidence"}</small>
+            <dd>
+              {accounting
+                ? formatUsdMicros(accounting.netPnlUsdMicros)
+                : "Unavailable"}
+            </dd>
+            <small>
+              {accounting
+                ? `Evidence at block ${accounting.sourceBlock.toLocaleString("en-US")}`
+                : "No correlated accounting evidence"}
+            </small>
           </div>
           <div>
             <dt>Verified fees</dt>
-            <dd>{accounting ? formatUsdMicros(accounting.feesUsdMicros) : "Unavailable"}</dd>
-            <small>{accounting ? "Included in verified summary" : "Never inferred from browser prices"}</small>
+            <dd>
+              {accounting
+                ? formatUsdMicros(accounting.feesUsdMicros)
+                : "Unavailable"}
+            </dd>
+            <small>
+              {accounting
+                ? "Included in verified summary"
+                : "Never inferred from browser prices"}
+            </small>
           </div>
           <div>
             <dt>Next eligible time</dt>
             <dd>
               {rebalance.nextEligibleAt ? (
-                <time dateTime={rebalance.nextEligibleAt}>{formatUtc(rebalance.nextEligibleAt)}</time>
-              ) : rebalance.nextEligibleReason === "active-rebalance" ? "Known after completion" : "Unavailable"}
+                <time dateTime={rebalance.nextEligibleAt}>
+                  {formatUtc(rebalance.nextEligibleAt)}
+                </time>
+              ) : rebalance.nextEligibleReason === "active-rebalance" ? (
+                "Known after completion"
+              ) : (
+                "Unavailable"
+              )}
             </dd>
             <small>
               {rebalance.nextEligibleReason === "active-rebalance"
@@ -1589,11 +2056,18 @@ function RebalanceCard({ snapshot }: { snapshot: VotingSnapshot }) {
       </div>
 
       <div className={styles.rebalanceFooter}>
-        <span><i /> Confirmed state · block {snapshot.blockNumber.toLocaleString("en-US")}</span>
+        <span>
+          <i /> Confirmed state · block{" "}
+          {snapshot.blockNumber.toLocaleString("en-US")}
+        </span>
         {accounting?.explorerUrl ? (
-          <a href={accounting.explorerUrl} target="_blank" rel="noreferrer">View accounting evidence <ArrowUpRightIcon /></a>
+          <a href={accounting.explorerUrl} target="_blank" rel="noreferrer">
+            View accounting evidence <ArrowUpRightIcon />
+          </a>
         ) : (
-          <span>Accounting values remain hidden until evidence is available</span>
+          <span>
+            Accounting values remain hidden until evidence is available
+          </span>
         )}
       </div>
     </section>
@@ -1601,37 +2075,79 @@ function RebalanceCard({ snapshot }: { snapshot: VotingSnapshot }) {
 }
 
 function ArrowIcon() {
-  return <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M9 4l4 4-4 4" /></svg>;
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3 8h9M9 4l4 4-4 4" />
+    </svg>
+  );
 }
 
 function ArrowUpRightIcon() {
-  return <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" /></svg>;
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M4 12 12 4M6 4h6v6" />
+    </svg>
+  );
 }
 
 function BackIcon() {
-  return <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H4m3-4L3 8l4 4" /></svg>;
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M13 8H4m3-4L3 8l4 4" />
+    </svg>
+  );
 }
 
 function InfoIcon() {
-  return <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" /><path d="M9 8v5M9 5.2v.1" /></svg>;
+  return (
+    <svg viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="9" cy="9" r="7" />
+      <path d="M9 8v5M9 5.2v.1" />
+    </svg>
+  );
 }
 
 function SearchIcon() {
-  return <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5" /><path d="m12 12 4 4" /></svg>;
+  return (
+    <svg viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="8" cy="8" r="5" />
+      <path d="m12 12 4 4" />
+    </svg>
+  );
 }
 
 function WarningIcon() {
-  return <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2 2 15h14L9 2Z" /><path d="M9 6.5v4M9 13v.1" /></svg>;
+  return (
+    <svg viewBox="0 0 18 18" aria-hidden="true">
+      <path d="M9 2 2 15h14L9 2Z" />
+      <path d="M9 6.5v4M9 13v.1" />
+    </svg>
+  );
 }
 
 function CheckIcon() {
-  return <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" /><path d="m5.5 9 2.2 2.2 4.8-5" /></svg>;
+  return (
+    <svg viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="9" cy="9" r="7" />
+      <path d="m5.5 9 2.2 2.2 4.8-5" />
+    </svg>
+  );
 }
 
 function SpinnerIcon() {
-  return <svg className={styles.spinner} viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" /><path d="M9 2a7 7 0 0 1 7 7" /></svg>;
+  return (
+    <svg className={styles.spinner} viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="9" cy="9" r="7" />
+      <path d="M9 2a7 7 0 0 1 7 7" />
+    </svg>
+  );
 }
 
 function StackIcon() {
-  return <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m9 2 7 4-7 4-7-4 7-4Z" /><path d="m2 10 7 4 7-4M2 7.8l7 4 7-4" /></svg>;
+  return (
+    <svg viewBox="0 0 18 18" aria-hidden="true">
+      <path d="m9 2 7 4-7 4-7-4 7-4Z" />
+      <path d="m2 10 7 4 7-4M2 7.8l7 4 7-4" />
+    </svg>
+  );
 }

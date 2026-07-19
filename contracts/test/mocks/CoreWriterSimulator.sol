@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {ICoreWriter} from "../../src/interfaces/ICoreWriter.sol";
+import { ICoreWriter } from "../../src/interfaces/ICoreWriter.sol";
 
 /// @notice Test-only asynchronous HyperCore processor behind the exact CoreWriter ABI.
 /// @dev Unconfigured sendRawAction calls deliberately perform no inner-payload validation,
@@ -281,7 +281,7 @@ contract CoreWriterSimulator is ICoreWriter {
             if (_submissionByOrderKeyPlusOne[key] == 0) {
                 _submissionByOrderKeyPlusOne[key] = index + 1;
             }
-        } catch {}
+        } catch { }
     }
 
     function decodeOrder(bytes calldata data) external pure returns (DecodedOrder memory order) {

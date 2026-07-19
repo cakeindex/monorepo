@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {IHyperliquidCoreWriter} from "./vendor/HyperliquidSystem.sol";
+import { IHyperliquidCoreWriter } from "./vendor/HyperliquidSystem.sol";
 
 /// @title CAKE CoreWriter adapter
 /// @notice Queues only IOC limit orders and executes inline in the consuming vault's context,

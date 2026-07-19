@@ -38,20 +38,24 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Lint frontend
-        run: bun run lint --filter=www-cakeindex
+        run: bun run lint --filter=@cakeindex/frontend
 
       - name: Type-check frontend
-        run: bun run typecheck --filter=www-cakeindex
+        run: bun run typecheck --filter=@cakeindex/frontend
+
+      - name: Install Playwright browser
+        working-directory: frontend
+        run: bunx playwright install --with-deps chromium
 
       - name: Test frontend configuration
-        run: bun run test --filter=www-cakeindex
+        run: bun run test --filter=@cakeindex/frontend
 
       - name: Build frontend
-        run: bun run build --filter=www-cakeindex
+        run: bun run build --filter=@cakeindex/frontend
 
       - name: Build Cloudflare Worker
         working-directory: frontend
-        run: bun run build:worker
+        run: bun run build:cloudflare
 
       - name: Validate Cloudflare Worker bundle
         working-directory: frontend
@@ -81,7 +85,7 @@ jobs:
 
       - name: Build contracts
         working-directory: contracts
-        run: forge build --sizes
+        run: forge build --sizes --skip test --skip script
 
       - name: Test contracts
         working-directory: contracts

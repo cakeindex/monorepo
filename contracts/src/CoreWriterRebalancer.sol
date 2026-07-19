@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
-import { ICoreWriter } from "./interfaces/ICoreWriter.sol";
 import { IHyperCoreRead } from "./hyperevm/interfaces/IHyperCoreRead.sol";
+import { ICoreWriter } from "./interfaces/ICoreWriter.sol";
 import { CoreWriterActions } from "./libraries/CoreWriterActions.sol";
 
 /// @notice Keeper-driven state machine for delayed HyperCore perp rebalances.
@@ -225,9 +225,7 @@ abstract contract CoreWriterRebalancer {
         uint64 toleranceSzi
     );
     event PhaseTransition(uint64 indexed epoch, Phase indexed previous, Phase indexed next);
-    event CancellationSubmitted(
-        uint64 indexed epoch, uint32 indexed asset, uint128 indexed cloid, bool aborting
-    );
+    event CancellationSubmitted(uint64 indexed epoch, uint32 indexed asset, uint128 indexed cloid, bool aborting);
     event OrderSubmitted(
         uint64 indexed epoch,
         Phase indexed orderPhase,
@@ -251,18 +249,10 @@ abstract contract CoreWriterRebalancer {
     );
     event PhaseVerified(uint64 indexed epoch, Phase indexed verifiedPhase, uint64 l1Block);
     event ActionDeferred(
-        uint64 indexed epoch,
-        Phase indexed currentPhase,
-        uint32 indexed asset,
-        DeferReason reason,
-        uint64 l1Block
+        uint64 indexed epoch, Phase indexed currentPhase, uint32 indexed asset, DeferReason reason, uint64 l1Block
     );
     event RebalanceFailureDetected(
-        uint64 indexed epoch,
-        Phase indexed detectedIn,
-        FailureReason reason,
-        uint32 asset,
-        bytes32 detail
+        uint64 indexed epoch, Phase indexed detectedIn, FailureReason reason, uint32 asset, bytes32 detail
     );
     event RebalanceCancelled(uint64 indexed epoch, bytes32 indexed detail);
     event RebalanceFailed(
@@ -278,10 +268,7 @@ abstract contract CoreWriterRebalancer {
     );
 
     constructor(ICoreWriter coreWriter_, IHyperCoreRead hyperCoreRead_, address coreAccount_) {
-        if (
-            address(coreWriter_) == address(0) || address(hyperCoreRead_) == address(0)
-                || coreAccount_ == address(0)
-        ) {
+        if (address(coreWriter_) == address(0) || address(hyperCoreRead_) == address(0) || coreAccount_ == address(0)) {
             revert InvalidRetryPolicy();
         }
         if (address(coreWriter_) == CANONICAL_CORE_WRITER && coreAccount_ != address(this)) {
@@ -324,10 +311,9 @@ abstract contract CoreWriterRebalancer {
         if (plan.cancellations.length > MAX_INITIAL_CANCELLATIONS) {
             revert TooManyCancellations(plan.cancellations.length);
         }
-        if (
-            plan.deadline <= block.timestamp
-                || uint256(plan.deadline) > block.timestamp + MAX_PLAN_DURATION
-        ) revert InvalidDeadline(plan.deadline);
+        if (plan.deadline <= block.timestamp || uint256(plan.deadline) > block.timestamp + MAX_PLAN_DURATION) {
+            revert InvalidDeadline(plan.deadline);
+        }
         if (
             plan.maxAttempts == 0 || plan.maxAttempts > MAX_ATTEMPTS
                 || plan.confirmationL1Blocks < MIN_CONFIRMATION_BLOCKS
@@ -371,9 +357,7 @@ abstract contract CoreWriterRebalancer {
         Phase previous = phase;
         phase = Phase.Cancelling;
         emit PhaseTransition(nextEpoch, previous, Phase.Cancelling);
-        emit RebalancePlanned(
-            nextEpoch, planHash, plan.deadline, startL1Block, legLength, plan.cancellations.length
-        );
+        emit RebalancePlanned(nextEpoch, planHash, plan.deadline, startL1Block, legLength, plan.cancellations.length);
         for (uint256 i; i < legLength; ++i) {
             LegState storage plannedLeg = _legs[i];
             emit RebalanceLegPlanned(
@@ -418,8 +402,7 @@ abstract contract CoreWriterRebalancer {
                 revert MarketPreconditionFailed(input.asset);
             }
             int64 closeTarget = _deriveCloseTarget(currentSzi, input.targetSzi);
-            uint64 closeTolerance =
-                closeTarget == 0 && input.targetSzi != 0 ? 0 : input.toleranceSzi;
+            uint64 closeTolerance = closeTarget == 0 && input.targetSzi != 0 ? 0 : input.toleranceSzi;
             minimumOrderActions += _partitionActionCount(
                 _absDiff(currentSzi, closeTarget), input.maxOrderSzi, closeTolerance
             );
@@ -468,20 +451,10 @@ abstract contract CoreWriterRebalancer {
         int64 closeTarget = _deriveCloseTarget(currentSzi, input.targetSzi);
         uint64 closeTolerance = closeTarget == 0 && input.targetSzi != 0 ? 0 : input.toleranceSzi;
         _validatePartitionMinimum(
-            index,
-            _absDiff(currentSzi, closeTarget),
-            input.maxOrderSzi,
-            closeTolerance,
-            szDecimals,
-            priceE8
+            index, _absDiff(currentSzi, closeTarget), input.maxOrderSzi, closeTolerance, szDecimals, priceE8
         );
         _validatePartitionMinimum(
-            index,
-            _absDiff(closeTarget, input.targetSzi),
-            input.maxOrderSzi,
-            input.toleranceSzi,
-            szDecimals,
-            priceE8
+            index, _absDiff(closeTarget, input.targetSzi), input.maxOrderSzi, input.toleranceSzi, szDecimals, priceE8
         );
     }
 
@@ -523,17 +496,13 @@ abstract contract CoreWriterRebalancer {
             if (
                 i != 0
                     && (cancellation.asset < previousCancelAsset
-                        || (cancellation.asset == previousCancelAsset
-                            && cancellation.cloid <= previousCloid))
+                        || (cancellation.asset == previousCancelAsset && cancellation.cloid <= previousCloid))
             ) revert CancellationsNotStrictlySorted(i);
             previousCancelAsset = cancellation.asset;
             previousCloid = cancellation.cloid;
             _initialCancellations.push(
                 CancellationState({
-                    asset: cancellation.asset,
-                    cloid: cancellation.cloid,
-                    attempts: 0,
-                    submitted: false
+                    asset: cancellation.asset, cloid: cancellation.cloid, attempts: 0, submitted: false
                 })
             );
         }
@@ -625,9 +594,7 @@ abstract contract CoreWriterRebalancer {
     function _submitInitialCancellations(uint8 actionBudget) private {
         (bool readOk, uint64 l1Block) = _tryL1Block();
         if (!readOk) {
-            emit ActionDeferred(
-                activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block
-            );
+            emit ActionDeferred(activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block);
             return;
         }
 
@@ -637,9 +604,7 @@ abstract contract CoreWriterRebalancer {
             CancellationState storage cancellation = _initialCancellations[i];
             if (cancellation.submitted) continue;
             if (!_send(CoreWriterActions.cancelByCloid(cancellation.asset, cancellation.cloid))) {
-                emit ActionDeferred(
-                    activeEpoch, phase, cancellation.asset, DeferReason.WriterUnavailable, l1Block
-                );
+                emit ActionDeferred(activeEpoch, phase, cancellation.asset, DeferReason.WriterUnavailable, l1Block);
                 return;
             }
             ++cancellation.attempts;
@@ -658,9 +623,7 @@ abstract contract CoreWriterRebalancer {
     function _verifyInitialCancellations() private {
         (bool readOk, uint64 l1Block) = _tryL1Block();
         if (!readOk) {
-            emit ActionDeferred(
-                activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block
-            );
+            emit ActionDeferred(activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block);
             return;
         }
         if (!_isConfirmed(l1Block, lastActionL1Block)) {
@@ -672,20 +635,13 @@ abstract contract CoreWriterRebalancer {
             LegState storage legState = _legs[i];
             (bool positionOk, int64 actual) = _tryPosition(legState.asset);
             if (!positionOk) {
-                emit ActionDeferred(
-                    activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block
-                );
+                emit ActionDeferred(activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block);
                 return;
             }
             legState.observedSzi = actual;
             legState.closeTargetSzi = _deriveCloseTarget(actual, legState.targetSzi);
             emit PositionVerified(
-                activeEpoch,
-                Phase.Cancelling,
-                legState.asset,
-                actual,
-                legState.closeTargetSzi,
-                l1Block
+                activeEpoch, Phase.Cancelling, legState.asset, actual, legState.closeTargetSzi, l1Block
             );
         }
 
@@ -696,9 +652,7 @@ abstract contract CoreWriterRebalancer {
     function _submitOrders(bool closing, uint8 actionBudget) private {
         (bool blockOk, uint64 l1Block) = _tryL1Block();
         if (!blockOk) {
-            emit ActionDeferred(
-                activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block
-            );
+            emit ActionDeferred(activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block);
             return;
         }
 
@@ -748,9 +702,7 @@ abstract contract CoreWriterRebalancer {
         if (legState.pending) return SubmissionResult.Skipped;
         (bool positionOk, int64 actual) = _tryPosition(legState.asset);
         if (!positionOk) {
-            emit ActionDeferred(
-                activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block
-            );
+            emit ActionDeferred(activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block);
             return SubmissionResult.Deferred;
         }
         legState.observedSzi = actual;
@@ -774,13 +726,10 @@ abstract contract CoreWriterRebalancer {
         return _prepareAndSubmitOrder(legState, closing, l1Block, actual, target);
     }
 
-    function _prepareAndSubmitOrder(
-        LegState storage legState,
-        bool closing,
-        uint64 l1Block,
-        int64 actual,
-        int64 target
-    ) private returns (SubmissionResult) {
+    function _prepareAndSubmitOrder(LegState storage legState, bool closing, uint64 l1Block, int64 actual, int64 target)
+        private
+        returns (SubmissionResult)
+    {
         PreparedOrder memory order;
         order.fromSzi = actual;
         order.isBuy = target > actual;
@@ -790,15 +739,11 @@ abstract contract CoreWriterRebalancer {
         (marketReadOk, marketAvailable, order.limitPx, oracleE8) =
             _tryLimitPrice(legState.asset, legState.szDecimals, order.isBuy);
         if (!marketReadOk) {
-            emit ActionDeferred(
-                activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block
-            );
+            emit ActionDeferred(activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block);
             return SubmissionResult.Deferred;
         }
         if (!marketAvailable) {
-            emit ActionDeferred(
-                activeEpoch, phase, legState.asset, DeferReason.MarketUnavailable, l1Block
-            );
+            emit ActionDeferred(activeEpoch, phase, legState.asset, DeferReason.MarketUnavailable, l1Block);
             return SubmissionResult.Deferred;
         }
 
@@ -810,37 +755,24 @@ abstract contract CoreWriterRebalancer {
         }
         order.attempt = legState.consecutiveAttempts + 1;
         order.cloid = _makeCloid(
-            closing ? Phase.Closing : Phase.Opening,
-            legState.asset,
-            submittedOrderCount + 1,
-            order.attempt
+            closing ? Phase.Closing : Phase.Opening, legState.asset, submittedOrderCount + 1, order.attempt
         );
 
         if (!_send(
                 CoreWriterActions.limitOrder(
-                    legState.asset,
-                    order.isBuy,
-                    order.limitPx,
-                    order.writerSize,
-                    closing,
-                    order.cloid
+                    legState.asset, order.isBuy, order.limitPx, order.writerSize, closing, order.cloid
                 )
             )) {
-            emit ActionDeferred(
-                activeEpoch, phase, legState.asset, DeferReason.WriterUnavailable, l1Block
-            );
+            emit ActionDeferred(activeEpoch, phase, legState.asset, DeferReason.WriterUnavailable, l1Block);
             return SubmissionResult.Deferred;
         }
         _recordSubmittedOrder(legState, closing, l1Block, order);
         return SubmissionResult.Submitted;
     }
 
-    function _recordSubmittedOrder(
-        LegState storage legState,
-        bool closing,
-        uint64 l1Block,
-        PreparedOrder memory order
-    ) private {
+    function _recordSubmittedOrder(LegState storage legState, bool closing, uint64 l1Block, PreparedOrder memory order)
+        private
+    {
         legState.pending = true;
         legState.submittedIsBuy = order.isBuy;
         legState.submittedFromSzi = order.fromSzi;
@@ -850,9 +782,7 @@ abstract contract CoreWriterRebalancer {
         ++submittedOrderCount;
         lastActionL1Block = l1Block;
         _trackedOrders.push(
-            TrackedOrder({
-                asset: legState.asset, cloid: order.cloid, cancelAttempts: 0, cancelSubmitted: false
-            })
+            TrackedOrder({ asset: legState.asset, cloid: order.cloid, cancelAttempts: 0, cancelSubmitted: false })
         );
         emit OrderSubmitted(
             activeEpoch,
@@ -872,9 +802,7 @@ abstract contract CoreWriterRebalancer {
     function _verifyPendingOrders(bool closing) private {
         (bool blockOk, uint64 l1Block) = _tryL1Block();
         if (!blockOk) {
-            emit ActionDeferred(
-                activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block
-            );
+            emit ActionDeferred(activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block);
             return;
         }
 
@@ -889,15 +817,11 @@ abstract contract CoreWriterRebalancer {
 
             (bool positionOk, int64 actual) = _tryPosition(legState.asset);
             if (!positionOk) {
-                emit ActionDeferred(
-                    activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block
-                );
+                emit ActionDeferred(activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block);
                 return;
             }
             if (!_movementIsBounded(legState, actual)) {
-                _beginAbort(
-                    FailureReason.UnexpectedPosition, legState.asset, DETAIL_UNEXPECTED_POSITION
-                );
+                _beginAbort(FailureReason.UnexpectedPosition, legState.asset, DETAIL_UNEXPECTED_POSITION);
                 return;
             }
 
@@ -911,12 +835,7 @@ abstract contract CoreWriterRebalancer {
 
             int64 expected = closing ? legState.closeTargetSzi : legState.targetSzi;
             emit PositionVerified(
-                activeEpoch,
-                closing ? Phase.Closing : Phase.Opening,
-                legState.asset,
-                actual,
-                expected,
-                l1Block
+                activeEpoch, closing ? Phase.Closing : Phase.Opening, legState.asset, actual, expected, l1Block
             );
         }
 
@@ -944,9 +863,7 @@ abstract contract CoreWriterRebalancer {
         }
         (bool blockOk, uint64 l1Block) = _tryL1Block();
         if (!blockOk) {
-            emit ActionDeferred(
-                activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block
-            );
+            emit ActionDeferred(activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block);
             return;
         }
         (bool verifyOk, bool complete) = _verifyPhaseTargets(false, l1Block);
@@ -971,9 +888,7 @@ abstract contract CoreWriterRebalancer {
     function _submitAbortCancellations(uint8 actionBudget) private {
         (bool blockOk, uint64 l1Block) = _tryL1Block();
         if (!blockOk) {
-            emit ActionDeferred(
-                activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block
-            );
+            emit ActionDeferred(activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block);
             return;
         }
 
@@ -982,9 +897,7 @@ abstract contract CoreWriterRebalancer {
             TrackedOrder storage order = _trackedOrders[i];
             if (order.cancelSubmitted) continue;
             if (!_send(CoreWriterActions.cancelByCloid(order.asset, order.cloid))) {
-                emit ActionDeferred(
-                    activeEpoch, phase, order.asset, DeferReason.WriterUnavailable, l1Block
-                );
+                emit ActionDeferred(activeEpoch, phase, order.asset, DeferReason.WriterUnavailable, l1Block);
                 return;
             }
             ++order.cancelAttempts;
@@ -1003,9 +916,7 @@ abstract contract CoreWriterRebalancer {
     function _verifyAbort() private {
         (bool blockOk, uint64 l1Block) = _tryL1Block();
         if (!blockOk) {
-            emit ActionDeferred(
-                activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block
-            );
+            emit ActionDeferred(activeEpoch, phase, 0, DeferReason.ReaderUnavailable, lastActionL1Block);
             return;
         }
         if (!_isConfirmed(l1Block, lastActionL1Block)) {
@@ -1017,36 +928,25 @@ abstract contract CoreWriterRebalancer {
             LegState storage legState = _legs[i];
             (bool positionOk, int64 actual) = _tryPosition(legState.asset);
             if (!positionOk) {
-                emit ActionDeferred(
-                    activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block
-                );
+                emit ActionDeferred(activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block);
                 return;
             }
             legState.observedSzi = actual;
-            emit PositionVerified(
-                activeEpoch, Phase.Aborting, legState.asset, actual, legState.targetSzi, l1Block
-            );
+            emit PositionVerified(activeEpoch, Phase.Aborting, legState.asset, actual, legState.targetSzi, l1Block);
         }
 
         emit PhaseVerified(activeEpoch, Phase.Aborting, l1Block);
         _transition(Phase.Failed);
-        emit RebalanceFailed(
-            activeEpoch, activePlanHash, failureReason, failureAsset, failureDetail, l1Block
-        );
+        emit RebalanceFailed(activeEpoch, activePlanHash, failureReason, failureAsset, failureDetail, l1Block);
     }
 
-    function _verifyPhaseTargets(bool closing, uint64 l1Block)
-        private
-        returns (bool readOk, bool complete)
-    {
+    function _verifyPhaseTargets(bool closing, uint64 l1Block) private returns (bool readOk, bool complete) {
         complete = true;
         for (uint256 i; i < _legs.length; ++i) {
             LegState storage legState = _legs[i];
             (bool positionOk, int64 actual) = _tryPosition(legState.asset);
             if (!positionOk) {
-                emit ActionDeferred(
-                    activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block
-                );
+                emit ActionDeferred(activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block);
                 return (false, false);
             }
             legState.observedSzi = actual;
@@ -1059,36 +959,24 @@ abstract contract CoreWriterRebalancer {
                 complete = false;
             }
             emit PositionVerified(
-                activeEpoch,
-                closing ? Phase.Closing : Phase.Opening,
-                legState.asset,
-                actual,
-                expected,
-                l1Block
+                activeEpoch, closing ? Phase.Closing : Phase.Opening, legState.asset, actual, expected, l1Block
             );
         }
         return (true, complete);
     }
 
-    function _syncReductionRequirements(uint64 l1Block)
-        private
-        returns (bool readOk, bool reductionRequired)
-    {
+    function _syncReductionRequirements(uint64 l1Block) private returns (bool readOk, bool reductionRequired) {
         for (uint256 i; i < _legs.length; ++i) {
             LegState storage legState = _legs[i];
             (bool positionOk, int64 actual) = _tryPosition(legState.asset);
             if (!positionOk) {
-                emit ActionDeferred(
-                    activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block
-                );
+                emit ActionDeferred(activeEpoch, phase, legState.asset, DeferReason.ReaderUnavailable, l1Block);
                 return (false, false);
             }
             legState.observedSzi = actual;
             legState.closeTargetSzi = _deriveCloseTarget(actual, legState.targetSzi);
             if (!_withinTolerance(
-                    actual,
-                    legState.closeTargetSzi,
-                    _phaseTolerance(legState, true, legState.closeTargetSzi)
+                    actual, legState.closeTargetSzi, _phaseTolerance(legState, true, legState.closeTargetSzi)
                 )) {
                 reductionRequired = true;
             }
@@ -1121,11 +1009,7 @@ abstract contract CoreWriterRebalancer {
         _transition(Phase.Aborting);
     }
 
-    function _movementIsBounded(LegState storage legState, int64 actual)
-        private
-        view
-        returns (bool)
-    {
+    function _movementIsBounded(LegState storage legState, int64 actual) private view returns (bool) {
         int256 from = legState.submittedFromSzi;
         int256 end = legState.submittedIsBuy
             ? from + int256(uint256(legState.submittedOrderSzi))
@@ -1198,18 +1082,12 @@ abstract contract CoreWriterRebalancer {
             return (true, false, market);
         }
         market = MarketSnapshot({
-            oracleE8: _boundedUint64(oracleE8),
-            bidE8: _boundedUint64(bidE8),
-            askE8: _boundedUint64(askE8)
+            oracleE8: _boundedUint64(oracleE8), bidE8: _boundedUint64(bidE8), askE8: _boundedUint64(askE8)
         });
         return (true, true, market);
     }
 
-    function _tryOracleE8(uint32 asset, uint8 szDecimals)
-        private
-        view
-        returns (bool readOk, uint64 normalized)
-    {
+    function _tryOracleE8(uint32 asset, uint8 szDecimals) private view returns (bool readOk, uint64 normalized) {
         uint64 rawOracle;
         try HYPERCORE_READ.oraclePx(asset) returns (uint64 value) {
             rawOracle = value;
@@ -1291,14 +1169,7 @@ abstract contract CoreWriterRebalancer {
             uint256(
                 keccak256(
                     abi.encode(
-                        block.chainid,
-                        CORE_ACCOUNT,
-                        activeEpoch,
-                        activePlanHash,
-                        orderPhase,
-                        asset,
-                        sequence,
-                        attempt
+                        block.chainid, CORE_ACCOUNT, activeEpoch, activePlanHash, orderPhase, asset, sequence, attempt
                     )
                 )
             )
@@ -1332,19 +1203,11 @@ abstract contract CoreWriterRebalancer {
         return uint256(sizeE8) * uint256(priceE8) / 1e8;
     }
 
-    function _withinTolerance(int64 actual, int64 expected, uint64 tolerance)
-        private
-        pure
-        returns (bool)
-    {
+    function _withinTolerance(int64 actual, int64 expected, uint64 tolerance) private pure returns (bool) {
         return _absDiff(actual, expected) <= tolerance;
     }
 
-    function _phaseTolerance(LegState storage legState, bool closing, int64 expected)
-        private
-        view
-        returns (uint64)
-    {
+    function _phaseTolerance(LegState storage legState, bool closing, int64 expected) private view returns (uint64) {
         // A sign flip must reach exactly zero under reduce-only orders before any non-reduce-only
         // order may establish the opposite exposure. Ordinary target dust uses plan tolerance.
         if (closing && expected == 0 && legState.targetSzi != 0) return 0;
@@ -1388,14 +1251,9 @@ abstract contract CoreWriterRebalancer {
         return false;
     }
 
-    function _isConfirmed(uint64 currentL1Block, uint64 submittedL1Block)
-        private
-        view
-        returns (bool)
-    {
+    function _isConfirmed(uint64 currentL1Block, uint64 submittedL1Block) private view returns (bool) {
         return uint256(currentL1Block)
-            >= uint256(submittedL1Block) + uint256(confirmationL1Blocks)
-                * SETTLEMENT_SAFETY_MULTIPLIER;
+            >= uint256(submittedL1Block) + uint256(confirmationL1Blocks) * SETTLEMENT_SAFETY_MULTIPLIER;
     }
 
     function _planDeadlineExpired(Phase current) private view returns (bool) {
@@ -1459,11 +1317,7 @@ abstract contract CoreWriterRebalancer {
 
     /// @dev Must remain true while the governance plan is current. Returning false safely aborts
     ///      before any further action or completion accounting.
-    function _isRebalancePlanValid(uint64 epoch, bytes32 planHash)
-        internal
-        view
-        virtual
-        returns (bool);
+    function _isRebalancePlanValid(uint64 epoch, bytes32 planHash) internal view virtual returns (bool);
 
     /// @dev Implement fee accrual and keeper/reward accounting. Called exactly once after every leg
     ///      was re-read and verified in Finalizing; a revert leaves the epoch retryable.

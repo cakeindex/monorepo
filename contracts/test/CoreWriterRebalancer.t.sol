@@ -2,10 +2,10 @@
 pragma solidity ^0.8.28;
 
 import { CoreWriterRebalancer } from "../src/CoreWriterRebalancer.sol";
-import { ICoreWriter } from "../src/interfaces/ICoreWriter.sol";
 import { IHyperCoreRead } from "../src/hyperevm/interfaces/IHyperCoreRead.sol";
-import { HyperCoreSimulator } from "./mocks/HyperCoreSimulator.sol";
+import { ICoreWriter } from "../src/interfaces/ICoreWriter.sol";
 import { TestBase } from "./TestBase.sol";
+import { HyperCoreSimulator } from "./mocks/HyperCoreSimulator.sol";
 
 /// @dev Concrete stand-in for the vault integration owned by the vault issue. It deliberately
 ///      contains only authorization, finalized-plan validation, live-plan validation, and
@@ -29,9 +29,7 @@ contract RebalancerVaultHarness is CoreWriterRebalancer {
     error AccountingRejected();
 
     constructor(HyperCoreSimulator simulator)
-        CoreWriterRebalancer(
-            ICoreWriter(address(simulator)), IHyperCoreRead(address(simulator)), address(this)
-        )
+        CoreWriterRebalancer(ICoreWriter(address(simulator)), IHyperCoreRead(address(simulator)), address(this))
     {
         GOVERNOR = msg.sender;
     }
@@ -118,9 +116,7 @@ contract ForwardingCoordinatorHarness is CoreWriterRebalancer {
     error Unauthorized(address caller);
 
     constructor(RestrictedVaultWriter writer, HyperCoreSimulator simulator)
-        CoreWriterRebalancer(
-            ICoreWriter(address(writer)), IHyperCoreRead(address(simulator)), address(writer)
-        )
+        CoreWriterRebalancer(ICoreWriter(address(writer)), IHyperCoreRead(address(simulator)), address(writer))
     {
         GOVERNOR = msg.sender;
     }
@@ -273,8 +269,7 @@ contract CoreWriterRebalancerTest is TestBase {
 
     function testSeparateCoordinatorTradesForRestrictedVaultCoreAccount() public {
         RestrictedVaultWriter writer = new RestrictedVaultWriter(simulator);
-        ForwardingCoordinatorHarness coordinator =
-            new ForwardingCoordinatorHarness(writer, simulator);
+        ForwardingCoordinatorHarness coordinator = new ForwardingCoordinatorHarness(writer, simulator);
         writer.setCoordinator(address(coordinator));
         simulator.setCoreUserExists(address(writer), true);
 
@@ -567,8 +562,7 @@ contract CoreWriterRebalancerTest is TestBase {
         simulator.seedOpenCloid(address(vault), ASSET_A, 77);
         CoreWriterRebalancer.RebalancePlan memory plan = _singlePlan(ASSET_A, 100, 100, 0);
         plan.cancellations = new CoreWriterRebalancer.CancellationInput[](1);
-        plan.cancellations[0] =
-            CoreWriterRebalancer.CancellationInput({ asset: ASSET_A, cloid: 77 });
+        plan.cancellations[0] = CoreWriterRebalancer.CancellationInput({ asset: ASSET_A, cloid: 77 });
         vault.startRebalance(plan);
         simulator.setRejectNext(true);
 
@@ -589,8 +583,7 @@ contract CoreWriterRebalancerTest is TestBase {
         simulator.seedOpenCloid(address(vault), ASSET_A, 44);
         CoreWriterRebalancer.RebalancePlan memory plan = _singlePlan(ASSET_A, 0, 100, 0);
         plan.cancellations = new CoreWriterRebalancer.CancellationInput[](1);
-        plan.cancellations[0] =
-            CoreWriterRebalancer.CancellationInput({ asset: ASSET_A, cloid: 44 });
+        plan.cancellations[0] = CoreWriterRebalancer.CancellationInput({ asset: ASSET_A, cloid: 44 });
         vault.startRebalance(plan);
 
         simulator.setWriterRevert(true);
@@ -933,66 +926,41 @@ contract CoreWriterRebalancerTest is TestBase {
     {
         plan = _singlePlan(first, 0, 100, 0);
         plan.legs = new CoreWriterRebalancer.LegInput[](2);
-        plan.legs[0] = CoreWriterRebalancer.LegInput({
-            asset: first, targetSzi: 0, maxOrderSzi: 100, toleranceSzi: 0
-        });
-        plan.legs[1] = CoreWriterRebalancer.LegInput({
-            asset: second, targetSzi: 0, maxOrderSzi: 100, toleranceSzi: 0
-        });
+        plan.legs[0] = CoreWriterRebalancer.LegInput({ asset: first, targetSzi: 0, maxOrderSzi: 100, toleranceSzi: 0 });
+        plan.legs[1] = CoreWriterRebalancer.LegInput({ asset: second, targetSzi: 0, maxOrderSzi: 100, toleranceSzi: 0 });
     }
 
-    function _multiAssetPlan()
-        internal
-        view
-        returns (CoreWriterRebalancer.RebalancePlan memory plan)
-    {
+    function _multiAssetPlan() internal view returns (CoreWriterRebalancer.RebalancePlan memory plan) {
         plan = _singlePlan(ASSET_A, -400, 1_000, 0);
         plan.legs = new CoreWriterRebalancer.LegInput[](3);
-        plan.legs[0] = CoreWriterRebalancer.LegInput({
-            asset: ASSET_A, targetSzi: -400, maxOrderSzi: 1_000, toleranceSzi: 0
-        });
-        plan.legs[1] = CoreWriterRebalancer.LegInput({
-            asset: ASSET_B, targetSzi: 300, maxOrderSzi: 800, toleranceSzi: 0
-        });
-        plan.legs[2] = CoreWriterRebalancer.LegInput({
-            asset: ASSET_C, targetSzi: 200, maxOrderSzi: 300, toleranceSzi: 0
-        });
+        plan.legs[0] =
+            CoreWriterRebalancer.LegInput({ asset: ASSET_A, targetSzi: -400, maxOrderSzi: 1_000, toleranceSzi: 0 });
+        plan.legs[1] =
+            CoreWriterRebalancer.LegInput({ asset: ASSET_B, targetSzi: 300, maxOrderSzi: 800, toleranceSzi: 0 });
+        plan.legs[2] =
+            CoreWriterRebalancer.LegInput({ asset: ASSET_C, targetSzi: 200, maxOrderSzi: 300, toleranceSzi: 0 });
 
         plan.cancellations = new CoreWriterRebalancer.CancellationInput[](3);
-        plan.cancellations[0] =
-            CoreWriterRebalancer.CancellationInput({ asset: ASSET_A, cloid: 11 });
-        plan.cancellations[1] =
-            CoreWriterRebalancer.CancellationInput({ asset: ASSET_B, cloid: 22 });
-        plan.cancellations[2] =
-            CoreWriterRebalancer.CancellationInput({ asset: ASSET_C, cloid: 33 });
+        plan.cancellations[0] = CoreWriterRebalancer.CancellationInput({ asset: ASSET_A, cloid: 11 });
+        plan.cancellations[1] = CoreWriterRebalancer.CancellationInput({ asset: ASSET_B, cloid: 22 });
+        plan.cancellations[2] = CoreWriterRebalancer.CancellationInput({ asset: ASSET_C, cloid: 33 });
     }
 
-    function _twoOpeningLegPlan()
-        internal
-        view
-        returns (CoreWriterRebalancer.RebalancePlan memory plan)
-    {
+    function _twoOpeningLegPlan() internal view returns (CoreWriterRebalancer.RebalancePlan memory plan) {
         plan = _singlePlan(ASSET_A, 100, 100, 0);
         plan.legs = new CoreWriterRebalancer.LegInput[](2);
-        plan.legs[0] = CoreWriterRebalancer.LegInput({
-            asset: ASSET_A, targetSzi: 100, maxOrderSzi: 100, toleranceSzi: 0
-        });
-        plan.legs[1] = CoreWriterRebalancer.LegInput({
-            asset: ASSET_B, targetSzi: 100, maxOrderSzi: 100, toleranceSzi: 0
-        });
+        plan.legs[0] =
+            CoreWriterRebalancer.LegInput({ asset: ASSET_A, targetSzi: 100, maxOrderSzi: 100, toleranceSzi: 0 });
+        plan.legs[1] =
+            CoreWriterRebalancer.LegInput({ asset: ASSET_B, targetSzi: 100, maxOrderSzi: 100, toleranceSzi: 0 });
     }
 
-    function _actionLimitPlan()
-        internal
-        view
-        returns (CoreWriterRebalancer.RebalancePlan memory plan)
-    {
+    function _actionLimitPlan() internal view returns (CoreWriterRebalancer.RebalancePlan memory plan) {
         plan = _singlePlan(ASSET_A, 1_600, 100, 0);
         plan.legs = new CoreWriterRebalancer.LegInput[](8);
         for (uint32 asset = 1; asset <= 8; ++asset) {
-            plan.legs[asset - 1] = CoreWriterRebalancer.LegInput({
-                asset: asset, targetSzi: 1_600, maxOrderSzi: 100, toleranceSzi: 0
-            });
+            plan.legs[asset - 1] =
+                CoreWriterRebalancer.LegInput({ asset: asset, targetSzi: 1_600, maxOrderSzi: 100, toleranceSzi: 0 });
         }
     }
 
@@ -1034,10 +1002,7 @@ contract CoreWriterRebalancerTest is TestBase {
         assertEq(uint256(vault.phase()), uint256(expected));
     }
 
-    function _assertFailure(CoreWriterRebalancer.FailureReason expected, uint32 asset)
-        internal
-        view
-    {
+    function _assertFailure(CoreWriterRebalancer.FailureReason expected, uint32 asset) internal view {
         assertEq(uint256(vault.failureReason()), uint256(expected));
         assertEq(vault.failureAsset(), asset);
     }
@@ -1047,12 +1012,10 @@ contract CoreWriterRebalancerTest is TestBase {
         assertEq(uint32(_header(data)), uint32(expected));
     }
 
-    function _assertOrder(
-        uint256 actionId,
-        uint32 expectedAsset,
-        bool expectedReduceOnly,
-        uint64 expectedWriterSize
-    ) internal view {
+    function _assertOrder(uint256 actionId, uint32 expectedAsset, bool expectedReduceOnly, uint64 expectedWriterSize)
+        internal
+        view
+    {
         (,,,, bytes memory data) = simulator.getAction(actionId);
         assertEq(uint32(_header(data)), uint32(LIMIT_ORDER_HEADER));
         assertEq(_word(data, 4), expectedAsset);
@@ -1073,10 +1036,7 @@ contract CoreWriterRebalancerTest is TestBase {
         assertTrue(_word(data, 196) != 0); // deterministic non-zero cloid
     }
 
-    function _assertActionStatus(uint256 actionId, HyperCoreSimulator.ActionStatus expected)
-        internal
-        view
-    {
+    function _assertActionStatus(uint256 actionId, HyperCoreSimulator.ActionStatus expected) internal view {
         (,, HyperCoreSimulator.ActionStatus actual,,) = simulator.getAction(actionId);
         assertEq(uint256(actual), uint256(expected));
     }

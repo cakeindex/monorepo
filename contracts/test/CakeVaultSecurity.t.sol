@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { CakeVaultTestBase } from "./CakeVaultTestBase.sol";
 import { CakeVault } from "../src/CakeVault.sol";
 import { ICakeAccountingProvider } from "../src/interfaces/ICakeAccountingProvider.sol";
+import { CakeVaultTestBase } from "./CakeVaultTestBase.sol";
 import { MockAccountingProvider } from "./mocks/MockAccountingProvider.sol";
 import { MockUSDC } from "./mocks/MockUSDC.sol";
 
@@ -139,13 +139,7 @@ contract CakeVaultSecurityTest is CakeVaultTestBase {
         vm.chainId(vault.HYPEREVM_MAINNET_CHAIN_ID());
         vm.expectPartialRevert(CakeVault.InvalidAsset.selector);
         new CakeVault(
-            address(usdc),
-            accounting,
-            address(this),
-            GUARDIAN,
-            LIQUIDITY_MANAGER,
-            REWARD_MANAGER,
-            defaultLimits()
+            address(usdc), accounting, address(this), GUARDIAN, LIQUIDITY_MANAGER, REWARD_MANAGER, defaultLimits()
         );
         vm.chainId(31_337);
     }
@@ -179,13 +173,7 @@ contract CakeVaultSecurityTest is CakeVaultTestBase {
             })
         );
         CakeVault freshVault = new CakeVault(
-            address(usdc),
-            zeroProvider,
-            address(this),
-            GUARDIAN,
-            LIQUIDITY_MANAGER,
-            REWARD_MANAGER,
-            defaultLimits()
+            address(usdc), zeroProvider, address(this), GUARDIAN, LIQUIDITY_MANAGER, REWARD_MANAGER, defaultLimits()
         );
 
         freshVault.checkpointAccounting();
@@ -259,9 +247,7 @@ contract CakeVaultSecurityTest is CakeVaultTestBase {
             CakeVault.RequestStatus.PartiallySettled,
             "async exit partially settles within the shared cap"
         );
-        assertEq(
-            vault.remainingInstantWithdrawCapacity(), 0, "async tranche consumes cap remainder"
-        );
+        assertEq(vault.remainingInstantWithdrawCapacity(), 0, "async tranche consumes cap remainder");
 
         vm.warp(block.timestamp + 1 minutes);
         assertEq(vault.remainingInstantWithdrawCapacity(), 2 * USDC, "next epoch resets cap");

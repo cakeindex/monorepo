@@ -47,16 +47,21 @@ jobs:
         with:
           version: v1.5.1
 
+      - name: Install locked contract dependencies
+        run: bash scripts/install-contract-dependencies.sh
+
       - name: Check formatting
         run: forge fmt --check
 
       - name: Build and report contract sizes
         run: |
           set -o pipefail
-          forge build --sizes 2>&1 | tee contract-sizes.txt
+          forge build --sizes --skip test --skip script 2>&1 | tee contract-sizes.txt
 
       - name: Run deterministic unit, fuzz, adversarial, simulator, and gas tests
-        run: forge test --no-match-contract 'ProtocolInvariantTest|HyperEvmForkSmokeTest' --junit > test-results.xml
+        run:
+          forge test --no-match-contract 'ProtocolInvariantTest|HyperEvmForkSmokeTest' --junit >
+          test-results.xml
 
       - name: Run stateful invariant campaign and publish settings
         run: |
@@ -101,6 +106,8 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: v1.5.1
+      - name: Install locked contract dependencies
+        run: bash scripts/install-contract-dependencies.sh
       - name: Run extended deterministic invariant campaign
         run: |
           set -o pipefail
@@ -130,6 +137,8 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: v1.5.1
+      - name: Install locked contract dependencies
+        run: bash scripts/install-contract-dependencies.sh
       - name: Validate pinned fork configuration
         run: |
           if [[ -z "$HYPEREVM_RPC_URL" ]]; then

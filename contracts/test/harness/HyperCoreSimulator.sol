@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {HyperCoreTypes} from "../../src/hyperevm/HyperCoreTypes.sol";
-import {HyperliquidPrecompiles} from "../../src/hyperevm/vendor/HyperliquidSystem.sol";
-import {ConfigurablePrecompile} from "./ConfigurablePrecompile.sol";
-import {CoreWriterSimulator} from "../mocks/CoreWriterSimulator.sol";
-import {Vm} from "forge-std/Vm.sol";
+import { HyperCoreTypes } from "../../src/hyperevm/HyperCoreTypes.sol";
+import { HyperliquidPrecompiles } from "../../src/hyperevm/vendor/HyperliquidSystem.sol";
+import { CoreWriterSimulator } from "../mocks/CoreWriterSimulator.sol";
+import { ConfigurablePrecompile } from "./ConfigurablePrecompile.sol";
+import { Vm } from "forge-std/Vm.sol";
 
 /// @title Fixed-address HyperCore precompile simulator engine
 /// @notice Etches raw precompile and CoreWriter implementations at official addresses. Core
@@ -223,10 +223,10 @@ contract PrecompileHyperCoreEngine {
         uint8 weiDecimals
     ) external {
         _requireInstalled();
-        _spotMarkets[spot] = SpotMarketConfig({baseToken: baseToken, weiDecimals: weiDecimals, configured: true});
+        _spotMarkets[spot] = SpotMarketConfig({ baseToken: baseToken, weiDecimals: weiDecimals, configured: true });
 
         uint64[2] memory tokens = [baseToken, quoteToken];
-        RawSpotMarket memory market = RawSpotMarket({name: marketName, tokens: tokens});
+        RawSpotMarket memory market = RawSpotMarket({ name: marketName, tokens: tokens });
         _setResponse(HyperliquidPrecompiles.SPOT_INFO, abi.encode(spot), abi.encode(market));
 
         uint64[] memory spots = new uint64[](1);
@@ -445,7 +445,7 @@ contract PrecompileHyperCoreEngine {
     function _trackPosition(bytes32 key, address account, uint32 perp) private {
         if (_knownPosition[key]) return;
         _knownPosition[key] = true;
-        _positionKeys.push(PositionKey({account: account, perp: perp}));
+        _positionKeys.push(PositionKey({ account: account, perp: perp }));
     }
 
     /// @notice Tracks a spot-balance key once for later snapshot publication.
@@ -455,7 +455,7 @@ contract PrecompileHyperCoreEngine {
     function _trackSpotBalance(bytes32 key, address account, uint64 token) private {
         if (_knownSpotBalance[key]) return;
         _knownSpotBalance[key] = true;
-        _spotBalanceKeys.push(SpotBalanceKey({account: account, token: token}));
+        _spotBalanceKeys.push(SpotBalanceKey({ account: account, token: token }));
     }
 
     /// @notice Hashes an account/perp pair for simulator storage.

@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 
+import { GlobalWeb3Providers } from "@/components/global-web3-providers";
 import { Providers } from "@/components/providers";
+import { SiteNav } from "@/components/site-nav";
+import { getPublicWeb3Config } from "@/lib/web3/server-config";
 
 import "./globals.css";
 
@@ -64,10 +67,18 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const web3 = getPublicWeb3Config();
+  const web3Config = web3.status === "enabled" ? web3.config : null;
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <GlobalWeb3Providers config={web3Config}>
+            <SiteNav web3Enabled={web3Config !== null} />
+            {children}
+          </GlobalWeb3Providers>
+        </Providers>
       </body>
     </html>
   );

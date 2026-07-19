@@ -34,38 +34,19 @@
     "network": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "name",
-        "slug",
-        "environment",
-        "chainId",
-        "rpcUrl",
-        "infoApiUrl"
-      ],
+      "required": ["name", "slug", "environment", "chainId", "rpcUrl", "infoApiUrl"],
       "properties": {
         "name": {
-          "enum": [
-            "HyperEVM Mainnet",
-            "HyperEVM Testnet"
-          ]
+          "enum": ["HyperEVM Mainnet", "HyperEVM Testnet"]
         },
         "slug": {
-          "enum": [
-            "hyperevm-mainnet",
-            "hyperevm-testnet"
-          ]
+          "enum": ["hyperevm-mainnet", "hyperevm-testnet"]
         },
         "environment": {
-          "enum": [
-            "mainnet",
-            "testnet"
-          ]
+          "enum": ["mainnet", "testnet"]
         },
         "chainId": {
-          "enum": [
-            998,
-            999
-          ]
+          "enum": [998, 999]
         },
         "rpcUrl": {
           "type": "string",
@@ -80,14 +61,7 @@
     "compiler": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "language",
-        "version",
-        "evmVersion",
-        "viaIR",
-        "optimizer",
-        "metadata"
-      ],
+      "required": ["language", "version", "evmVersion", "viaIR", "optimizer", "metadata"],
       "properties": {
         "language": {
           "const": "Solidity"
@@ -104,10 +78,7 @@
         "optimizer": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "enabled",
-            "runs"
-          ],
+          "required": ["enabled", "runs"],
           "properties": {
             "enabled": {
               "const": true
@@ -120,9 +91,7 @@
         "metadata": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "bytecodeHash"
-          ],
+          "required": ["bytecodeHash"],
           "properties": {
             "bytecodeHash": {
               "const": "none"
@@ -147,10 +116,7 @@
         "factory": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "address",
-            "runtimeCodeHash"
-          ],
+          "required": ["address", "runtimeCodeHash"],
           "properties": {
             "address": {
               "const": "0x4e59b44847b379578588920ca78fbf26c0b4956c"
@@ -252,20 +218,12 @@
     "hyperCore": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "coreWriter",
-        "precompileCallingConvention",
-        "precompiles",
-        "perpDex"
-      ],
+      "required": ["coreWriter", "precompileCallingConvention", "precompiles", "perpDex"],
       "properties": {
         "coreWriter": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "address",
-            "runtimeCodeHash"
-          ],
+          "required": ["address", "runtimeCodeHash"],
           "properties": {
             "address": {
               "const": "0x3333333333333333333333333333333333333333"
@@ -282,21 +240,12 @@
         "precompiles": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "oraclePrice",
-            "l1BlockNumber",
-            "perpAssetInfo",
-            "coreUserExists"
-          ],
+          "required": ["oraclePrice", "l1BlockNumber", "perpAssetInfo", "coreUserExists"],
           "properties": {
             "oraclePrice": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "address",
-                "inputTypes",
-                "outputType"
-              ],
+              "required": ["address", "inputTypes", "outputType"],
               "properties": {
                 "address": {
                   "const": "0x0000000000000000000000000000000000000807"
@@ -319,11 +268,7 @@
             "l1BlockNumber": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "address",
-                "inputTypes",
-                "outputType"
-              ],
+              "required": ["address", "inputTypes", "outputType"],
               "properties": {
                 "address": {
                   "const": "0x0000000000000000000000000000000000000809"
@@ -340,11 +285,7 @@
             "perpAssetInfo": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "address",
-                "inputTypes",
-                "outputType"
-              ],
+              "required": ["address", "inputTypes", "outputType"],
               "properties": {
                 "address": {
                   "const": "0x000000000000000000000000000000000000080a"
@@ -367,11 +308,7 @@
             "coreUserExists": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "address",
-                "inputTypes",
-                "outputType"
-              ],
+              "required": ["address", "inputTypes", "outputType"],
               "properties": {
                 "address": {
                   "const": "0x0000000000000000000000000000000000000810"
@@ -415,10 +352,7 @@
             "metaRequest": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "type",
-                "dex"
-              ],
+              "required": ["type", "dex"],
               "properties": {
                 "type": {
                   "const": "meta"
@@ -459,10 +393,10 @@
           "const": "contracts/config/canonical-assets.json"
         },
         "snapshotSha256": {
-          "const": "233ce82bc4d4b09e9a13f53535354c160640dee9517517a24c12ebdb11d036e1"
+          "const": "af3b4ddab00e3f8bf3b8797b047c6aa4d34c913279fc3f4c09f87cad7bd67332"
         },
         "manifestRoot": {
-          "const": "0xcb9e0585016d90adac58defd8a6c3a4612286dd51172d12599e41e891307fa74"
+          "const": "0xc6c5550a7b85dc99cb6e3c4b003c5d0d14ce1bd175df3fecaaedab9948625c4a"
         },
         "expectedCount": {
           "const": 68
@@ -560,16 +494,10 @@
       ],
       "properties": {
         "launchMode": {
-          "enum": [
-            "Normal",
-            "WithdrawOnly"
-          ]
+          "enum": ["Normal", "WithdrawOnly"]
         },
         "launchModeValue": {
-          "enum": [
-            0,
-            3
-          ]
+          "enum": [0, 3]
         },
         "maxDrawdownBps": {
           "const": 500
@@ -584,19 +512,13 @@
           "const": 15000
         },
         "maxGrossExposureUsd": {
-          "enum": [
-            "0",
-            "1000000000000000000000000"
-          ]
+          "enum": ["0", "1000000000000000000000000"]
         },
         "maxPriceAge": {
           "const": 900
         },
         "defaultMarketCapUsd": {
-          "enum": [
-            "0",
-            "100000000000000000000000"
-          ]
+          "enum": ["0", "100000000000000000000000"]
         },
         "governanceDelaySeconds": {
           "const": 172800
@@ -670,10 +592,7 @@
     "roleBinding": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "addressEnv",
-        "mustHaveCode"
-      ],
+      "required": ["addressEnv", "mustHaveCode"],
       "properties": {
         "addressEnv": {
           "type": "string"

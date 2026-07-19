@@ -20,7 +20,9 @@ const contractsDir = resolve(import.meta.dir, "..");
 const temporaryDirectories: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(temporaryDirectories.splice(0).map((path) => rm(path, { recursive: true, force: true })));
+  await Promise.all(
+    temporaryDirectories.splice(0).map((path) => rm(path, { recursive: true, force: true })),
+  );
 });
 
 function abiString(value: string): string {
@@ -118,9 +120,13 @@ describe("strict deployment decoders", () => {
   });
 
   test("rejects zero addresses and secret-shaped artifact fields", () => {
-    expect(() => normalizeAddress("0x0000000000000000000000000000000000000000")).toThrow(DeploymentError);
+    expect(() => normalizeAddress("0x0000000000000000000000000000000000000000")).toThrow(
+      DeploymentError,
+    );
     expect(() => rejectSecretLikeKeys({ nested: { rpcUrl: "redacted" } })).toThrow(DeploymentError);
-    expect(() => rejectSecretLikeKeys({ sourceCommit: "abc", addresses: { vault: "0x1" } })).not.toThrow();
+    expect(() =>
+      rejectSecretLikeKeys({ sourceCommit: "abc", addresses: { vault: "0x1" } }),
+    ).not.toThrow();
   });
 
   test("uses the same inclusive 64-block preflight window as the deployment script", () => {
@@ -140,7 +146,9 @@ describe("strict deployment decoders", () => {
 
 describe("canonical asset snapshot", () => {
   test("accepts the checked 68-asset target vector and rejects mutations", async () => {
-    const snapshot = await loadJson<Record<string, unknown>>(resolve(contractsDir, "config/canonical-assets.json"));
+    const snapshot = await loadJson<Record<string, unknown>>(
+      resolve(contractsDir, "config/canonical-assets.json"),
+    );
     expect(() => validateCanonicalSnapshot(structuredClone(snapshot) as never)).not.toThrow();
 
     const mutated = structuredClone(snapshot) as { assets: Array<{ readPerpIndex: number }> };
@@ -157,12 +165,14 @@ describe("checked network manifests", () => {
       ),
     );
     expect(await sha256File(resolve(contractsDir, "config/networks/hyperevm-mainnet.json"))).toBe(
-      "0x8ff4a3f3a5275bb926c842840cd861bd902510a8af49d4137d4bc604bd5cfa18",
+      "0x8241be2371b38bb2ec4a2b1496c3112c1cc9391a42e7e063a03610dcfa652bfe",
     );
     expect(await sha256File(resolve(contractsDir, "config/networks/hyperevm-testnet.json"))).toBe(
-      "0x021df0bba3623443eb46dd1b9893ba95fc0b112d7234a57a6548cf874c30c841",
+      "0xf39241ae491c96d6f97cbd3a1874f55bc0b7921b579c72bed0e26787eba762d7",
     );
-    const snapshotSha256 = (await sha256File(resolve(contractsDir, "config/canonical-assets.json"))).slice(2);
+    const snapshotSha256 = (
+      await sha256File(resolve(contractsDir, "config/canonical-assets.json"))
+    ).slice(2);
 
     for (const manifest of [mainnet, testnet]) {
       expect(manifest.compiler).toEqual({
@@ -270,7 +280,9 @@ describe("smoke evidence finalizer", () => {
       { cwd: contractsDir, stdout: "pipe", stderr: "pipe" },
     );
     expect(missingBroadcast.exitCode).not.toBe(0);
-    expect(missingBroadcast.stderr.toString()).toContain("at least one immutable --broadcast is required");
+    expect(missingBroadcast.stderr.toString()).toContain(
+      "at least one immutable --broadcast is required",
+    );
 
     const unpairedBroadcasts = Bun.spawnSync(
       [
@@ -290,6 +302,8 @@ describe("smoke evidence finalizer", () => {
       { cwd: contractsDir, stdout: "pipe", stderr: "pipe" },
     );
     expect(unpairedBroadcasts.exitCode).not.toBe(0);
-    expect(unpairedBroadcasts.stderr.toString()).toContain("each phase must be paired positionally");
+    expect(unpairedBroadcasts.stderr.toString()).toContain(
+      "each phase must be paired positionally",
+    );
   });
 });

@@ -16,10 +16,17 @@ describe("public landing page", () => {
 
     const appLinks = screen.getAllByRole("link", { name: /enter app/i });
     expect(appLinks.length).toBeGreaterThan(0);
-    for (const link of appLinks) expect(link).toHaveAttribute("href", "/wallet");
+    for (const link of appLinks) expect(link).toHaveAttribute("href", "/buy");
 
     expect(
-      screen.getByRole("link", { name: /open portfolio dashboard/i }),
-    ).toHaveAttribute("href", "/dashboard");
+      screen.getByRole("link", { name: /explore index analytics/i }),
+    ).toHaveAttribute("href", "/yield");
+  });
+
+  it("does not render site navigation; the global layout owns the header", () => {
+    render(<Home />);
+
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(screen.queryByRole("banner")).not.toBeInTheDocument();
   });
 });

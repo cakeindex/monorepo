@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {CakeSafetyControls} from "../src/security/CakeSafetyControls.sol";
-import {ICakeSafetyControls} from "../src/interfaces/ICakeSafetyControls.sol";
-import {CakeSafetyTestBase} from "./CakeSafetyTestBase.sol";
+import { ICakeSafetyControls } from "../src/interfaces/ICakeSafetyControls.sol";
+import { CakeSafetyControls } from "../src/security/CakeSafetyControls.sol";
+import { CakeSafetyTestBase } from "./CakeSafetyTestBase.sol";
 
 contract CakeSafetyCoreWriterTest is CakeSafetyTestBase {
     function testTypedActionsUseExactEncodingAndOnlyFixedCoreWriter() public {

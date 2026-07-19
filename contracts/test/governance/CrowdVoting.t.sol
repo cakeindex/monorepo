@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.19;
 
-import {CrowdVoting} from "../../src/governance/CrowdVoting.sol";
-import {ICheckpointedShares} from "../../src/interfaces/ICheckpointedShares.sol";
-import {ICrowdVoting} from "../../src/interfaces/ICrowdVoting.sol";
-import {MockCheckpointedShares} from "../mocks/MockCheckpointedShares.sol";
-import {TestBase} from "../TestBase.sol";
+import { CrowdVoting } from "../../src/governance/CrowdVoting.sol";
+import { ICheckpointedShares } from "../../src/interfaces/ICheckpointedShares.sol";
+import { ICrowdVoting } from "../../src/interfaces/ICrowdVoting.sol";
+import { TestBase } from "../TestBase.sol";
+import { MockCheckpointedShares } from "../mocks/MockCheckpointedShares.sol";
 
 contract CrowdVotingTest is TestBase {
     uint64 private constant EPOCH = 1;
@@ -558,13 +558,13 @@ contract CrowdVotingTest is TestBase {
         voting.configureEpoch(2, CHECKPOINT, VOTE_START, VOTE_END, SIGNAL_EXPIRY, 0, 0, 10_001, noAssets);
 
         ICrowdVoting.AssetConfigInput[] memory duplicateAssets = new ICrowdVoting.AssetConfigInput[](2);
-        duplicateAssets[0] = ICrowdVoting.AssetConfigInput({assetId: ACTIVE_ASSET, layer: 0, active: true});
-        duplicateAssets[1] = ICrowdVoting.AssetConfigInput({assetId: ACTIVE_ASSET, layer: 1, active: true});
+        duplicateAssets[0] = ICrowdVoting.AssetConfigInput({ assetId: ACTIVE_ASSET, layer: 0, active: true });
+        duplicateAssets[1] = ICrowdVoting.AssetConfigInput({ assetId: ACTIVE_ASSET, layer: 1, active: true });
         vm.expectPartialRevert(CrowdVoting.DuplicateAsset.selector);
         voting.configureEpoch(2, CHECKPOINT, VOTE_START, VOTE_END, SIGNAL_EXPIRY, 0, 0, 0, duplicateAssets);
 
         ICrowdVoting.AssetConfigInput[] memory invalidLayerAsset = new ICrowdVoting.AssetConfigInput[](1);
-        invalidLayerAsset[0] = ICrowdVoting.AssetConfigInput({assetId: UNKNOWN_ASSET, layer: 5, active: true});
+        invalidLayerAsset[0] = ICrowdVoting.AssetConfigInput({ assetId: UNKNOWN_ASSET, layer: 5, active: true });
         vm.expectPartialRevert(CrowdVoting.InvalidLayer.selector);
         voting.configureEpoch(2, CHECKPOINT, VOTE_START, VOTE_END, SIGNAL_EXPIRY, 0, 0, 0, invalidLayerAsset);
 
@@ -668,8 +668,8 @@ contract CrowdVotingTest is TestBase {
         uint16 crowdWeightBps
     ) private {
         ICrowdVoting.AssetConfigInput[] memory assets = new ICrowdVoting.AssetConfigInput[](2);
-        assets[0] = ICrowdVoting.AssetConfigInput({assetId: ACTIVE_ASSET, layer: 2, active: true});
-        assets[1] = ICrowdVoting.AssetConfigInput({assetId: INACTIVE_ASSET, layer: 2, active: false});
+        assets[0] = ICrowdVoting.AssetConfigInput({ assetId: ACTIVE_ASSET, layer: 2, active: true });
+        assets[1] = ICrowdVoting.AssetConfigInput({ assetId: INACTIVE_ASSET, layer: 2, active: false });
         target.configureEpoch(
             epochId,
             checkpoint,

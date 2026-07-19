@@ -137,10 +137,7 @@ abstract contract CakeVaultAccounting {
         uint8 coreUsdcDecimals_,
         uint64 maxSnapshotAge_
     ) {
-        if (
-            asset_ == address(0) || address(equitySource_) == address(0)
-                || address(marketRegistry_) == address(0)
-        ) revert ZeroAddress();
+        if (asset_ == address(0) || address(equitySource_) == address(0) || address(marketRegistry_) == address(0)) revert ZeroAddress();
         if (asset_.code.length == 0) revert AddressHasNoCode(asset_);
         if (address(equitySource_).code.length == 0) {
             revert AddressHasNoCode(address(equitySource_));
@@ -153,8 +150,7 @@ abstract contract CakeVaultAccounting {
             revert UnsupportedCoreSpotDecimals(coreUsdcDecimals_);
         }
 
-        (bool ok, bytes memory data) =
-            asset_.staticcall(abi.encodeCall(IERC20Metadata.decimals, ()));
+        (bool ok, bytes memory data) = asset_.staticcall(abi.encodeCall(IERC20Metadata.decimals, ()));
         if (!ok || data.length != 32) revert UnsupportedAssetDecimals(type(uint256).max);
         uint256 assetDecimals_ = abi.decode(data, (uint256));
         if (assetDecimals_ != ASSET_DECIMALS) revert UnsupportedAssetDecimals(assetDecimals_);
@@ -222,8 +218,7 @@ abstract contract CakeVaultAccounting {
         if (!balanceOk) return false;
 
         (bool registryOk, uint64 registryVersion_, bytes32 registryHash_) = _tryRegistryMetadata();
-        return registryOk && registryVersion_ == snapshot.registryVersion
-            && registryHash_ == snapshot.registryHash;
+        return registryOk && registryVersion_ == snapshot.registryVersion && registryHash_ == snapshot.registryHash;
     }
 
     /// @notice Refreshes and atomically caches a fully audited HyperCore equity read.
@@ -246,9 +241,7 @@ abstract contract CakeVaultAccounting {
             RemoteSnapshot memory previous = _remoteSnapshot;
             if (previous.initialized && next.l1Block < previous.l1Block) {
                 sourceAvailable = false;
-                bytes memory reason = abi.encodeWithSelector(
-                    L1BlockRegression.selector, previous.l1Block, next.l1Block
-                );
+                bytes memory reason = abi.encodeWithSelector(L1BlockRegression.selector, previous.l1Block, next.l1Block);
                 lastRefreshFailure = keccak256(reason);
                 emit AccountingRefreshFailed(lastRefreshFailure);
                 return false;
@@ -269,11 +262,7 @@ abstract contract CakeVaultAccounting {
             sourceAvailable = true;
             lastRefreshFailure = bytes32(0);
             emit AccountingRefreshed(
-                next.equity,
-                next.l1Block,
-                next.registryVersion,
-                accountingNonce,
-                next.positionsDigest
+                next.equity, next.l1Block, next.registryVersion, accountingNonce, next.positionsDigest
             );
             return true;
         } catch (bytes memory reason) {
@@ -312,9 +301,8 @@ abstract contract CakeVaultAccounting {
         }
 
         uint32[] memory seenMarkets = new uint32[](registeredMarkets);
-        bytes32 positionsDigest = keccak256(
-            abi.encode(registryVersionBefore, registryHashBefore, registeredMarkets, dexCount)
-        );
+        bytes32 positionsDigest =
+            keccak256(abi.encode(registryVersionBefore, registryHashBefore, registeredMarkets, dexCount));
 
         for (uint256 i; i < registeredMarkets; ++i) {
             IMarketRegistry.Market memory market = marketRegistry.marketAt(i);
@@ -329,13 +317,11 @@ abstract contract CakeVaultAccounting {
             (bool dexFound, uint256 dexOffset) = _findDex(dexIds, market.perpDexIndex);
             if (!dexFound) revert UnknownPerpDex(market.perpDexIndex);
 
-            IHyperCoreEquitySource.Position memory position =
-                equitySource.position(address(this), market.assetId);
+            IHyperCoreEquitySource.Position memory position = equitySource.position(address(this), market.assetId);
             uint64 markPrice = equitySource.markPx(market.assetId);
             if (markPrice == 0) revert InvalidMarkPrice(market.assetId);
 
-            uint256 absoluteSize =
-                position.szi < 0 ? uint256(-int256(position.szi)) : uint256(uint64(position.szi));
+            uint256 absoluteSize = position.szi < 0 ? uint256(-int256(position.szi)) : uint256(uint64(position.szi));
             uint256 unsignedMarkedNotional = absoluteSize * uint256(markPrice);
             int256 markedNotional = int256(unsignedMarkedNotional);
             if (position.szi < 0) markedNotional = -markedNotional;
@@ -366,8 +352,7 @@ abstract contract CakeVaultAccounting {
             perpEquity += actualAccountValue;
         }
 
-        IHyperCoreEquitySource.SpotBalance memory spot =
-            equitySource.spotBalance(address(this), coreUsdcToken);
+        IHyperCoreEquitySource.SpotBalance memory spot = equitySource.spotBalance(address(this), coreUsdcToken);
         if (spot.hold > spot.total) revert InvalidSpotBalance(spot.total, spot.hold);
         uint256 normalizedSpot = _normalizeCoreUsdc(spot.total);
 
@@ -377,8 +362,7 @@ abstract contract CakeVaultAccounting {
         }
         if (
             marketRegistry.version() != registryVersionBefore
-                || marketRegistry.configurationHash() != registryHashBefore
-                || marketRegistry.perpDexCount() != dexCount
+                || marketRegistry.configurationHash() != registryHashBefore || marketRegistry.perpDexCount() != dexCount
                 || marketRegistry.marketCount() != registeredMarkets
         ) revert RegistryChangedDuringRead();
 
@@ -433,14 +417,12 @@ abstract contract CakeVaultAccounting {
 
         // If even max assets fit under the share-supply ceiling, uint256 is the true limit.
         if (numerator <= denominator) {
-            uint256 sharesAtMaxAssets =
-                type(uint256).max.mulDiv(numerator, denominator, FullMath.Rounding.Floor);
+            uint256 sharesAtMaxAssets = type(uint256).max.mulDiv(numerator, denominator, FullMath.Rounding.Floor);
             if (sharesAtMaxAssets <= remainingShares) return type(uint256).max;
         }
 
         // First asset amount that would mint remainingShares + 1, less one atom.
-        uint256 firstRejectedDeposit =
-            (remainingShares + 1).mulDiv(denominator, numerator, FullMath.Rounding.Ceil);
+        uint256 firstRejectedDeposit = (remainingShares + 1).mulDiv(denominator, numerator, FullMath.Rounding.Ceil);
         return firstRejectedDeposit - 1;
     }
 
@@ -456,9 +438,7 @@ abstract contract CakeVaultAccounting {
 
         uint256 sharesPurchasableWithMaxAssets =
             type(uint256).max.mulDiv(numerator, denominator, FullMath.Rounding.Floor);
-        return remainingShares < sharesPurchasableWithMaxAssets
-            ? remainingShares
-            : sharesPurchasableWithMaxAssets;
+        return remainingShares < sharesPurchasableWithMaxAssets ? remainingShares : sharesPurchasableWithMaxAssets;
     }
 
     function maxWithdraw(address owner) public view returns (uint256) {
@@ -466,9 +446,8 @@ abstract contract CakeVaultAccounting {
         uint256 supply = totalSupply();
         uint256 shares = balanceOf(owner);
         if (supply > type(uint256).max - VIRTUAL_SHARES || shares > supply) return 0;
-        uint256 ownerAssets = shares.mulDiv(
-            totalAssets() + VIRTUAL_ASSETS, supply + VIRTUAL_SHARES, FullMath.Rounding.Floor
-        );
+        uint256 ownerAssets =
+            shares.mulDiv(totalAssets() + VIRTUAL_ASSETS, supply + VIRTUAL_SHARES, FullMath.Rounding.Floor);
         if (ownerAssets == 0) return 0;
         uint256 liquidAssets = availableWithdrawalLiquidity();
         return ownerAssets < liquidAssets ? ownerAssets : liquidAssets;
@@ -481,17 +460,16 @@ abstract contract CakeVaultAccounting {
         uint256 shares = balanceOf(owner);
         if (shares > supply) return 0;
 
-        uint256 ownerAssets = shares.mulDiv(
-            totalAssets() + VIRTUAL_ASSETS, supply + VIRTUAL_SHARES, FullMath.Rounding.Floor
-        );
+        uint256 ownerAssets =
+            shares.mulDiv(totalAssets() + VIRTUAL_ASSETS, supply + VIRTUAL_SHARES, FullMath.Rounding.Floor);
         if (ownerAssets == 0) return 0;
         uint256 liquidAssets = availableWithdrawalLiquidity();
         if (liquidAssets == 0) return 0;
         if (ownerAssets <= liquidAssets) return shares;
 
         // Smallest share amount whose floor-rounded redemption exceeds available liquidity.
-        uint256 firstRejectedRedeem = (liquidAssets + 1)
-        .mulDiv(supply + VIRTUAL_SHARES, totalAssets() + VIRTUAL_ASSETS, FullMath.Rounding.Ceil);
+        uint256 firstRejectedRedeem =
+            (liquidAssets + 1).mulDiv(supply + VIRTUAL_SHARES, totalAssets() + VIRTUAL_ASSETS, FullMath.Rounding.Ceil);
         return firstRejectedRedeem == 0 ? 0 : firstRejectedRedeem - 1;
     }
 
@@ -504,21 +482,13 @@ abstract contract CakeVaultAccounting {
         return idleAssets <= reserved ? 0 : idleAssets - reserved;
     }
 
-    function _convertToShares(uint256 assets, FullMath.Rounding rounding)
-        internal
-        view
-        returns (uint256)
-    {
+    function _convertToShares(uint256 assets, FullMath.Rounding rounding) internal view returns (uint256) {
         uint256 supply = totalSupply();
         if (supply > type(uint256).max - VIRTUAL_SHARES) revert ShareSupplyOverflow();
         return assets.mulDiv(supply + VIRTUAL_SHARES, totalAssets() + VIRTUAL_ASSETS, rounding);
     }
 
-    function _convertToAssets(uint256 shares, FullMath.Rounding rounding)
-        internal
-        view
-        returns (uint256)
-    {
+    function _convertToAssets(uint256 shares, FullMath.Rounding rounding) internal view returns (uint256) {
         uint256 supply = totalSupply();
         if (supply > type(uint256).max - VIRTUAL_SHARES) revert ShareSupplyOverflow();
         return shares.mulDiv(totalAssets() + VIRTUAL_ASSETS, supply + VIRTUAL_SHARES, rounding);
@@ -612,15 +582,10 @@ abstract contract CakeVaultAccounting {
     function _isPristine() private view returns (bool) {
         (bool balanceOk, uint256 idleAssets) = _tryAssetBalance();
         return balanceOk && idleAssets == 0 && _remoteSnapshot.equity == 0
-            && pendingSettlementDirection == SettlementDirection.None && rewardLiability == 0
-            && otherLiability == 0;
+            && pendingSettlementDirection == SettlementDirection.None && rewardLiability == 0 && otherLiability == 0;
     }
 
-    function _accountingComponents()
-        private
-        view
-        returns (bool balanceOk, uint256 idleAssets, int256 adjustment)
-    {
+    function _accountingComponents() private view returns (bool balanceOk, uint256 idleAssets, int256 adjustment) {
         (balanceOk, idleAssets) = _tryAssetBalance();
 
         adjustment = _remoteSnapshot.initialized ? _remoteSnapshot.equity : int256(0);
@@ -639,11 +604,7 @@ abstract contract CakeVaultAccounting {
         return uint256(amount) / divisor;
     }
 
-    function _findDex(uint32[] memory dexIds, uint32 wanted)
-        private
-        pure
-        returns (bool found, uint256 offset)
-    {
+    function _findDex(uint32[] memory dexIds, uint32 wanted) private pure returns (bool found, uint256 offset) {
         for (uint256 i; i < dexIds.length; ++i) {
             if (dexIds[i] == wanted) return (true, i);
         }
@@ -657,21 +618,15 @@ abstract contract CakeVaultAccounting {
         amount = abi.decode(data, (uint256));
     }
 
-    function _tryRegistryMetadata()
-        private
-        view
-        returns (bool ok, uint64 registryVersion_, bytes32 registryHash_)
-    {
+    function _tryRegistryMetadata() private view returns (bool ok, uint64 registryVersion_, bytes32 registryHash_) {
         bytes memory versionData;
-        (ok, versionData) =
-            address(marketRegistry).staticcall(abi.encodeCall(IMarketRegistry.version, ()));
+        (ok, versionData) = address(marketRegistry).staticcall(abi.encodeCall(IMarketRegistry.version, ()));
         if (!ok || versionData.length != 32) return (false, 0, bytes32(0));
         uint256 wideVersion = abi.decode(versionData, (uint256));
         if (wideVersion > type(uint64).max) return (false, 0, bytes32(0));
 
         bytes memory hashData;
-        (ok, hashData) = address(marketRegistry)
-            .staticcall(abi.encodeCall(IMarketRegistry.configurationHash, ()));
+        (ok, hashData) = address(marketRegistry).staticcall(abi.encodeCall(IMarketRegistry.configurationHash, ()));
         if (!ok || hashData.length != 32) return (false, 0, bytes32(0));
         registryVersion_ = uint64(wideVersion);
         registryHash_ = abi.decode(hashData, (bytes32));

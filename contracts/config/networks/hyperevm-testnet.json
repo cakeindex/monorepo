@@ -61,9 +61,7 @@
     "precompiles": {
       "oraclePrice": {
         "address": "0x0000000000000000000000000000000000000807",
-        "inputTypes": [
-          "uint32"
-        ],
+        "inputTypes": ["uint32"],
         "outputType": "uint64"
       },
       "l1BlockNumber": {
@@ -73,16 +71,12 @@
       },
       "perpAssetInfo": {
         "address": "0x000000000000000000000000000000000000080a",
-        "inputTypes": [
-          "uint32"
-        ],
+        "inputTypes": ["uint32"],
         "outputType": "(string,uint32,uint8,uint8,bool)"
       },
       "coreUserExists": {
         "address": "0x0000000000000000000000000000000000000810",
-        "inputTypes": [
-          "address"
-        ],
+        "inputTypes": ["address"],
         "outputType": "(bool)"
       }
     },
@@ -100,8 +94,8 @@
   },
   "canonicalAssets": {
     "snapshotPath": "contracts/config/canonical-assets.json",
-    "snapshotSha256": "233ce82bc4d4b09e9a13f53535354c160640dee9517517a24c12ebdb11d036e1",
-    "manifestRoot": "0xcb9e0585016d90adac58defd8a6c3a4612286dd51172d12599e41e891307fa74",
+    "snapshotSha256": "af3b4ddab00e3f8bf3b8797b047c6aa4d34c913279fc3f4c09f87cad7bd67332",
+    "manifestRoot": "0xc6c5550a7b85dc99cb6e3c4b003c5d0d14ce1bd175df3fecaaedab9948625c4a",
     "expectedCount": 68,
     "availableCount": 45,
     "canonicalAssetsAvailable": false,

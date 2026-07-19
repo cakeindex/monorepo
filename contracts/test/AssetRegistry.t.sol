@@ -10,17 +10,7 @@ import { TestBase } from "./TestBase.sol";
 contract AssetRegistryHarness is AssetRegistry {
     constructor(bytes32 expectedRoot, T.AssetInit[] memory initialAssets)
         AssetRegistry(
-            address(0xA11CE),
-            999,
-            48 hours,
-            "xyz",
-            "xyz:",
-            1,
-            102,
-            0,
-            expectedRoot,
-            bytes32(uint256(1)),
-            initialAssets
+            address(0xA11CE), 999, 48 hours, "xyz", "xyz:", 1, 102, 0, expectedRoot, bytes32(uint256(1)), initialAssets
         )
     { }
 }
@@ -29,7 +19,7 @@ contract AssetRegistryTest is TestBase {
     address private constant ADMIN = address(0xA11CE);
     // Separately reviewed golden value: regeneration alone must not silently update this test.
     bytes32 private constant REVIEWED_MANIFEST_ROOT =
-        0xcb9e0585016d90adac58defd8a6c3a4612286dd51172d12599e41e891307fa74;
+        0xc6c5550a7b85dc99cb6e3c4b003c5d0d14ce1bd175df3fecaaedab9948625c4a;
 
     CakeAssetRegistry private registry;
 
@@ -46,11 +36,7 @@ contract AssetRegistryTest is TestBase {
         assertEq(registry.manifestRoot(), CanonicalAssets.MANIFEST_ROOT, "manifest root");
         assertEq(registry.dexName(), CanonicalAssets.DEX_NAME, "DEX name");
         assertEq(registry.collateralToken(), CanonicalAssets.COLLATERAL_TOKEN, "collateral token");
-        assertEq(
-            registry.sourceMetadataSha256(),
-            CanonicalAssets.SOURCE_METADATA_SHA256,
-            "source metadata hash"
-        );
+        assertEq(registry.sourceMetadataSha256(), CanonicalAssets.SOURCE_METADATA_SHA256, "source metadata hash");
 
         for (uint16 id; id < expected.length; ++id) {
             T.AssetInit memory wanted = expected[id];
@@ -308,19 +294,17 @@ contract AssetRegistryTest is TestBase {
         for (uint16 id; id < 11; ++id) {
             overleveraged[id] = 1000;
         }
+        // With at most 2 active assets per layer, the third nonzero ENERGY weight
+        // reverts before the gross-exposure check can be reached.
         vm.prank(ADMIN);
-        vm.expectPartialRevert(AssetRegistry.ExposureLimitExceeded.selector);
+        vm.expectPartialRevert(AssetRegistry.TooManyActiveAssetsInLayer.selector);
         registry.scheduleTargetWeights(overleveraged, keccak256("overleveraged"));
     }
 
     function _validRows() private pure returns (T.AssetInit[] memory rows) {
         rows = new T.AssetInit[](2);
         T.RiskParameters memory risk = T.RiskParameters({
-            maxAbsWeightBps: 1000,
-            minLeverageBps: 10_000,
-            maxLeverageBps: 10_000,
-            maxSlippageBps: 100,
-            enabled: true
+            maxAbsWeightBps: 1000, minLeverageBps: 10_000, maxLeverageBps: 10_000, maxSlippageBps: 100, enabled: true
         });
         rows[0] = T.AssetInit({
             id: 0,
@@ -362,15 +346,11 @@ contract AssetRegistryTest is TestBase {
         });
     }
 
-    function _assertRiskEq(T.RiskParameters memory actual, T.RiskParameters memory expected)
-        private
-        pure
-    {
+    function _assertRiskEq(T.RiskParameters memory actual, T.RiskParameters memory expected) private pure {
         assertEq(actual.maxAbsWeightBps, expected.maxAbsWeightBps, "max asset weight");
         assertEq(actual.minLeverageBps, expected.minLeverageBps, "min leverage");
         assertEq(actual.maxLeverageBps, expected.maxLeverageBps, "max leverage");
         assertEq(actual.maxSlippageBps, expected.maxSlippageBps, "max slippage");
         assertTrue(actual.enabled == expected.enabled, "enabled");
     }
-
 }

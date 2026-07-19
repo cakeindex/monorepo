@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {ICakeSafetyControls} from "../../src/interfaces/ICakeSafetyControls.sol";
-import {ICoreWriter} from "../../src/interfaces/ICoreWriter.sol";
-import {CakeSafetyControls} from "../../src/security/CakeSafetyControls.sol";
-import {TestBase} from "../TestBase.sol";
+import { ICakeSafetyControls } from "../../src/interfaces/ICakeSafetyControls.sol";
+import { ICoreWriter } from "../../src/interfaces/ICoreWriter.sol";
+import { CakeSafetyControls } from "../../src/security/CakeSafetyControls.sol";
+import { TestBase } from "../TestBase.sol";
 
 contract CoreWriterProbe is ICoreWriter {
     uint256 public calls;
@@ -39,7 +39,7 @@ contract CakeSafetyControlsInvariantHarness is CakeSafetyControls {
             initialGovernanceDelay,
             initialRiskLimits
         )
-    {}
+    { }
 
     function setRiskState(RiskState calldata newRiskState) external {
         _riskState = newRiskState;
@@ -126,11 +126,11 @@ contract EmergencyModeHandler {
     }
 
     function _probeExitAndSettlement() private {
-        try controls.checkWithdrawalAllowed() {}
+        try controls.checkWithdrawalAllowed() { }
         catch {
             withdrawalBlocked = true;
         }
-        try controls.checkSettlementAllowed() {}
+        try controls.checkSettlementAllowed() { }
         catch {
             settlementBlocked = true;
         }
@@ -155,6 +155,7 @@ contract CakeSafetyControlsInvariantTest is TestBase {
 
     CakeSafetyControlsInvariantHarness private controls;
     EmergencyModeHandler private handler;
+
     function setUp() public {
         vm.warp(30 days);
 

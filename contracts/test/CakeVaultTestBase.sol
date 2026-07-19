@@ -3,13 +3,12 @@ pragma solidity ^0.8.24;
 
 import { CakeVault } from "../src/CakeVault.sol";
 import { ICakeAccountingProvider } from "../src/interfaces/ICakeAccountingProvider.sol";
+import { TestBase } from "./TestBase.sol";
 import { MockAccountingProvider } from "./mocks/MockAccountingProvider.sol";
 import { MockUSDC } from "./mocks/MockUSDC.sol";
-import { TestBase } from "./TestBase.sol";
 import { Vm } from "forge-std/Vm.sol";
 
 abstract contract CakeVaultTestBase is TestBase {
-
     uint256 internal constant USDC = 1e6;
     uint256 internal constant CAKE = 1e18;
 
@@ -30,13 +29,7 @@ abstract contract CakeVaultTestBase is TestBase {
         usdc = new MockUSDC(6);
         accounting = new MockAccountingProvider();
         vault = new CakeVault(
-            address(usdc),
-            accounting,
-            address(this),
-            GUARDIAN,
-            LIQUIDITY_MANAGER,
-            REWARD_MANAGER,
-            defaultLimits()
+            address(usdc), accounting, address(this), GUARDIAN, LIQUIDITY_MANAGER, REWARD_MANAGER, defaultLimits()
         );
 
         usdc.mint(ALICE, 20_000_000 * USDC);
@@ -73,14 +66,9 @@ abstract contract CakeVaultTestBase is TestBase {
         return vault.deposit(assets, account);
     }
 
-    function _request(address account, uint256 shares, uint256 minAssets)
-        internal
-        returns (uint256 requestId)
-    {
+    function _request(address account, uint256 shares, uint256 minAssets) internal returns (uint256 requestId) {
         vm.prank(account);
-        return vault.requestRedeem(
-            shares, account, account, minAssets, uint48(block.timestamp + 1 hours)
-        );
+        return vault.requestRedeem(shares, account, account, minAssets, uint48(block.timestamp + 1 hours));
     }
 
     function _report(uint256 remoteAssets, bool complete, bool inFlight) internal {
@@ -96,9 +84,7 @@ abstract contract CakeVaultTestBase is TestBase {
         } else if (complete && !inFlight) {
             receivedTransferAssets = vault.recognizedLiquidityTransferAssets();
         }
-        _publishTransferReport(
-            remoteAssets, receivedTransferAssets, transferNonce, complete, inFlight
-        );
+        _publishTransferReport(remoteAssets, receivedTransferAssets, transferNonce, complete, inFlight);
     }
 
     function _publishTransferReport(
@@ -137,11 +123,7 @@ abstract contract CakeVaultTestBase is TestBase {
         (,,, remainingShares,,,,,) = vault.withdrawalRequests(requestId);
     }
 
-    function _remainingMinAssets(uint256 requestId)
-        internal
-        view
-        returns (uint256 remainingMinAssets)
-    {
+    function _remainingMinAssets(uint256 requestId) internal view returns (uint256 remainingMinAssets) {
         (,,,,, remainingMinAssets,,,) = vault.withdrawalRequests(requestId);
     }
 
@@ -149,25 +131,19 @@ abstract contract CakeVaultTestBase is TestBase {
         return numerator == 0 ? 0 : (numerator - 1) / denominator + 1;
     }
 
-    function _hasEvent(Vm.Log[] memory logs, bytes32 signature, address emitter)
-        internal
-        pure
-        returns (bool)
-    {
+    function _hasEvent(Vm.Log[] memory logs, bytes32 signature, address emitter) internal pure returns (bool) {
         for (uint256 i; i < logs.length; ++i) {
-            if (
-                logs[i].emitter == emitter && logs[i].topics.length != 0
-                    && logs[i].topics[0] == signature
-            ) return true;
+            if (logs[i].emitter == emitter && logs[i].topics.length != 0 && logs[i].topics[0] == signature) {
+                return true;
+            }
         }
         return false;
     }
 
-    function assertEq(
-        CakeVault.RequestStatus actual,
-        CakeVault.RequestStatus expected,
-        string memory reason
-    ) internal pure {
+    function assertEq(CakeVault.RequestStatus actual, CakeVault.RequestStatus expected, string memory reason)
+        internal
+        pure
+    {
         assertEq(uint256(actual), uint256(expected), reason);
     }
 }

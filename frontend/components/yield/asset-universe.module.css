@@ -1,0 +1,170 @@
+.universe {
+  --ink: #17200f;
+  --muted: #617052;
+  --line: #dbe4cd;
+  --surface: rgb(255 255 252 / 88%);
+  --green: #5f9800;
+  --green-soft: #edf7dd;
+  --red: #b63d31;
+  display: block;
+  padding: 0 max(1rem, calc((100vw - 90rem) / 2)) 4rem;
+  color: var(--ink);
+}
+
+.heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--green);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.heading h2 {
+  margin: 0.15rem 0 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.65rem, 3vw, 2.45rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.source {
+  max-width: 22rem;
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.layer {
+  margin-top: 2rem;
+}
+
+.layerHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.5rem;
+}
+
+.layerHeading h3 {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.layerHeading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.tableWrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.tableWrap th {
+  padding: 0.6rem 0.75rem 0.4rem;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.tableWrap td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.55rem 0.75rem;
+  vertical-align: middle;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+th.num {
+  text-align: right;
+}
+
+.assetName {
+  display: block;
+  font-weight: 650;
+}
+
+.assetSymbol {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.up {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.down {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.badge {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge--active {
+  border-color: rgb(95 152 0 / 45%);
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.badge--candidate {
+  color: var(--muted);
+}
+
+.badge--unlisted {
+  border-style: dashed;
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+@media (max-width: 40rem) {
+  .heading {
+    flex-direction: column;
+    align-items: start;
+    gap: 0.5rem;
+  }
+
+  .source {
+    text-align: left;
+  }
+}

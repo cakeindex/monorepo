@@ -1,19 +1,17 @@
-import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, mock, test } from "bun:test";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
 
 import type { PublicWeb3Config } from "@/lib/web3/config";
 
-import { WalletProviders } from "./wallet-providers";
-
-const providerMocks = vi.hoisted(() => ({
+const providerMocks = {
   privyProps: undefined as Record<string, unknown> | undefined,
   queryOptions: undefined as Record<string, unknown> | undefined,
   wagmiInput: undefined as Record<string, unknown> | undefined,
   wagmiProviderConfig: undefined as unknown,
-}));
+};
 
-vi.mock("@privy-io/react-auth", () => ({
+mock.module("@privy-io/react-auth", () => ({
   PrivyProvider: ({
     children,
     ...props
@@ -23,7 +21,7 @@ vi.mock("@privy-io/react-auth", () => ({
   },
 }));
 
-vi.mock("@privy-io/wagmi", () => ({
+mock.module("@privy-io/wagmi", () => ({
   createConfig: (input: Record<string, unknown>) => {
     providerMocks.wagmiInput = input;
     return { marker: "configured-wagmi-adapter" };
@@ -40,7 +38,7 @@ vi.mock("@privy-io/wagmi", () => ({
   },
 }));
 
-vi.mock("@tanstack/react-query", () => ({
+mock.module("@tanstack/react-query", () => ({
   QueryClient: class QueryClient {
     constructor(options: Record<string, unknown>) {
       providerMocks.queryOptions = options;
@@ -50,6 +48,8 @@ vi.mock("@tanstack/react-query", () => ({
     <div data-testid="query-provider">{children}</div>
   ),
 }));
+
+const { WalletProviders } = await import("@/components/wallet-providers");
 
 const CONFIG: PublicWeb3Config = {
   privy: {
@@ -75,22 +75,23 @@ beforeEach(() => {
 });
 
 describe("WalletProviders integration contract", () => {
-  it("wires Privy, Query, and wagmi with the complete login and wallet policy", () => {
-    render(
+  test("wires Privy, Query, and wagmi with the complete login and wallet policy", () => {
+    const html = renderToStaticMarkup(
       <WalletProviders config={CONFIG}>
         <span>protected wallet child</span>
       </WalletProviders>,
     );
 
-    expect(screen.getByTestId("privy-provider")).toContainElement(
-      screen.getByTestId("query-provider"),
+    expect(html).toContain('data-testid="privy-provider"');
+    expect(html).toContain('data-testid="query-provider"');
+    expect(html).toContain('data-testid="wagmi-provider"');
+    expect(html.indexOf("privy-provider")).toBeLessThan(
+      html.indexOf("query-provider"),
     );
-    expect(screen.getByTestId("query-provider")).toContainElement(
-      screen.getByTestId("wagmi-provider"),
+    expect(html.indexOf("query-provider")).toBeLessThan(
+      html.indexOf("wagmi-provider"),
     );
-    expect(screen.getByTestId("wagmi-provider")).toHaveTextContent(
-      "protected wallet child",
-    );
+    expect(html).toContain("protected wallet child");
 
     expect(providerMocks.privyProps).toMatchObject({
       appId: CONFIG.privy.appId,

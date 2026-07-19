@@ -8,21 +8,12 @@
     linear-gradient(180deg, #fbfdf7 0%, #f3f7ed 100%);
 }
 
-.header {
+.introTopline {
   display: flex;
+  width: min(76rem, 100%);
   align-items: center;
   justify-content: space-between;
-  width: min(76rem, 100%);
-  margin: 0 auto;
-  padding-bottom: 3.5rem;
-}
-
-.brand {
-  color: #17200f;
-  font-size: 0.9rem;
-  font-weight: 900;
-  letter-spacing: 0.16em;
-  text-decoration: none;
+  gap: 1rem;
 }
 
 .networkPill {
@@ -45,6 +36,7 @@
 
 .intro {
   margin-bottom: 2.25rem;
+  padding-top: clamp(1.5rem, 5vw, 3rem);
 }
 
 .eyebrow {
@@ -54,6 +46,10 @@
   font-weight: 900;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+
+.introTopline .eyebrow {
+  margin: 0;
 }
 
 .title {

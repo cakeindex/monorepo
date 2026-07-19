@@ -23,14 +23,7 @@ contract CakeVaultAccountingHarness is CakeVaultAccounting {
         uint8 coreUsdcDecimals_,
         uint64 maxSnapshotAge_
     )
-        CakeVaultAccounting(
-            asset_,
-            equitySource_,
-            marketRegistry_,
-            coreUsdcToken_,
-            coreUsdcDecimals_,
-            maxSnapshotAge_
-        )
+        CakeVaultAccounting(asset_, equitySource_, marketRegistry_, coreUsdcToken_, coreUsdcDecimals_, maxSnapshotAge_)
     { }
 
     function totalSupply() public view override returns (uint256) {
