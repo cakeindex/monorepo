@@ -67,6 +67,7 @@ h1 {
   line-height: 1.6;
 }
 
+<<<<<<< HEAD:frontend/app/globals.css
 .wallet-link {
   justify-self: center;
   margin-top: 1.5rem;
@@ -82,4 +83,20 @@ h1 {
 .wallet-link:focus-visible {
   outline: 3px solid var(--cake-green);
   outline-offset: 3px;
+=======
+.dashboard-link {
+  width: fit-content;
+  margin: 1.5rem auto 0;
+  border-radius: 999px;
+  padding: 0.8rem 1.1rem;
+  background: #17200f;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dashboard-link:hover {
+  background: #2c3b20;
+>>>>>>> issue-19-contract-data-layer:workers/www-cakeindex/app/globals.css
 }

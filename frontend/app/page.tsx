@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main>
@@ -9,9 +11,15 @@ export default function Home() {
         A clear view of the models, infrastructure, tooling, applications, and
         services shaping the AI stack. Coming soon.
       </p>
+<<<<<<< HEAD:frontend/app/page.tsx
       <a className="wallet-link" href="/wallet">
         Open wallet access
       </a>
+=======
+      <Link className="dashboard-link" href="/dashboard">
+        Open portfolio dashboard
+      </Link>
+>>>>>>> issue-19-contract-data-layer:workers/www-cakeindex/app/page.tsx
     </main>
   );
 }
