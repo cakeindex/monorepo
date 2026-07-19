@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {ProtocolFixture} from "../utils/ProtocolFixture.sol";
+import { ProtocolFixture } from "../utils/ProtocolFixture.sol";
 
 /// @dev Dedicated deterministic entry points keep snapshots free of fuzz/invariant noise.
 contract CakeGasTest is ProtocolFixture {

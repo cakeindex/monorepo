@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "forge build --sizes",
+    "build": "forge build --sizes --skip test --skip script",
     "lint": "forge fmt --check",
     "test": "forge test",
     "test:gas": "forge test --gas-report"

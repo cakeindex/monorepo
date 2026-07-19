@@ -14,6 +14,9 @@ abstract contract AssetRegistry {
     uint16 public constant HARD_MAX_ASSET_WEIGHT_BPS = 10_000;
     uint16 public constant HARD_MAX_SLIPPAGE_BPS = 500;
     uint64 public constant HARD_MAX_GROSS_TARGET_BPS = 10_000;
+    /// @notice A layer may hold at most this many assets with a nonzero target weight.
+    /// Zero-weight assets stay registered as voter-eligible candidates.
+    uint8 public constant MAX_ACTIVE_PER_LAYER = 2;
     uint48 public constant MIN_UPDATE_DELAY = 48 hours;
     uint48 public constant MAX_UPDATE_DELAY = 30 days;
     uint48 public constant EXECUTION_WINDOW = 7 days;
@@ -61,6 +64,7 @@ abstract contract AssetRegistry {
     error OperationNotPending(bytes32 operationId);
     error OperationNotReady(bytes32 operationId, uint48 executeAfter);
     error StaleOperation(bytes32 operationId);
+    error TooManyActiveAssetsInLayer(T.Layer layer, uint256 count);
     error Unauthorized(address caller);
     error UnsupportedChain(uint256 actual, uint256 expected);
     error UnsupportedCollateralToken(uint64 collateralToken);
@@ -77,18 +81,12 @@ abstract contract AssetRegistry {
         uint48 executeAfter,
         uint48 expiresAt
     );
-    event UpdateCancelled(
-        bytes32 indexed operationId, UpdateKind indexed kind, uint16 indexed scope
-    );
+    event UpdateCancelled(bytes32 indexed operationId, UpdateKind indexed kind, uint16 indexed scope);
     event RiskParametersUpdated(
         bytes32 indexed operationId, uint16 indexed id, bytes32 oldRiskHash, bytes32 newRiskHash
     );
-    event TargetWeightUpdated(
-        bytes32 indexed operationId, uint16 indexed id, int32 oldWeightBps, int32 newWeightBps
-    );
-    event TargetWeightsActivated(
-        bytes32 indexed operationId, uint64 grossExposureBps, int64 netExposureBps
-    );
+    event TargetWeightUpdated(bytes32 indexed operationId, uint16 indexed id, int32 oldWeightBps, int32 newWeightBps);
+    event TargetWeightsActivated(bytes32 indexed operationId, uint64 grossExposureBps, int64 netExposureBps);
 
     struct PendingOperation {
         uint48 executeAfter;
@@ -226,8 +224,7 @@ abstract contract AssetRegistry {
         context.collateralToken = collateralToken_;
         context.sourceMetadataSha256 = sourceMetadataSha256_;
 
-        (bytes32 rollingRoot, uint64 gross, int64 net) =
-            _initializeAssets(initialAssets_, context);
+        (bytes32 rollingRoot, uint64 gross, int64 net) = _initializeAssets(initialAssets_, context);
         if (gross > HARD_MAX_GROSS_TARGET_BPS) revert ExposureLimitExceeded(gross);
         if (rollingRoot != expectedManifestRoot_) {
             revert InvalidManifestRoot(rollingRoot, expectedManifestRoot_);
@@ -257,12 +254,17 @@ abstract contract AssetRegistry {
             )
         );
 
+        uint256[5] memory activePerLayer;
         for (uint16 i; i < initialAssets_.length; ++i) {
             T.AssetInit memory item = initialAssets_[i];
-            _validateIdentity(
-                item, i, context.venuePrefix, context.perpDexIndex, context.universeLength
-            );
+            _validateIdentity(item, i, context.venuePrefix, context.perpDexIndex, context.universeLength);
             _validateRiskAndWeight(item.id, item.venueMaxLeverage, item.risk, item.targetWeightBps);
+            if (item.targetWeightBps != 0) {
+                activePerLayer[item.layer] += 1;
+                if (activePerLayer[item.layer] > MAX_ACTIVE_PER_LAYER) {
+                    revert TooManyActiveAssetsInLayer(T.Layer(item.layer), activePerLayer[item.layer]);
+                }
+            }
 
             bytes32 key = assetKey(item.perpDexIndex, item.venueSymbol);
             _writeUniqueLookups(item, key);
@@ -305,11 +307,11 @@ abstract contract AssetRegistry {
     }
 
     /// @dev Preserves the manifest's exact field order and ABI encoding.
-    function _manifestRowHash(
-        T.AssetInit memory item,
-        uint32 coreId,
-        ManifestContext memory context
-    ) private pure returns (bytes32) {
+    function _manifestRowHash(T.AssetInit memory item, uint32 coreId, ManifestContext memory context)
+        private
+        pure
+        returns (bytes32)
+    {
         bytes32 riskHash = keccak256(
             abi.encode(
                 item.risk.maxAbsWeightBps,
@@ -527,8 +529,7 @@ abstract contract AssetRegistry {
         if (item.perpIndex >= expectedUniverseLength || item.perpIndex >= PERP_DEX_ASSET_STRIDE) {
             revert InvalidPerpIndex(item.id, item.perpIndex, expectedUniverseLength);
         }
-        uint32 expectedReadIndex =
-            uint32(item.perpDexIndex) * PERP_DEX_ASSET_STRIDE + uint32(item.perpIndex);
+        uint32 expectedReadIndex = uint32(item.perpDexIndex) * PERP_DEX_ASSET_STRIDE + uint32(item.perpIndex);
         if (item.readPerpIndex != expectedReadIndex) {
             revert InvalidReadPerpIndex(item.id, item.readPerpIndex, expectedReadIndex);
         }
@@ -554,28 +555,23 @@ abstract contract AssetRegistry {
         if (item.layer < uint8(previous.layer)) {
             revert NonDeterministicOrder(expectedId - 1, expectedId);
         }
-        if (
-            item.layer == uint8(previous.layer)
-                && !_lexicographicallyLess(previous.venueSymbol, item.venueSymbol)
-        ) revert NonDeterministicOrder(expectedId - 1, expectedId);
+        if (item.layer == uint8(previous.layer) && !_lexicographicallyLess(previous.venueSymbol, item.venueSymbol)) {
+            revert NonDeterministicOrder(expectedId - 1, expectedId);
+        }
     }
 
-    function _validateRiskAndWeight(
-        uint16 id,
-        uint8 venueMaxLeverage,
-        T.RiskParameters memory risk,
-        int32 weight
-    ) internal pure {
-        uint256 maximumVenueLeverageBps =
-            uint256(venueMaxLeverage) * BPS;
+    function _validateRiskAndWeight(uint16 id, uint8 venueMaxLeverage, T.RiskParameters memory risk, int32 weight)
+        internal
+        pure
+    {
+        uint256 maximumVenueLeverageBps = uint256(venueMaxLeverage) * BPS;
         if (
             risk.maxAbsWeightBps == 0 || risk.maxAbsWeightBps > HARD_MAX_ASSET_WEIGHT_BPS
                 || risk.maxSlippageBps > HARD_MAX_SLIPPAGE_BPS
         ) revert InvalidRiskParameters(id);
         if (
             risk.minLeverageBps < MIN_LEVERAGE_BPS || risk.minLeverageBps > risk.maxLeverageBps
-                || risk.maxLeverageBps > HARD_MAX_LEVERAGE_BPS
-                || risk.maxLeverageBps > maximumVenueLeverageBps
+                || risk.maxLeverageBps > HARD_MAX_LEVERAGE_BPS || risk.maxLeverageBps > maximumVenueLeverageBps
         ) revert InvalidLeverageBand(id, risk.minLeverageBps, risk.maxLeverageBps);
         uint256 absoluteWeight = _abs(weight);
         if (absoluteWeight > risk.maxAbsWeightBps) {
@@ -591,6 +587,7 @@ abstract contract AssetRegistry {
     {
         uint256 count = _assets.length;
         if (weights.length != count) revert WrongTargetVectorLength(weights.length, count);
+        uint256[5] memory activePerLayer;
         for (uint16 i; i < count; ++i) {
             T.Asset storage item = _assets[i];
             _validateRiskAndWeight(i, item.venueMaxLeverage, item.risk, weights[i]);
@@ -600,6 +597,12 @@ abstract contract AssetRegistry {
             uint8 layer = uint8(item.layer);
             layerGross[layer] += absoluteWeight;
             layerNet[layer] += signedWeight;
+            if (weights[i] != 0) {
+                activePerLayer[layer] += 1;
+                if (activePerLayer[layer] > MAX_ACTIVE_PER_LAYER) {
+                    revert TooManyActiveAssetsInLayer(item.layer, activePerLayer[layer]);
+                }
+            }
         }
         if (gross > HARD_MAX_GROSS_TARGET_BPS) revert ExposureLimitExceeded(gross);
     }
@@ -635,18 +638,13 @@ abstract contract AssetRegistry {
         _idPlusOneForReadPerpIndex[readPerpIndexKey] = idPlusOne;
     }
 
-    function _schedule(bytes32 operationId_, UpdateKind kind, uint16 scope, bytes32 payloadHash)
-        internal
-    {
+    function _schedule(bytes32 operationId_, UpdateKind kind, uint16 scope, bytes32 payloadHash) internal {
         if (pendingOperations[operationId_].executeAfter != 0) {
             revert OperationAlreadyScheduled(operationId_);
         }
         uint48 executeAfter = uint48(block.timestamp) + updateDelay;
-        pendingOperations[operationId_] =
-            PendingOperation({ executeAfter: executeAfter, kind: kind, scope: scope });
-        emit UpdateScheduled(
-            operationId_, kind, scope, payloadHash, executeAfter, executeAfter + EXECUTION_WINDOW
-        );
+        pendingOperations[operationId_] = PendingOperation({ executeAfter: executeAfter, kind: kind, scope: scope });
+        emit UpdateScheduled(operationId_, kind, scope, payloadHash, executeAfter, executeAfter + EXECUTION_WINDOW);
     }
 
     function _consume(bytes32 operationId_) internal {
@@ -673,15 +671,7 @@ abstract contract AssetRegistry {
         returns (bytes32)
     {
         return keccak256(
-            abi.encode(
-                OPERATION_DOMAIN,
-                block.chainid,
-                address(this),
-                uint8(kind),
-                scope,
-                payloadHash,
-                salt
-            )
+            abi.encode(OPERATION_DOMAIN, block.chainid, address(this), uint8(kind), scope, payloadHash, salt)
         );
     }
 
@@ -698,20 +688,17 @@ abstract contract AssetRegistry {
         if (id >= _assets.length) revert AssetNotFound(id);
     }
 
-    function _validateString(uint16 id, uint8 field, string memory value, uint256 maximum)
-        internal
-        pure
-    {
+    function _validateString(uint16 id, uint8 field, string memory value, uint256 maximum) internal pure {
         uint256 length = bytes(value).length;
         if (length == 0) revert EmptyString(id, field);
         if (length > maximum) revert InvalidStringLength(id, field, length);
     }
 
-    function _isVenueSymbol(
-        string memory qualified,
-        string memory expectedPrefix,
-        string memory symbol
-    ) internal pure returns (bool) {
+    function _isVenueSymbol(string memory qualified, string memory expectedPrefix, string memory symbol)
+        internal
+        pure
+        returns (bool)
+    {
         bytes memory full = bytes(qualified);
         bytes memory prefix = bytes(expectedPrefix);
         bytes memory suffix = bytes(symbol);
@@ -727,19 +714,14 @@ abstract contract AssetRegistry {
 
     function _isValidMarginMode(bool onlyIsolated, uint8 marginMode) internal pure returns (bool) {
         if (!onlyIsolated) return marginMode == uint8(T.MarginMode.CROSS);
-        return marginMode == uint8(T.MarginMode.NO_CROSS)
-            || marginMode == uint8(T.MarginMode.STRICT_ISOLATED);
+        return marginMode == uint8(T.MarginMode.NO_CROSS) || marginMode == uint8(T.MarginMode.STRICT_ISOLATED);
     }
 
     function _sameString(string memory left, string memory right) internal pure returns (bool) {
         return keccak256(bytes(left)) == keccak256(bytes(right));
     }
 
-    function _lexicographicallyLess(string memory left, string memory right)
-        internal
-        pure
-        returns (bool)
-    {
+    function _lexicographicallyLess(string memory left, string memory right) internal pure returns (bool) {
         bytes memory a = bytes(left);
         bytes memory b = bytes(right);
         uint256 shared = a.length < b.length ? a.length : b.length;

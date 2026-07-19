@@ -24,7 +24,7 @@
   "perpDexIndex": 1,
   "universeLength": 102,
   "collateralToken": 0,
-  "manifestRoot": "0xcb9e0585016d90adac58defd8a6c3a4612286dd51172d12599e41e891307fa74",
+  "manifestRoot": "0xc6c5550a7b85dc99cb6e3c4b003c5d0d14ce1bd175df3fecaaedab9948625c4a",
   "sourceMetadataSha256": "0xfa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
   "assetCount": 68,
   "initialGrossExposureBps": 10000,
@@ -61,7 +61,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 334,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -89,7 +89,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 334,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -117,7 +117,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 333,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -145,7 +145,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 333,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -173,7 +173,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 333,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -201,7 +201,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 333,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -229,7 +229,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 96,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -257,7 +257,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 96,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -285,7 +285,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 96,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -313,7 +313,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 96,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -341,7 +341,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 96,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -369,7 +369,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -397,7 +397,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -425,7 +425,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -453,7 +453,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -481,7 +481,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -509,7 +509,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -537,7 +537,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -565,7 +565,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -593,7 +593,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -621,7 +621,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -649,7 +649,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -677,7 +677,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -705,7 +705,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -733,7 +733,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -761,7 +761,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -789,7 +789,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -817,7 +817,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 112,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -845,7 +845,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 112,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -873,7 +873,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -901,7 +901,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -929,7 +929,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -957,7 +957,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -985,7 +985,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1013,7 +1013,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1041,7 +1041,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1069,7 +1069,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1097,7 +1097,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1125,7 +1125,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1153,7 +1153,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1181,7 +1181,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1209,7 +1209,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1237,7 +1237,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1265,7 +1265,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1293,7 +1293,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1321,7 +1321,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 223,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1349,7 +1349,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 223,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1377,7 +1377,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1405,7 +1405,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1433,7 +1433,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1461,7 +1461,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1489,7 +1489,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1517,7 +1517,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1545,7 +1545,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1573,7 +1573,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1601,7 +1601,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1629,7 +1629,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1657,7 +1657,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1685,7 +1685,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1713,7 +1713,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1741,7 +1741,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1769,7 +1769,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1797,7 +1797,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1825,7 +1825,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1853,7 +1853,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1881,7 +1881,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1909,7 +1909,7 @@
       "marginModeName": "CROSS",
       "onlyIsolated": false,
       "isDelisted": false,
-      "initialTargetWeightBps": 142,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1937,7 +1937,7 @@
       "marginModeName": "NO_CROSS",
       "onlyIsolated": true,
       "isDelisted": false,
-      "initialTargetWeightBps": 142,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,

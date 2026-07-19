@@ -8,11 +8,7 @@ import { IERC20 } from "./IERC20.sol";
 interface IERC4626 is IERC20 {
     event Deposit(address indexed sender, address indexed owner, uint256 assets, uint256 shares);
     event Withdraw(
-        address indexed sender,
-        address indexed receiver,
-        address indexed owner,
-        uint256 assets,
-        uint256 shares
+        address indexed sender, address indexed receiver, address indexed owner, uint256 assets, uint256 shares
     );
 
     function asset() external view returns (address);
@@ -27,13 +23,9 @@ interface IERC4626 is IERC20 {
     function mint(uint256 shares, address receiver) external returns (uint256 assets);
     function maxWithdraw(address owner) external view returns (uint256);
     function previewWithdraw(uint256 assets) external view returns (uint256);
-    function withdraw(uint256 assets, address receiver, address owner)
-        external
-        returns (uint256 shares);
+    function withdraw(uint256 assets, address receiver, address owner) external returns (uint256 shares);
     function maxRedeem(address owner) external view returns (uint256);
     function previewRedeem(uint256 shares) external view returns (uint256);
-    function redeem(uint256 shares, address receiver, address owner)
-        external
-        returns (uint256 assets);
+    function redeem(uint256 shares, address receiver, address owner) external returns (uint256 assets);
 }
 

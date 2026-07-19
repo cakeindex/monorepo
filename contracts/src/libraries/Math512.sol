@@ -52,11 +52,7 @@ library Math512 {
         }
     }
 
-    function mulDiv(uint256 x, uint256 y, uint256 denominator)
-        internal
-        pure
-        returns (uint256 result)
-    {
+    function mulDiv(uint256 x, uint256 y, uint256 denominator) internal pure returns (uint256 result) {
         unchecked {
             uint256 prod0;
             uint256 prod1;

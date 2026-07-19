@@ -106,13 +106,7 @@ const META_PATH = join(RAW_DIR, "xyz-meta.json");
 const MANIFEST_PATH = join(DEPLOYMENT_DIR, "asset-registry.manifest.json");
 const GENERATED_SOL_PATH = join(CONTRACTS_DIR, "src/generated/CanonicalAssets.sol");
 const INFO_ENDPOINT = "https://api.hyperliquid.xyz/info";
-const LAYERS: readonly Layer[] = [
-  "ENERGY",
-  "CHIPS",
-  "INFRASTRUCTURE",
-  "MODELS",
-  "APPLICATIONS",
-];
+const LAYERS: readonly Layer[] = ["ENERGY", "CHIPS", "INFRASTRUCTURE", "MODELS", "APPLICATIONS"];
 const EXPECTED_LAYER_COUNTS: Record<Layer, number> = {
   ENERGY: 6,
   CHIPS: 21,
@@ -121,6 +115,17 @@ const EXPECTED_LAYER_COUNTS: Record<Layer, number> = {
   APPLICATIONS: 14,
 };
 const MANIFEST_DOMAIN_TEXT = "CAKE_ASSET_MANIFEST_V2";
+// Mirrors AssetRegistry.MAX_ACTIVE_PER_LAYER: each layer's weight budget is
+// split across exactly this many default active assets; every other registered
+// candidate starts at zero and can only become active through a target update.
+const MAX_ACTIVE_PER_LAYER = 2;
+const DEFAULT_ACTIVE_SYMBOLS: Record<Layer, readonly string[]> = {
+  ENERGY: ["CL", "XLE"],
+  CHIPS: ["NVDA", "TSM"],
+  INFRASTRUCTURE: ["IBM", "ORCL"],
+  MODELS: ["MSFT", "GOOGL"],
+  APPLICATIONS: ["TSLA", "PLTR"],
+};
 
 function fail(message: string): never {
   throw new Error(message);
@@ -143,7 +148,9 @@ function sha256(value: string): string {
 }
 
 function utf8Hex(value: string): string {
-  return [...new TextEncoder().encode(value)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return [...new TextEncoder().encode(value)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 function keccakHex(hex: string): string {
@@ -248,15 +255,32 @@ function validateCatalog(catalog: Catalog): void {
 function weightsById(catalog: Catalog): number[] {
   const weights = new Array<number>(catalog.assets.length).fill(0);
   for (const layer of LAYERS) {
+    const defaults = DEFAULT_ACTIVE_SYMBOLS[layer];
+    if (defaults.length !== MAX_ACTIVE_PER_LAYER) {
+      fail(`${layer} must declare exactly ${MAX_ACTIVE_PER_LAYER} default active assets`);
+    }
     const ids = catalog.assets
       .map((asset, id) => ({ asset, id }))
       .filter(({ asset }) => asset.layer === layer)
       .map(({ id }) => id);
-    const base = Math.floor(catalog.layerTargetBps / ids.length);
-    const remainder = catalog.layerTargetBps - base * ids.length;
-    ids.forEach((id, index) => {
+    const defaultIds = defaults.map((symbol) => {
+      const match = catalog.assets.findIndex(
+        (asset) => asset.layer === layer && asset.symbol === symbol,
+      );
+      if (match < 0) fail(`default active asset ${layer}:${symbol} is not in the catalog`);
+      return match;
+    });
+    if (new Set(defaultIds).size !== defaultIds.length) {
+      fail(`${layer} declares duplicate default active assets`);
+    }
+    const base = Math.floor(catalog.layerTargetBps / defaultIds.length);
+    const remainder = catalog.layerTargetBps - base * defaultIds.length;
+    defaultIds.forEach((id, index) => {
       weights[id] = base + (index < remainder ? 1 : 0);
     });
+    if (ids.length < MAX_ACTIVE_PER_LAYER) {
+      fail(`${layer} has fewer candidates than the active cap`);
+    }
   }
   return weights;
 }
@@ -324,7 +348,11 @@ function buildManifest(
   if (dexMatches.length !== 1) fail(`expected exactly one ${catalog.venue} perp DEX`);
   const dexIndex = dexMatches[0]!.index;
   if (dexIndex <= 0 || dexIndex > 255) fail(`HIP-3 DEX index does not fit uint8: ${dexIndex}`);
-  if (!Array.isArray(meta.universe) || meta.universe.length === 0 || meta.universe.length > 10_000) {
+  if (
+    !Array.isArray(meta.universe) ||
+    meta.universe.length === 0 ||
+    meta.universe.length > 10_000
+  ) {
     fail(`invalid ${catalog.venue} universe length`);
   }
   if (meta.collateralToken !== 0) {
@@ -346,7 +374,8 @@ function buildManifest(
   const assets: ManifestAsset[] = catalog.assets.map((asset, id) => {
     const venueSymbol = `${catalog.venuePrefix}${asset.symbol}`;
     const matches = nameToRows.get(venueSymbol) ?? [];
-    if (matches.length !== 1) fail(`${venueSymbol} appears ${matches.length} times in official metadata`);
+    if (matches.length !== 1)
+      fail(`${venueSymbol} appears ${matches.length} times in official metadata`);
     const { row, index: localIndex } = matches[0]!;
     if (row.isDelisted === true) fail(`${venueSymbol} is delisted`);
     if (!Number.isInteger(row.szDecimals) || row.szDecimals < 0 || row.szDecimals > 6) {
@@ -432,8 +461,7 @@ function buildManifest(
       metaRequest: { type: "meta", dex: catalog.venue },
       perpDexsSha256: sha256(canonical(perpDexs)),
       metaSha256: metadataSnapshotSha256,
-      note:
-        "The Info API does not provide a signed checkpoint or block height. Hashes make this reviewed response reproducible; live semantic verification is required before deployment.",
+      note: "The Info API does not provide a signed checkpoint or block height. Hashes make this reviewed response reproducible; live semantic verification is required before deployment.",
     },
     venue: catalog.venue,
     venuePrefix: catalog.venuePrefix,
@@ -485,7 +513,7 @@ function generateSolidity(manifest: Manifest): string {
 
   return `// SPDX-License-Identifier: MIT
 // This file is generated by script/generate-asset-manifest.ts. Do not edit manually.
-pragma solidity 0.8.26;
+pragma solidity 0.8.28;
 
 import { AssetRegistryTypes as T } from "../registry/AssetRegistryTypes.sol";
 
@@ -530,7 +558,9 @@ async function liveVerify(manifest: Manifest): Promise<void> {
     fail(`live DEX index no longer maps to ${manifest.venue}`);
   }
   if (liveMeta.collateralToken !== manifest.collateralToken) {
-    fail(`live collateral token changed from ${manifest.collateralToken} to ${liveMeta.collateralToken}`);
+    fail(
+      `live collateral token changed from ${manifest.collateralToken} to ${liveMeta.collateralToken}`,
+    );
   }
   for (const asset of manifest.assets) {
     const live = liveMeta.universe[asset.perpIndex];
@@ -549,18 +579,34 @@ async function liveVerify(manifest: Manifest): Promise<void> {
   console.log(`live verification passed for ${manifest.assets.length} selected markets`);
 }
 
-async function refresh(): Promise<void> {
+async function refresh(offline: boolean): Promise<void> {
   const catalog = await readJson<Catalog>(SPEC_PATH);
   validateCatalog(catalog);
-  const [perpDexs, meta] = await Promise.all([
-    fetchInfo<Array<PerpDex | null>>({ type: "perpDexs" }),
-    fetchInfo<MetaResponse>({ type: "meta", dex: catalog.venue }),
-  ]);
-  const manifest = buildManifest(catalog, perpDexs, meta, new Date().toISOString());
+  let perpDexs: Array<PerpDex | null>;
+  let meta: MetaResponse;
+  let generatedAt: string;
+  if (offline) {
+    // Rebuild from the checked metadata snapshot without touching the network.
+    // Provenance (hashes and generatedAt) is preserved; only derived weights change.
+    [perpDexs, meta] = await Promise.all([
+      readJson<Array<PerpDex | null>>(PERP_DEXS_PATH),
+      readJson<MetaResponse>(META_PATH),
+    ]);
+    generatedAt = (await readJson<Manifest>(MANIFEST_PATH)).generatedAt;
+  } else {
+    [perpDexs, meta] = await Promise.all([
+      fetchInfo<Array<PerpDex | null>>({ type: "perpDexs" }),
+      fetchInfo<MetaResponse>({ type: "meta", dex: catalog.venue }),
+    ]);
+    generatedAt = new Date().toISOString();
+  }
+  const manifest = buildManifest(catalog, perpDexs, meta, generatedAt);
   mkdirSync(RAW_DIR, { recursive: true });
   mkdirSync(dirname(GENERATED_SOL_PATH), { recursive: true });
-  await Bun.write(PERP_DEXS_PATH, pretty(perpDexs));
-  await Bun.write(META_PATH, pretty(meta));
+  if (!offline) {
+    await Bun.write(PERP_DEXS_PATH, pretty(perpDexs));
+    await Bun.write(META_PATH, pretty(meta));
+  }
   await Bun.write(MANIFEST_PATH, pretty(manifest));
   await Bun.write(GENERATED_SOL_PATH, formatSolidity(generateSolidity(manifest)));
   console.log(`refreshed ${manifest.assets.length} assets; root ${manifest.manifestRoot}`);
@@ -588,7 +634,9 @@ async function check(checkLive: boolean): Promise<void> {
 
 const args = new Set(Bun.argv.slice(2));
 if (args.has("--refresh")) {
-  await refresh();
+  await refresh(false);
+} else if (args.has("--refresh-offline")) {
+  await refresh(true);
 } else {
   await check(args.has("--live"));
 }

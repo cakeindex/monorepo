@@ -56,31 +56,12 @@ export default function Home() {
         Skip to main content
       </a>
 
-      <header className="site-header">
-        <div className="site-header__inner page-shell">
-          <a className="brand" href="#top" aria-label="$CAKE home">
-            <span className="brand__mark" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
-            <span>$CAKE</span>
-          </a>
-
-          <nav aria-label="Primary navigation">
-            <a href="#index">The index</a>
-            <a href="#participation">Participation</a>
-            <a href="#risks">Risks</a>
-          </nav>
-
-          <LandingCta compact />
-        </div>
-      </header>
-
       <main id="main-content">
-        <section className="hero page-shell" id="top" aria-labelledby="hero-title">
+        <section
+          className="hero page-shell"
+          id="top"
+          aria-labelledby="hero-title"
+        >
           <div className="hero__copy">
             <p className="eyebrow">
               <span aria-hidden="true" />
@@ -90,8 +71,8 @@ export default function Home() {
               <span>$CAKE —</span> The Crowd-Powered AI Five Layer Cake Index
             </h1>
             <p className="hero__tagline">
-              <strong>Stay passive.</strong> <strong>Get active.</strong> Own one
-              index across the full AI stack—and signal how it evolves.
+              <strong>Stay passive.</strong> <strong>Get active.</strong> Own
+              one index across the full AI stack—and signal how it evolves.
             </p>
             <div className="hero__actions">
               <LandingCta />
@@ -185,8 +166,8 @@ export default function Home() {
             <h2>Built for clarity. Not certainty.</h2>
             <p>
               Tokenized index products are complex and speculative. Understand
-              the mechanics and deployment status before connecting or committing
-              capital.
+              the mechanics and deployment status before connecting or
+              committing capital.
             </p>
           </div>
 
@@ -211,8 +192,8 @@ export default function Home() {
             until verified contracts are deployed.
           </p>
           <LandingCta />
-          <Link className="dashboard-link" href="/dashboard">
-            Open portfolio dashboard
+          <Link className="dashboard-link" href="/yield">
+            Explore index analytics
           </Link>
         </section>
       </main>

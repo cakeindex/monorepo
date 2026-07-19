@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {ProtocolFixture} from "../utils/ProtocolFixture.sol";
-import {TestBase} from "../TestBase.sol";
-import {ICakeProtocolTestTarget} from "../interfaces/ICakeProtocolTestTarget.sol";
-import {MockERC20} from "../mocks/MockERC20.sol";
-import {OracleSimulator} from "../mocks/OracleSimulator.sol";
-import {CoreWriterSimulator} from "../mocks/CoreWriterSimulator.sol";
-import {ICoreWriter} from "../../src/interfaces/ICoreWriter.sol";
-import {FailureClassifier} from "../utils/FailureClassifier.sol";
+import { ICoreWriter } from "../../src/interfaces/ICoreWriter.sol";
+import { TestBase } from "../TestBase.sol";
+import { ICakeProtocolTestTarget } from "../interfaces/ICakeProtocolTestTarget.sol";
+import { CoreWriterSimulator } from "../mocks/CoreWriterSimulator.sol";
+import { MockERC20 } from "../mocks/MockERC20.sol";
+import { OracleSimulator } from "../mocks/OracleSimulator.sol";
+import { FailureClassifier } from "../utils/FailureClassifier.sol";
+import { ProtocolFixture } from "../utils/ProtocolFixture.sol";
 
 contract ProtocolHandler is TestBase {
     uint256 internal constant ONE_WAD = 1e18;
@@ -501,7 +501,7 @@ contract ProtocolInvariantTest is ProtocolFixture {
         selectors[17] = ProtocolHandler.unauthorizedExecute.selector;
         selectors[18] = ProtocolHandler.roundTrip.selector;
         targetContract(address(handler));
-        targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
+        targetSelector(FuzzSelector({ addr: address(handler), selectors: selectors }));
     }
 
     function invariant_ShareConservationAndSolvency() external view {

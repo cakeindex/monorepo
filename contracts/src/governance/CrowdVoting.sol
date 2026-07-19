@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.19;
 
-import {ICheckpointedShares} from "../interfaces/ICheckpointedShares.sol";
-import {ICrowdVoting} from "../interfaces/ICrowdVoting.sol";
+import { ICheckpointedShares } from "../interfaces/ICheckpointedShares.sol";
+import { ICrowdVoting } from "../interfaces/ICrowdVoting.sol";
 
 /// @title CrowdVoting
 /// @notice Collects epoch-scoped, stake-weighted layer signals and optional per-asset refinements.
@@ -318,7 +318,7 @@ contract CrowdVoting is ICrowdVoting {
         EpochData storage epoch = _requireEpoch(epochId);
         _checkLayer(layer);
         VoteRecord storage vote = _layerVotes[epochId][layer][voter];
-        return VoteView({active: vote.active, biasBps: vote.biasBps, power: _votingPowerAt(epochId, epoch, voter)});
+        return VoteView({ active: vote.active, biasBps: vote.biasBps, power: _votingPowerAt(epochId, epoch, voter) });
     }
 
     /// @inheritdoc ICrowdVoting
@@ -331,7 +331,7 @@ contract CrowdVoting is ICrowdVoting {
         EpochData storage epoch = _requireEpoch(epochId);
         _requireConfiguredAsset(epochId, assetId);
         VoteRecord storage vote = _assetVotes[epochId][assetId][voter];
-        return VoteView({active: vote.active, biasBps: vote.biasBps, power: _votingPowerAt(epochId, epoch, voter)});
+        return VoteView({ active: vote.active, biasBps: vote.biasBps, power: _votingPowerAt(epochId, epoch, voter) });
     }
 
     /// @inheritdoc ICrowdVoting

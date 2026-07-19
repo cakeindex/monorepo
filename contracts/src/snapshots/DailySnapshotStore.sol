@@ -77,9 +77,7 @@ abstract contract DailySnapshotStore {
     );
 
     /// @notice Records why a completion did not become the day's accepted observation.
-    event DailySnapshotSkipped(
-        uint64 indexed rebalanceId, uint256 timestamp, WriteStatus indexed status
-    );
+    event DailySnapshotSkipped(uint64 indexed rebalanceId, uint256 timestamp, WriteStatus indexed status);
 
     DailySnapshot[SNAPSHOT_RETENTION] private _snapshotRing;
 
@@ -116,20 +114,11 @@ abstract contract DailySnapshotStore {
         view
         returns (bool exists, uint64 rebalanceId, uint48 timestamp, uint32 utcDay)
     {
-        return (
-            _hasAcceptedSnapshot,
-            _lastAcceptedRebalanceId,
-            _lastAcceptedTimestamp,
-            _lastAcceptedUtcDay
-        );
+        return (_hasAcceptedSnapshot, _lastAcceptedRebalanceId, _lastAcceptedTimestamp, _lastAcceptedUtcDay);
     }
 
     /// @notice Reads an observation by its lifetime sequence if it is still retained.
-    function snapshotBySequence(uint64 sequence)
-        public
-        view
-        returns (bool exists, DailySnapshot memory snapshot)
-    {
+    function snapshotBySequence(uint64 sequence) public view returns (bool exists, DailySnapshot memory snapshot) {
         uint64 accepted = _acceptedSnapshotCount;
         uint64 oldest = oldestRetainedSequence();
         if (sequence == 0 || sequence < oldest || sequence > accepted) return (false, snapshot);
@@ -184,10 +173,7 @@ abstract contract DailySnapshotStore {
     ///      valid accepted completion in a UTC day wins. Later completions in that day, missed days,
     ///      and reordered IDs are handled without reverting so optional analytics cannot block the
     ///      trusted rebalance finalization path.
-    function _afterRebalanceCompleted(SnapshotInput memory input)
-        internal
-        returns (WriteStatus status)
-    {
+    function _afterRebalanceCompleted(SnapshotInput memory input) internal returns (WriteStatus status) {
         uint256 currentTimestamp = block.timestamp;
         if (currentTimestamp > type(uint48).max) {
             return _skip(input.rebalanceId, currentTimestamp, WriteStatus.TimestampOverflow);
@@ -215,14 +201,12 @@ abstract contract DailySnapshotStore {
         if (input.grossExposure < absoluteNetExposure) {
             return _skip(input.rebalanceId, currentTimestamp, WriteStatus.InvalidExposure);
         }
-        if (input.aggregateBiasBps < -MAX_ABS_BIAS_BPS || input.aggregateBiasBps > MAX_ABS_BIAS_BPS)
-        {
+        if (input.aggregateBiasBps < -MAX_ABS_BIAS_BPS || input.aggregateBiasBps > MAX_ABS_BIAS_BPS) {
             return _skip(input.rebalanceId, currentTimestamp, WriteStatus.InvalidBias);
         }
 
         bool zeroSupply = input.totalSupply == 0;
-        uint256 computedIndexValue =
-            zeroSupply ? 0 : uint256(input.equity) * SHARE_SCALE / uint256(input.totalSupply);
+        uint256 computedIndexValue = zeroSupply ? 0 : uint256(input.equity) * SHARE_SCALE / uint256(input.totalSupply);
         if (computedIndexValue > type(uint128).max) {
             return _skip(input.rebalanceId, currentTimestamp, WriteStatus.IndexValueOverflow);
         }
@@ -269,10 +253,7 @@ abstract contract DailySnapshotStore {
         return WriteStatus.Accepted;
     }
 
-    function _skip(uint64 rebalanceId, uint256 timestamp, WriteStatus status)
-        private
-        returns (WriteStatus)
-    {
+    function _skip(uint64 rebalanceId, uint256 timestamp, WriteStatus status) private returns (WriteStatus) {
         emit DailySnapshotSkipped(rebalanceId, timestamp, status);
         return status;
     }

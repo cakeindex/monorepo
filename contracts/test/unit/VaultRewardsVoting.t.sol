@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {ProtocolFixture} from "../utils/ProtocolFixture.sol";
-import {ICakeProtocolTestTarget} from "../interfaces/ICakeProtocolTestTarget.sol";
+import { ICakeProtocolTestTarget } from "../interfaces/ICakeProtocolTestTarget.sol";
+import { ProtocolFixture } from "../utils/ProtocolFixture.sol";
 
 contract VaultRewardsVotingTest is ProtocolFixture {
     function testFuzz_DepositMintsExactlyPreviewedShares(uint96 amountSeed) external {

@@ -34,9 +34,7 @@ contract MockUSDC is IERC20Metadata {
         feeBasisPoints = newFeeBasisPoints;
     }
 
-    function setCallback(address target, bytes calldata data, bool onTransferFrom, bool onTransfer)
-        external
-    {
+    function setCallback(address target, bytes calldata data, bool onTransferFrom, bool onTransfer) external {
         callbackTarget = target;
         callbackData = data;
         callbackOnTransferFrom = onTransferFrom;
@@ -56,11 +54,7 @@ contract MockUSDC is IERC20Metadata {
         return true;
     }
 
-    function transferFrom(address from, address to, uint256 value)
-        external
-        override
-        returns (bool)
-    {
+    function transferFrom(address from, address to, uint256 value) external override returns (bool) {
         uint256 permitted = allowance[from][msg.sender];
         if (permitted != type(uint256).max) {
             require(permitted >= value, "allowance");

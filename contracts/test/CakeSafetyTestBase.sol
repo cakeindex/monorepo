@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {CakeSafetyControls} from "../src/security/CakeSafetyControls.sol";
-import {ICakeSafetyControls} from "../src/interfaces/ICakeSafetyControls.sol";
-import {ICoreWriter} from "../src/interfaces/ICoreWriter.sol";
-import {TestBase} from "./TestBase.sol";
+import { ICakeSafetyControls } from "../src/interfaces/ICakeSafetyControls.sol";
+import { ICoreWriter } from "../src/interfaces/ICoreWriter.sol";
+import { CakeSafetyControls } from "../src/security/CakeSafetyControls.sol";
+import { TestBase } from "./TestBase.sol";
 
 contract MockCoreWriter is ICoreWriter {
     bytes[] private _actions;
@@ -53,7 +53,7 @@ contract CakeSafetyHarness is CakeSafetyControls {
             initialGovernanceDelay,
             initialRiskLimits
         )
-    {}
+    { }
 
     function setRiskState(RiskState calldata state_) external {
         _state = state_;

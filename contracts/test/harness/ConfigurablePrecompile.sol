@@ -28,7 +28,7 @@ contract ConfigurablePrecompile {
     /// @param input Raw selector-less precompile calldata.
     /// @param output Arbitrary simulated return data.
     function setResponse(bytes calldata input, bytes calldata output) external {
-        _responses[keccak256(input)] = Response({data: output, mode: Mode.Return});
+        _responses[keccak256(input)] = Response({ data: output, mode: Mode.Return });
     }
 
     /// @notice Configures one raw input to consume all gas forwarded to the child call frame.

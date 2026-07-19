@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+import { CakeVault } from "../src/CakeVault.sol";
 import { CakeVaultTestBase } from "./CakeVaultTestBase.sol";
 import { Vm } from "forge-std/Vm.sol";
-import { CakeVault } from "../src/CakeVault.sol";
 
 contract CakeVaultLifecycleTest is CakeVaultTestBase {
     function testDepositMintWithdrawAndRedeemAreExact() public {
@@ -190,12 +190,9 @@ contract CakeVaultLifecycleTest is CakeVaultTestBase {
 
         assertEq(vault.maxDeposit(ALICE), expectedDeposit, "deposit maximum is overflow-safe");
         assertEq(vault.maxMint(ALICE), maximumSupply, "mint can consume exact share headroom");
+        assertTrue(vault.previewDeposit(expectedDeposit) <= maximumSupply, "advertised deposit fits supply");
         assertTrue(
-            vault.previewDeposit(expectedDeposit) <= maximumSupply, "advertised deposit fits supply"
-        );
-        assertTrue(
-            vault.previewDeposit(expectedDeposit + 1) > maximumSupply,
-            "next deposit would exceed supply headroom"
+            vault.previewDeposit(expectedDeposit + 1) > maximumSupply, "next deposit would exceed supply headroom"
         );
 
         usdc.mint(ALICE, expectedDeposit);
@@ -256,9 +253,7 @@ contract CakeVaultLifecycleTest is CakeVaultTestBase {
             "standard Deposit event"
         );
         assertTrue(
-            _hasEvent(
-                logs, keccak256("Withdraw(address,address,address,uint256,uint256)"), address(vault)
-            ),
+            _hasEvent(logs, keccak256("Withdraw(address,address,address,uint256,uint256)"), address(vault)),
             "standard Withdraw event"
         );
     }

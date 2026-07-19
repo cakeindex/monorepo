@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {CoreWriterAdapter} from "../src/hyperevm/CoreWriterAdapter.sol";
-import {HyperCoreReadAdapter} from "../src/hyperevm/HyperCoreReadAdapter.sol";
-import {HyperCoreTypes} from "../src/hyperevm/HyperCoreTypes.sol";
-import {CoreWriterSimulator} from "./mocks/CoreWriterSimulator.sol";
-import {HyperCoreSimulator} from "./mocks/HyperCoreSimulator.sol";
-import {TestBase} from "./TestBase.sol";
-import {VaultTradeAccountingHarness} from "./harness/VaultTradeAccountingHarness.sol";
+import { CoreWriterAdapter } from "../src/hyperevm/CoreWriterAdapter.sol";
+import { HyperCoreReadAdapter } from "../src/hyperevm/HyperCoreReadAdapter.sol";
+import { HyperCoreTypes } from "../src/hyperevm/HyperCoreTypes.sol";
+import { TestBase } from "./TestBase.sol";
+import { VaultTradeAccountingHarness } from "./harness/VaultTradeAccountingHarness.sol";
+import { CoreWriterSimulator } from "./mocks/CoreWriterSimulator.sol";
+import { HyperCoreSimulator } from "./mocks/HyperCoreSimulator.sol";
 
 /// @title End-to-end queued-write semantics tests
 contract QueuedWriteSemanticsTest is TestBase {
@@ -165,7 +165,7 @@ contract QueuedWriteSemanticsTest is TestBase {
         simulator.seedSpotBalance(
             address(vault),
             token,
-            HyperCoreTypes.SpotBalance({total: 2e8, hold: 0, available: 2e8, entryNotionalUsd8: 0})
+            HyperCoreTypes.SpotBalance({ total: 2e8, hold: 0, available: 2e8, entryNotionalUsd8: 0 })
         );
 
         CoreWriterAdapter.IocOrder memory order = CoreWriterAdapter.IocOrder({

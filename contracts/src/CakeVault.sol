@@ -127,9 +127,7 @@ contract CakeVault is IERC4626 {
         bool acceptedForPricing
     );
     event ManagedLiquidityRecognized(uint256 assets, uint256 idleAssets, uint256 remoteAssets);
-    event ManagedLiquidityReturnStarted(
-        uint64 indexed transferNonce, uint256 requestedAssets, address indexed manager
-    );
+    event ManagedLiquidityReturnStarted(uint64 indexed transferNonce, uint256 requestedAssets, address indexed manager);
     event ManagedLiquidityReturnCompleted(
         uint64 indexed transferNonce, uint256 requestedAssets, uint256 receivedAssets
     );
@@ -144,11 +142,7 @@ contract CakeVault is IERC4626 {
         uint48 deadline
     );
     event WithdrawalSettled(
-        uint256 indexed requestId,
-        address indexed owner,
-        address indexed receiver,
-        uint256 shares,
-        uint256 assets
+        uint256 indexed requestId, address indexed owner, address indexed receiver, uint256 shares, uint256 assets
     );
     event WithdrawalPartiallySettled(
         uint256 indexed requestId,
@@ -159,9 +153,7 @@ contract CakeVault is IERC4626 {
         uint256 remainingShares,
         uint256 remainingMinAssets
     );
-    event WithdrawalCancelled(
-        uint256 indexed requestId, address indexed owner, uint256 shares, CancelReason reason
-    );
+    event WithdrawalCancelled(uint256 indexed requestId, address indexed owner, uint256 shares, CancelReason reason);
     event WithdrawalClaimed(uint256 indexed requestId, address indexed receiver, uint256 assets);
     event WithdrawalReceiverUpdated(
         uint256 indexed requestId, address indexed previousReceiver, address indexed newReceiver
@@ -286,9 +278,8 @@ contract CakeVault is IERC4626 {
         Limits memory initialLimits
     ) {
         if (
-            initialOwner == address(0) || initialGuardian == address(0)
-                || initialLiquidityManager == address(0) || initialRewardManager == address(0)
-                || address(accountingProvider_) == address(0)
+            initialOwner == address(0) || initialGuardian == address(0) || initialLiquidityManager == address(0)
+                || initialRewardManager == address(0) || address(accountingProvider_) == address(0)
         ) revert ZeroAddress();
         if (address(accountingProvider_).code.length == 0) revert ZeroAddress();
 
@@ -325,11 +316,7 @@ contract CakeVault is IERC4626 {
         return true;
     }
 
-    function transferFrom(address from, address to, uint256 value)
-        external
-        override
-        returns (bool)
-    {
+    function transferFrom(address from, address to, uint256 value) external override returns (bool) {
         _spendAllowance(from, msg.sender, value);
         _transfer(from, to, value);
         return true;
@@ -368,10 +355,9 @@ contract CakeVault is IERC4626 {
     }
 
     function maxDeposit(address receiver) public view override returns (uint256) {
-        if (
-            receiver == address(0) || receiver == address(this) || mode != Mode.Active
-                || !_pricingAvailable()
-        ) return 0;
+        if (receiver == address(0) || receiver == address(this) || mode != Mode.Active || !_pricingAvailable()) {
+            return 0;
+        }
         uint256 managed = totalAssets();
         if (managed >= limits.depositCapAssets) return 0;
         uint256 remaining = limits.depositCapAssets - managed;
@@ -383,20 +369,16 @@ contract CakeVault is IERC4626 {
     }
 
     function maxMint(address receiver) public view override returns (uint256) {
-        if (
-            receiver == address(0) || receiver == address(this) || mode != Mode.Active
-                || !_pricingAvailable()
-        ) return 0;
+        if (receiver == address(0) || receiver == address(this) || mode != Mode.Active || !_pricingAvailable()) {
+            return 0;
+        }
         uint256 managed = totalAssets();
         if (managed >= limits.depositCapAssets) return 0;
         uint256 remainingAssets = limits.depositCapAssets - managed;
         if (remainingAssets < limits.minDepositAssets) return 0;
 
         uint256 shares = Math512.saturatingMulDiv(
-            remainingAssets,
-            totalSupply + VIRTUAL_SHARES,
-            managed + VIRTUAL_ASSETS,
-            Math512.Rounding.Floor
+            remainingAssets, totalSupply + VIRTUAL_SHARES, managed + VIRTUAL_ASSETS, Math512.Rounding.Floor
         );
         uint256 supplyHeadroom = type(uint256).max - VIRTUAL_SHARES - totalSupply;
         if (shares > supplyHeadroom) shares = supplyHeadroom;
@@ -404,10 +386,9 @@ contract CakeVault is IERC4626 {
     }
 
     function maxWithdraw(address shareOwner) public view override returns (uint256) {
-        if (
-            shareOwner == address(0) || shareOwner == address(this) || mode == Mode.Paused
-                || !_pricingAvailable()
-        ) return 0;
+        if (shareOwner == address(0) || shareOwner == address(this) || mode == Mode.Paused || !_pricingAvailable()) {
+            return 0;
+        }
         uint256 assets = previewRedeem(balanceOf[shareOwner]);
         uint256 available = freeIdleAssets();
         if (assets > available) assets = available;
@@ -418,10 +399,9 @@ contract CakeVault is IERC4626 {
     }
 
     function maxRedeem(address shareOwner) public view override returns (uint256) {
-        if (
-            shareOwner == address(0) || shareOwner == address(this) || mode == Mode.Paused
-                || !_pricingAvailable()
-        ) return 0;
+        if (shareOwner == address(0) || shareOwner == address(this) || mode == Mode.Paused || !_pricingAvailable()) {
+            return 0;
+        }
         uint256 available = freeIdleAssets();
         uint256 epochCapacity = remainingInstantWithdrawCapacity();
         if (available > epochCapacity) available = epochCapacity;
@@ -429,8 +409,7 @@ contract CakeVault is IERC4626 {
         // A simple convertToShares(available) understates maxRedeem whenever several share units
         // round to the same whole asset unit.
         uint256 shares = (available + 1)
-        .mulDiv(totalSupply + VIRTUAL_SHARES, totalAssets() + VIRTUAL_ASSETS, Math512.Rounding.Ceil)
-        - 1;
+        .mulDiv(totalSupply + VIRTUAL_SHARES, totalAssets() + VIRTUAL_ASSETS, Math512.Rounding.Ceil) - 1;
         uint256 owned = balanceOf[shareOwner];
         if (shares > owned) shares = owned;
         if (shares == 0 || previewRedeem(shares) < limits.minWithdrawAssets) return 0;
@@ -462,30 +441,19 @@ contract CakeVault is IERC4626 {
     // Synchronous ERC-4626 lifecycle
     // -------------------------------------------------------------------------
 
-    function deposit(uint256 assets, address receiver)
-        external
-        override
-        nonReentrant
-        returns (uint256 shares)
-    {
+    function deposit(uint256 assets, address receiver) external override nonReentrant returns (uint256 shares) {
         return _deposit(assets, receiver, 0, type(uint256).max);
     }
 
-    function depositWithBounds(
-        uint256 assets,
-        address receiver,
-        uint256 minShares,
-        uint256 deadline
-    ) external nonReentrant returns (uint256 shares) {
+    function depositWithBounds(uint256 assets, address receiver, uint256 minShares, uint256 deadline)
+        external
+        nonReentrant
+        returns (uint256 shares)
+    {
         return _deposit(assets, receiver, minShares, deadline);
     }
 
-    function mint(uint256 shares, address receiver)
-        external
-        override
-        nonReentrant
-        returns (uint256 assets)
-    {
+    function mint(uint256 shares, address receiver) external override nonReentrant returns (uint256 assets) {
         return _mintVault(shares, receiver, type(uint256).max, type(uint256).max);
     }
 
@@ -525,13 +493,11 @@ contract CakeVault is IERC4626 {
         return _redeem(shares, receiver, shareOwner, 0, type(uint256).max);
     }
 
-    function redeemWithBounds(
-        uint256 shares,
-        address receiver,
-        address shareOwner,
-        uint256 minAssets,
-        uint256 deadline
-    ) external nonReentrant returns (uint256 assets) {
+    function redeemWithBounds(uint256 shares, address receiver, address shareOwner, uint256 minAssets, uint256 deadline)
+        external
+        nonReentrant
+        returns (uint256 assets)
+    {
         return _redeem(shares, receiver, shareOwner, minAssets, deadline);
     }
 
@@ -539,13 +505,11 @@ contract CakeVault is IERC4626 {
     // Explicit asynchronous withdrawal lifecycle
     // -------------------------------------------------------------------------
 
-    function requestRedeem(
-        uint256 shares,
-        address receiver,
-        address shareOwner,
-        uint256 minAssets,
-        uint48 deadline
-    ) external nonReentrant returns (uint256 requestId) {
+    function requestRedeem(uint256 shares, address receiver, address shareOwner, uint256 minAssets, uint48 deadline)
+        external
+        nonReentrant
+        returns (uint256 requestId)
+    {
         _requireWithdrawMode();
         if (receiver == address(0) || receiver == address(this) || shareOwner == address(0)) {
             revert ZeroAddress();
@@ -588,18 +552,14 @@ contract CakeVault is IERC4626 {
         _cancelRequest(requestId, request, CancelReason.User);
     }
 
-    function updateWithdrawalReceiver(uint256 requestId, address newReceiver)
-        external
-        nonReentrant
-    {
+    function updateWithdrawalReceiver(uint256 requestId, address newReceiver) external nonReentrant {
         if (newReceiver == address(0) || newReceiver == address(this)) {
             revert ZeroAddress();
         }
         WithdrawalRequest storage request = withdrawalRequests[requestId];
         if (request.status == RequestStatus.None) revert InvalidRequest(requestId);
         if (
-            request.status != RequestStatus.Pending
-                && request.status != RequestStatus.PartiallySettled
+            request.status != RequestStatus.Pending && request.status != RequestStatus.PartiallySettled
                 && request.status != RequestStatus.Claimable
         ) {
             revert InvalidRequestStatus(requestId, request.status);
@@ -633,8 +593,7 @@ contract CakeVault is IERC4626 {
         uint256 epochCapacity = remainingInstantWithdrawCapacity();
         if (remainingIdle > epochCapacity) remainingIdle = epochCapacity;
         uint256 settledAssetsInBatch;
-        uint256 scanLimit =
-            maxRequests < totalPendingRequestCount ? maxRequests : totalPendingRequestCount;
+        uint256 scanLimit = maxRequests < totalPendingRequestCount ? maxRequests : totalPendingRequestCount;
         while (scanned < scanLimit) {
             uint256 requestId = nextRequestToSettle;
             WithdrawalRequest storage request = withdrawalRequests[requestId];
@@ -645,8 +604,7 @@ contract CakeVault is IERC4626 {
             if (block.timestamp > request.deadline) {
                 _cancelRequest(requestId, request, CancelReason.Expired);
             } else {
-                (uint256 assets, bool meetsBounds) =
-                    _quoteRemainingRequest(request, snapshotAssets, snapshotSupply);
+                (uint256 assets, bool meetsBounds) = _quoteRemainingRequest(request, snapshotAssets, snapshotSupply);
                 if (!meetsBounds) {
                     _cancelRequest(requestId, request, CancelReason.Slippage);
                 } else if (assets <= remainingIdle) {
@@ -657,18 +615,15 @@ contract CakeVault is IERC4626 {
                         ++settled;
                     }
                 } else {
-                    (PartialSettlementResult result, SettlementTranche memory tranche) = _quotePartialSettlement(
-                        request, remainingIdle, snapshotAssets, snapshotSupply
-                    );
+                    (PartialSettlementResult result, SettlementTranche memory tranche) =
+                        _quotePartialSettlement(request, remainingIdle, snapshotAssets, snapshotSupply);
                     if (result == PartialSettlementResult.Blocked) break;
                     if (result == PartialSettlementResult.Rotate) {
                         _rotatePendingHeadToTail();
                         continue;
                     }
 
-                    _partiallySettleRequest(
-                        requestId, request, tranche.shares, tranche.assets, tranche.minimumAssets
-                    );
+                    _partiallySettleRequest(requestId, request, tranche.shares, tranche.assets, tranche.minimumAssets);
                     remainingIdle -= tranche.assets;
                     settledAssetsInBatch += tranche.assets;
                     unchecked {
@@ -781,11 +736,7 @@ contract CakeVault is IERC4626 {
         emit RewardLiabilityFunded(msg.sender, assets);
     }
 
-    function payRewardLiability(address receiver, uint256 assets)
-        external
-        onlyRewardManager
-        nonReentrant
-    {
+    function payRewardLiability(address receiver, uint256 assets) external onlyRewardManager nonReentrant {
         if (receiver == address(0) || receiver == address(this)) {
             revert ZeroAddress();
         }
@@ -906,13 +857,10 @@ contract CakeVault is IERC4626 {
         emit Deposit(msg.sender, receiver, assets, shares);
     }
 
-    function _withdraw(
-        uint256 assets,
-        address receiver,
-        address shareOwner,
-        uint256 maxShares,
-        uint256 deadline
-    ) internal returns (uint256 shares) {
+    function _withdraw(uint256 assets, address receiver, address shareOwner, uint256 maxShares, uint256 deadline)
+        internal
+        returns (uint256 shares)
+    {
         _requireWithdrawMode();
         _requireFreshPricing();
         _checkDeadline(deadline);
@@ -939,13 +887,10 @@ contract CakeVault is IERC4626 {
         emit Withdraw(msg.sender, receiver, shareOwner, assets, shares);
     }
 
-    function _redeem(
-        uint256 shares,
-        address receiver,
-        address shareOwner,
-        uint256 minAssets,
-        uint256 deadline
-    ) internal returns (uint256 assets) {
+    function _redeem(uint256 shares, address receiver, address shareOwner, uint256 minAssets, uint256 deadline)
+        internal
+        returns (uint256 assets)
+    {
         _requireWithdrawMode();
         _requireFreshPricing();
         _checkDeadline(deadline);
@@ -973,9 +918,7 @@ contract CakeVault is IERC4626 {
         emit Withdraw(msg.sender, receiver, shareOwner, assets, shares);
     }
 
-    function _settleRequest(uint256 requestId, WithdrawalRequest storage request, uint256 assets)
-        internal
-    {
+    function _settleRequest(uint256 requestId, WithdrawalRequest storage request, uint256 assets) internal {
         uint256 shares = request.remainingShares;
         _removePendingRequest(requestId);
         request.remainingShares = 0;
@@ -988,9 +931,7 @@ contract CakeVault is IERC4626 {
         accountedIdleAssets -= assets;
         withdrawalClaimLiability += assets;
 
-        emit WithdrawalSettled(
-            requestId, request.owner, request.receiver, request.shares, request.claimableAssets
-        );
+        emit WithdrawalSettled(requestId, request.owner, request.receiver, request.shares, request.claimableAssets);
     }
 
     function _partiallySettleRequest(
@@ -1021,33 +962,21 @@ contract CakeVault is IERC4626 {
         );
     }
 
-    function _cancelRequest(
-        uint256 requestId,
-        WithdrawalRequest storage request,
-        CancelReason reason
-    ) internal {
+    function _cancelRequest(uint256 requestId, WithdrawalRequest storage request, CancelReason reason) internal {
         uint256 shares = request.remainingShares;
         _removePendingRequest(requestId);
         request.remainingShares = 0;
         request.remainingMinAssets = 0;
-        request.status =
-            request.claimableAssets == 0 ? RequestStatus.Cancelled : RequestStatus.Claimable;
+        request.status = request.claimableAssets == 0 ? RequestStatus.Cancelled : RequestStatus.Claimable;
         totalPendingRequestShares -= shares;
         _transfer(address(this), request.owner, shares);
         emit WithdrawalCancelled(requestId, request.owner, shares, reason);
     }
 
-    function _pendingRequest(uint256 requestId)
-        internal
-        view
-        returns (WithdrawalRequest storage request)
-    {
+    function _pendingRequest(uint256 requestId) internal view returns (WithdrawalRequest storage request) {
         request = withdrawalRequests[requestId];
         if (request.status == RequestStatus.None) revert InvalidRequest(requestId);
-        if (
-            request.status != RequestStatus.Pending
-                && request.status != RequestStatus.PartiallySettled
-        ) {
+        if (request.status != RequestStatus.Pending && request.status != RequestStatus.PartiallySettled) {
             revert InvalidRequestStatus(requestId, request.status);
         }
     }
@@ -1105,37 +1034,25 @@ contract CakeVault is IERC4626 {
     // Internal accounting, token, and access helpers
     // -------------------------------------------------------------------------
 
-    function _convertToShares(uint256 assets, Math512.Rounding rounding)
-        internal
-        view
-        returns (uint256)
-    {
+    function _convertToShares(uint256 assets, Math512.Rounding rounding) internal view returns (uint256) {
         return assets.mulDiv(totalSupply + VIRTUAL_SHARES, totalAssets() + VIRTUAL_ASSETS, rounding);
     }
 
-    function _convertToAssets(uint256 shares, Math512.Rounding rounding)
-        internal
-        view
-        returns (uint256)
-    {
+    function _convertToAssets(uint256 shares, Math512.Rounding rounding) internal view returns (uint256) {
         return _convertToAssetsAt(shares, totalAssets(), totalSupply, rounding);
     }
 
-    function _convertToAssetsAt(
-        uint256 shares,
-        uint256 assets,
-        uint256 supply,
-        Math512.Rounding rounding
-    ) internal pure returns (uint256) {
+    function _convertToAssetsAt(uint256 shares, uint256 assets, uint256 supply, Math512.Rounding rounding)
+        internal
+        pure
+        returns (uint256)
+    {
         return shares.mulDiv(assets + VIRTUAL_ASSETS, supply + VIRTUAL_SHARES, rounding);
     }
 
     function _maxAssetsForDepositShares(uint256 shares) internal view returns (uint256) {
         uint256 firstRejected = Math512.saturatingMulDiv(
-            shares + 1,
-            totalAssets() + VIRTUAL_ASSETS,
-            totalSupply + VIRTUAL_SHARES,
-            Math512.Rounding.Ceil
+            shares + 1, totalAssets() + VIRTUAL_ASSETS, totalSupply + VIRTUAL_SHARES, Math512.Rounding.Ceil
         );
         // depositCapAssets is always below uint256.max, so this saturated upper bound is safe.
         return firstRejected == type(uint256).max ? firstRejected : firstRejected - 1;
@@ -1150,9 +1067,7 @@ contract CakeVault is IERC4626 {
         uint256 remainingShares = request.remainingShares;
         tranche.shares = _maxRedeemSharesAt(capacity, snapshotAssets, snapshotSupply);
         if (tranche.shares > remainingShares) tranche.shares = remainingShares;
-        tranche.assets = _convertToAssetsAt(
-            tranche.shares, snapshotAssets, snapshotSupply, Math512.Rounding.Floor
-        );
+        tranche.assets = _convertToAssetsAt(tranche.shares, snapshotAssets, snapshotSupply, Math512.Rounding.Floor);
         // No request can form a protocol-minimum tranche at this price and capacity.
         if (tranche.shares == 0 || tranche.assets < limits.minWithdrawAssets) {
             return (PartialSettlementResult.Blocked, tranche);
@@ -1160,9 +1075,8 @@ contract CakeVault is IERC4626 {
 
         uint256 remainingMinimum = request.remainingMinAssets;
         if (remainingMinimum != 0) {
-            uint256 minBoundShares = Math512.saturatingMulDiv(
-                capacity, remainingShares, remainingMinimum, Math512.Rounding.Floor
-            );
+            uint256 minBoundShares =
+                Math512.saturatingMulDiv(capacity, remainingShares, remainingMinimum, Math512.Rounding.Floor);
             if (tranche.shares > minBoundShares) tranche.shares = minBoundShares;
         }
 
@@ -1170,8 +1084,7 @@ contract CakeVault is IERC4626 {
             if (remainingMinimum == 0) return (PartialSettlementResult.Rotate, tranche);
             // Tight minimum rates can require an exactly proportional share split. Aligning to
             // R / gcd(R, M) makes both the tranche and remainder minimum budgets integral.
-            uint256 alignment =
-                remainingShares / _greatestCommonDivisor(remainingShares, remainingMinimum);
+            uint256 alignment = remainingShares / _greatestCommonDivisor(remainingShares, remainingMinimum);
             tranche.shares = tranche.shares / alignment * alignment;
             if (!_settlementTrancheMeetsBounds(request, tranche, snapshotAssets, snapshotSupply)) {
                 return (PartialSettlementResult.Rotate, tranche);
@@ -1187,15 +1100,10 @@ contract CakeVault is IERC4626 {
         uint256 snapshotSupply
     ) internal view returns (bool) {
         if (tranche.shares == 0) return false;
-        tranche.assets = _convertToAssetsAt(
-            tranche.shares, snapshotAssets, snapshotSupply, Math512.Rounding.Floor
-        );
+        tranche.assets = _convertToAssetsAt(tranche.shares, snapshotAssets, snapshotSupply, Math512.Rounding.Floor);
         tranche.minimumAssets = _proportionalRequestMinimum(request, tranche.shares);
         uint256 residualQuote = _convertToAssetsAt(
-            request.remainingShares - tranche.shares,
-            snapshotAssets,
-            snapshotSupply,
-            Math512.Rounding.Floor
+            request.remainingShares - tranche.shares, snapshotAssets, snapshotSupply, Math512.Rounding.Floor
         );
         return tranche.assets >= limits.minWithdrawAssets && tranche.assets >= tranche.minimumAssets
             && residualQuote >= request.remainingMinAssets - tranche.minimumAssets;
@@ -1208,15 +1116,13 @@ contract CakeVault is IERC4626 {
         return a;
     }
 
-    function _quoteRemainingRequest(
-        WithdrawalRequest storage request,
-        uint256 snapshotAssets,
-        uint256 snapshotSupply
-    ) internal view returns (uint256 assets, bool meetsBounds) {
+    function _quoteRemainingRequest(WithdrawalRequest storage request, uint256 snapshotAssets, uint256 snapshotSupply)
+        internal
+        view
+        returns (uint256 assets, bool meetsBounds)
+    {
         uint256 remainingShares = request.remainingShares;
-        assets = _convertToAssetsAt(
-            remainingShares, snapshotAssets, snapshotSupply, Math512.Rounding.Floor
-        );
+        assets = _convertToAssetsAt(remainingShares, snapshotAssets, snapshotSupply, Math512.Rounding.Floor);
         uint256 proportionalMinimum = _proportionalRequestMinimum(request, remainingShares);
         meetsBounds = assets != 0 && assets >= proportionalMinimum
             && request.claimableAssets + assets >= limits.minWithdrawAssets;
@@ -1228,10 +1134,7 @@ contract CakeVault is IERC4626 {
         returns (uint256)
     {
         uint256 firstRejected = Math512.saturatingMulDiv(
-            assets + 1,
-            snapshotSupply + VIRTUAL_SHARES,
-            snapshotAssets + VIRTUAL_ASSETS,
-            Math512.Rounding.Ceil
+            assets + 1, snapshotSupply + VIRTUAL_SHARES, snapshotAssets + VIRTUAL_ASSETS, Math512.Rounding.Ceil
         );
         return firstRejected == 0 ? 0 : firstRejected - 1;
     }
@@ -1241,9 +1144,7 @@ contract CakeVault is IERC4626 {
         view
         returns (uint256)
     {
-        return shares.mulDiv(
-            request.remainingMinAssets, request.remainingShares, Math512.Rounding.Ceil
-        );
+        return shares.mulDiv(request.remainingMinAssets, request.remainingShares, Math512.Rounding.Ceil);
     }
 
     function _refreshAccounting() internal {
@@ -1289,9 +1190,7 @@ contract CakeVault is IERC4626 {
             }
         } else {
             if (report.transferNonce != lastSettledLiquidityTransferNonce) {
-                revert TransferNonceMismatch(
-                    lastSettledLiquidityTransferNonce, report.transferNonce
-                );
+                revert TransferNonceMismatch(lastSettledLiquidityTransferNonce, report.transferNonce);
             }
             if (report.transferInFlight || report.receivedTransferAssets != 0) {
                 revert InvalidAccountingReport();
@@ -1334,11 +1233,8 @@ contract CakeVault is IERC4626 {
     }
 
     function _latestAccountingMatchesCache() internal view returns (bool) {
-        try accountingProvider.latestAccounting() returns (
-            ICakeAccountingProvider.Accounting memory report
-        ) {
-            return report.sequence == lastAccountingSequence
-                && keccak256(abi.encode(report)) == lastAccountingDigest;
+        try accountingProvider.latestAccounting() returns (ICakeAccountingProvider.Accounting memory report) {
+            return report.sequence == lastAccountingSequence && keccak256(abi.encode(report)) == lastAccountingDigest;
         } catch {
             return false;
         }
@@ -1470,8 +1366,7 @@ contract CakeVault is IERC4626 {
             revert InvalidAsset(asset_);
         }
 
-        (bool success, bytes memory data) =
-            asset_.staticcall(abi.encodeCall(IERC20Metadata.decimals, ()));
+        (bool success, bytes memory data) = asset_.staticcall(abi.encodeCall(IERC20Metadata.decimals, ()));
         if (!success || data.length < 32 || abi.decode(data, (uint8)) != 6) {
             revert InvalidAsset(asset_);
         }
@@ -1481,12 +1376,10 @@ contract CakeVault is IERC4626 {
         if (
             candidate.depositCapAssets == 0 || candidate.depositCapAssets == type(uint256).max
                 || candidate.minDepositAssets == 0 || candidate.minWithdrawAssets == 0
-                || candidate.minRequestShares == 0
-                || candidate.depositCapAssets < candidate.minDepositAssets
+                || candidate.minRequestShares == 0 || candidate.depositCapAssets < candidate.minDepositAssets
                 || candidate.instantWithdrawCapAssets < candidate.minWithdrawAssets
-                || candidate.maxPendingRequestShares < candidate.minRequestShares
-                || candidate.maxReportAge == 0 || candidate.maxRequestAge == 0
-                || candidate.withdrawEpochDuration == 0
+                || candidate.maxPendingRequestShares < candidate.minRequestShares || candidate.maxReportAge == 0
+                || candidate.maxRequestAge == 0 || candidate.withdrawEpochDuration == 0
         ) revert InvalidLimits();
     }
 }

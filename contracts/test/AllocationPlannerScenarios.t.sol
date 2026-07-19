@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {AllocationPlanner} from "../src/AllocationPlanner.sol";
-import {PlannerTestBase} from "./PlannerTestBase.sol";
+import { AllocationPlanner } from "../src/AllocationPlanner.sol";
+import { PlannerTestBase } from "./PlannerTestBase.sol";
 
 contract AllocationPlannerScenariosTest is PlannerTestBase {
     function testAllLongAllocations() public view {

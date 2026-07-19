@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+import { CakeVault } from "../src/CakeVault.sol";
 import { CakeVaultTestBase } from "./CakeVaultTestBase.sol";
 import { Vm } from "forge-std/Vm.sol";
-import { CakeVault } from "../src/CakeVault.sol";
 
 contract CakeVaultAsyncTest is CakeVaultTestBase {
     function testConcurrentRequestsSettleAtOneSnapshotAndClaim() public {
@@ -59,9 +59,7 @@ contract CakeVaultAsyncTest is CakeVaultTestBase {
         (uint256 scanned, uint256 settled) = vault.settleWithdrawalRequests(1);
         assertEq(scanned, 1, "head inspected");
         assertEq(settled, 1, "available idle settles one safe tranche");
-        assertEq(
-            _status(requestId), CakeVault.RequestStatus.PartiallySettled, "remainder stays pending"
-        );
+        assertEq(_status(requestId), CakeVault.RequestStatus.PartiallySettled, "remainder stays pending");
         assertTrue(_claimable(requestId) > 0, "partial claim is physically reserved");
         assertTrue(_claimable(requestId) <= 100 * USDC, "partial claim uses only idle assets");
         assertTrue(_remainingShares(requestId) < 100 * CAKE, "only settled shares burn");
@@ -113,8 +111,7 @@ contract CakeVaultAsyncTest is CakeVaultTestBase {
         _deposit(BOB, 100 * USDC);
 
         vm.prank(ALICE);
-        uint256 expired =
-            vault.requestRedeem(10 * CAKE, ALICE, ALICE, 10 * USDC, uint48(block.timestamp + 1));
+        uint256 expired = vault.requestRedeem(10 * CAKE, ALICE, ALICE, 10 * USDC, uint48(block.timestamp + 1));
         uint256 impossible = _request(BOB, 10 * CAKE, 11 * USDC);
         vm.warp(block.timestamp + 2);
 
@@ -151,14 +148,8 @@ contract CakeVaultAsyncTest is CakeVaultTestBase {
 
         assertEq(scanned, 2, "bounded window scanned");
         assertEq(settled, 1, "large head receives the available collateral");
-        assertEq(
-            _status(largeHead),
-            CakeVault.RequestStatus.PartiallySettled,
-            "large head makes progress"
-        );
-        assertEq(
-            _status(smallTail), CakeVault.RequestStatus.Pending, "small tail cannot jump queue"
-        );
+        assertEq(_status(largeHead), CakeVault.RequestStatus.PartiallySettled, "large head makes progress");
+        assertEq(_status(smallTail), CakeVault.RequestStatus.Pending, "small tail cannot jump queue");
         assertEq(vault.nextRequestToSettle(), smallTail, "next request retains the next epoch");
     }
 
@@ -228,16 +219,12 @@ contract CakeVaultAsyncTest is CakeVaultTestBase {
 
         assertEq(settled, 1, "non-divisible price still produces a tranche");
         assertEq(_claimable(requestId), 1, "full atomic capacity reserved");
-        assertEq(
-            _status(requestId), CakeVault.RequestStatus.PartiallySettled, "remainder remains live"
-        );
+        assertEq(_status(requestId), CakeVault.RequestStatus.PartiallySettled, "remainder remains live");
         assertEq(vault.remainingInstantWithdrawCapacity(), 0, "capacity consumed exactly");
         assertTrue(
             _hasEvent(
                 logs,
-                keccak256(
-                    "WithdrawalPartiallySettled(uint256,address,address,uint256,uint256,uint256,uint256)"
-                ),
+                keccak256("WithdrawalPartiallySettled(uint256,address,address,uint256,uint256,uint256,uint256)"),
                 address(vault)
             ),
             "partial settlement event"
@@ -320,22 +307,16 @@ contract CakeVaultAsyncTest is CakeVaultTestBase {
         vault.settleWithdrawalRequests(1);
         uint256 reservedBeforeLoss = _claimable(requestId);
         uint256 remainingBeforeLoss = _remainingShares(requestId);
-        assertEq(
-            _status(requestId), CakeVault.RequestStatus.PartiallySettled, "first tranche settled"
-        );
+        assertEq(_status(requestId), CakeVault.RequestStatus.PartiallySettled, "first tranche settled");
 
         _report(0, true, false);
         vault.settleWithdrawalRequests(1);
 
-        assertEq(
-            _status(requestId), CakeVault.RequestStatus.Claimable, "unsafe remainder cancelled"
-        );
+        assertEq(_status(requestId), CakeVault.RequestStatus.Claimable, "unsafe remainder cancelled");
         assertEq(_claimable(requestId), reservedBeforeLoss, "settled tranche remains fixed");
         assertEq(vault.balanceOf(ALICE), remainingBeforeLoss, "only unburned shares returned");
         assertEq(vault.totalPendingRequestShares(), 0, "remainder leaves pending aggregate");
-        assertEq(
-            vault.withdrawalClaimLiability(), reservedBeforeLoss, "claim reserve remains protected"
-        );
+        assertEq(vault.withdrawalClaimLiability(), reservedBeforeLoss, "claim reserve remains protected");
     }
 
     function testRequestDeadlineCannotIndefinitelyOccupyQueue() public {
@@ -399,24 +380,16 @@ contract CakeVaultAsyncTest is CakeVaultTestBase {
 
         assertTrue(
             _hasEvent(
-                logs,
-                keccak256("WithdrawalRequested(uint256,address,address,uint256,uint256,uint48)"),
-                address(vault)
+                logs, keccak256("WithdrawalRequested(uint256,address,address,uint256,uint256,uint48)"), address(vault)
             ),
             "protocol request event"
         );
         assertTrue(
-            _hasEvent(
-                logs,
-                keccak256("WithdrawalSettled(uint256,address,address,uint256,uint256)"),
-                address(vault)
-            ),
+            _hasEvent(logs, keccak256("WithdrawalSettled(uint256,address,address,uint256,uint256)"), address(vault)),
             "protocol settlement event"
         );
         assertTrue(
-            _hasEvent(
-                logs, keccak256("WithdrawalClaimed(uint256,address,uint256)"), address(vault)
-            ),
+            _hasEvent(logs, keccak256("WithdrawalClaimed(uint256,address,uint256)"), address(vault)),
             "protocol claim event"
         );
     }

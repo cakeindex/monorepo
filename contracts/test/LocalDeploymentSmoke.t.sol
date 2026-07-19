@@ -194,8 +194,7 @@ contract LocalDeploymentSmokeTest is TestBase {
         // Split across two reads: destructuring all nine members at once exceeds the stack
         // depth limit under the repository-wide non-via-IR profile.
         (owner, receiver, shares, remainingShares,,,,,) = vault.withdrawalRequests(requestId);
-        (,,,, minAssets, remainingMinAssets, claimableAssets, deadline, status) =
-            vault.withdrawalRequests(requestId);
+        (,,,, minAssets, remainingMinAssets, claimableAssets, deadline, status) = vault.withdrawalRequests(requestId);
     }
 
     function _vaultConfig(address usdc, address registry)

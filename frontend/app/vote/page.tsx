@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
-import { VotingScreen } from "@/features/voting/voting-screen";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Crowd Signal | CAKE Index",
-  description: "Set a measured allocation preference for the five-layer CAKE index.",
-};
-
-export default function VotePage() {
-  return <VotingScreen />;
+export default function VoteRedirect() {
+  redirect("/governance");
 }

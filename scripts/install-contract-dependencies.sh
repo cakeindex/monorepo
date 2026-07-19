@@ -13,11 +13,7 @@ if [[ -f "${installed_lock}" ]] && cmp -s "${dependency_lock}" "${installed_lock
   exit 0
 fi
 
-if [[ -d "${vendor_root}" ]] && [[ -n "$(find "${vendor_root}" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
-  echo "contracts/lib contains dependencies that do not match contracts/dependencies.lock." >&2
-  echo "Remove contracts/lib and rerun this command to install the pinned revisions." >&2
-  exit 1
-fi
+mkdir -p "${vendor_root}"
 
 while read -r scope directory repository revision; do
   if [[ -z "${scope}" ]] || [[ "${scope}" == \#* ]]; then
@@ -30,8 +26,25 @@ while read -r scope directory repository revision; do
   fi
 
   target="${install_root}/lib/${directory}"
-  if [[ -d "${target}" ]]; then
-    continue
+  if [[ -d "${target}" ]] && [[ -z "$(find "${target}" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
+    rmdir "${target}"
+  elif [[ -d "${target}" ]]; then
+    installed_root="$(git -C "${target}" rev-parse --show-toplevel 2>/dev/null || true)"
+    installed_revision=""
+    if [[ "${installed_root}" == "${target}" ]]; then
+      installed_revision="$(git -C "${target}" rev-parse HEAD 2>/dev/null || true)"
+    fi
+    if [[ "${installed_revision}" == "${revision}" ]]; then
+      continue
+    fi
+    if [[ "${scope}" != "root" ]] && [[ -z "${installed_revision}" ]]; then
+      # A pinned parent installed with --no-git already materialized this
+      # nested dependency from its own locked submodule revision.
+      continue
+    fi
+    echo "${target} does not match the revision pinned in contracts/dependencies.lock." >&2
+    echo "Expected ${revision}; found ${installed_revision:-an unmanaged directory}." >&2
+    exit 1
   fi
 
   forge install \

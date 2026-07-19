@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import { Test } from "forge-std/Test.sol";
 import { stdMath } from "forge-std/StdMath.sol";
+import { Test } from "forge-std/Test.sol";
 
 /// @notice Shared base for the CAKE contract test suite.
 /// @dev Each issue branch was authored in an isolated worktree without `lib/forge-std`
@@ -16,15 +16,12 @@ abstract contract TestBase is Test {
     error AssertionRevertSelectorFailed(bytes4 actual, bytes4 expected);
 
     /// @dev Asserts that a low-level call reverted with exactly `expected` as its error selector.
-    function assertRevertSelector(bool success, bytes memory returnData, bytes4 expected)
-        internal
-        pure
-    {
+    function assertRevertSelector(bool success, bytes memory returnData, bytes4 expected) internal pure {
         if (success) revert AssertionUnexpectedSuccess();
         if (returnData.length < 4) revert AssertionRevertDataTooShort(returnData);
 
-        bytes4 actual = bytes4(returnData[0]) | (bytes4(returnData[1]) >> 8)
-            | (bytes4(returnData[2]) >> 16) | (bytes4(returnData[3]) >> 24);
+        bytes4 actual = bytes4(returnData[0]) | (bytes4(returnData[1]) >> 8) | (bytes4(returnData[2]) >> 16)
+            | (bytes4(returnData[3]) >> 24);
         if (actual != expected) revert AssertionRevertSelectorFailed(actual, expected);
     }
 

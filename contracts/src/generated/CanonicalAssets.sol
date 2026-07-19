@@ -10,8 +10,7 @@ library CanonicalAssets {
     uint8 internal constant PERP_DEX_INDEX = 1;
     uint16 internal constant UNIVERSE_LENGTH = 102;
     uint64 internal constant COLLATERAL_TOKEN = 0;
-    bytes32 internal constant MANIFEST_ROOT =
-        0xcb9e0585016d90adac58defd8a6c3a4612286dd51172d12599e41e891307fa74;
+    bytes32 internal constant MANIFEST_ROOT = 0xc6c5550a7b85dc99cb6e3c4b003c5d0d14ce1bd175df3fecaaedab9948625c4a;
     bytes32 internal constant SOURCE_METADATA_SHA256 =
         0xfa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30;
     string internal constant DEX_NAME = "xyz";
@@ -24,7 +23,7 @@ library CanonicalAssets {
             layer: 0,
             perpDexIndex: 1,
             perpIndex: 90,
-            readPerpIndex: 10_090,
+            readPerpIndex: 10090,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -36,20 +35,16 @@ library CanonicalAssets {
             symbol: "BE",
             venueSymbol: "xyz:BE",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 334
+            targetWeightBps: 0
         });
         assets[1] = T.AssetInit({
             id: 1,
             layer: 0,
             perpDexIndex: 1,
             perpIndex: 49,
-            readPerpIndex: 10_049,
+            readPerpIndex: 10049,
             marginTableId: 20,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -61,20 +56,16 @@ library CanonicalAssets {
             symbol: "BRENTOIL",
             venueSymbol: "xyz:BRENTOIL",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 334
+            targetWeightBps: 0
         });
         assets[2] = T.AssetInit({
             id: 2,
             layer: 0,
             perpDexIndex: 1,
             perpIndex: 29,
-            readPerpIndex: 10_029,
+            readPerpIndex: 10029,
             marginTableId: 20,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -86,20 +77,16 @@ library CanonicalAssets {
             symbol: "CL",
             venueSymbol: "xyz:CL",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 333
+            targetWeightBps: 1000
         });
         assets[3] = T.AssetInit({
             id: 3,
             layer: 0,
             perpDexIndex: 1,
             perpIndex: 31,
-            readPerpIndex: 10_031,
+            readPerpIndex: 10031,
             marginTableId: 10,
             sizeDecimals: 1,
             maxPriceDecimals: 5,
@@ -111,20 +98,16 @@ library CanonicalAssets {
             symbol: "NATGAS",
             venueSymbol: "xyz:NATGAS",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 333
+            targetWeightBps: 0
         });
         assets[4] = T.AssetInit({
             id: 4,
             layer: 0,
             perpDexIndex: 1,
             perpIndex: 38,
-            readPerpIndex: 10_038,
+            readPerpIndex: 10038,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -136,20 +119,16 @@ library CanonicalAssets {
             symbol: "URNM",
             venueSymbol: "xyz:URNM",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 333
+            targetWeightBps: 0
         });
         assets[5] = T.AssetInit({
             id: 5,
             layer: 0,
             perpDexIndex: 1,
             perpIndex: 56,
-            readPerpIndex: 10_056,
+            readPerpIndex: 10056,
             marginTableId: 20,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -161,20 +140,16 @@ library CanonicalAssets {
             symbol: "XLE",
             venueSymbol: "xyz:XLE",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 333
+            targetWeightBps: 1000
         });
         assets[6] = T.AssetInit({
             id: 6,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 95,
-            readPerpIndex: 10_095,
+            readPerpIndex: 10095,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -186,20 +161,16 @@ library CanonicalAssets {
             symbol: "AMAT",
             venueSymbol: "xyz:AMAT",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 96
+            targetWeightBps: 0
         });
         assets[7] = T.AssetInit({
             id: 7,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 14,
-            readPerpIndex: 10_014,
+            readPerpIndex: 10014,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -211,20 +182,16 @@ library CanonicalAssets {
             symbol: "AMD",
             venueSymbol: "xyz:AMD",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 96
+            targetWeightBps: 0
         });
         assets[8] = T.AssetInit({
             id: 8,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 73,
-            readPerpIndex: 10_073,
+            readPerpIndex: 10073,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -236,20 +203,16 @@ library CanonicalAssets {
             symbol: "ARM",
             venueSymbol: "xyz:ARM",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 96
+            targetWeightBps: 0
         });
         assets[9] = T.AssetInit({
             id: 9,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 78,
-            readPerpIndex: 10_078,
+            readPerpIndex: 10078,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -261,20 +224,16 @@ library CanonicalAssets {
             symbol: "ASML",
             venueSymbol: "xyz:ASML",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 96
+            targetWeightBps: 0
         });
         assets[10] = T.AssetInit({
             id: 10,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 84,
-            readPerpIndex: 10_084,
+            readPerpIndex: 10084,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -286,20 +245,16 @@ library CanonicalAssets {
             symbol: "AVGO",
             venueSymbol: "xyz:AVGO",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 96
+            targetWeightBps: 0
         });
         assets[11] = T.AssetInit({
             id: 11,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 66,
-            readPerpIndex: 10_066,
+            readPerpIndex: 10066,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -311,20 +266,16 @@ library CanonicalAssets {
             symbol: "CBRS",
             venueSymbol: "xyz:CBRS",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[12] = T.AssetInit({
             id: 12,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 101,
-            readPerpIndex: 10_101,
+            readPerpIndex: 10101,
             marginTableId: 5,
             sizeDecimals: 1,
             maxPriceDecimals: 5,
@@ -336,20 +287,16 @@ library CanonicalAssets {
             symbol: "CXMT",
             venueSymbol: "xyz:CXMT",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[13] = T.AssetInit({
             id: 13,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 65,
-            readPerpIndex: 10_065,
+            readPerpIndex: 10065,
             marginTableId: 20,
             sizeDecimals: 1,
             maxPriceDecimals: 5,
@@ -361,20 +308,16 @@ library CanonicalAssets {
             symbol: "DRAM",
             venueSymbol: "xyz:DRAM",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[14] = T.AssetInit({
             id: 14,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 5,
-            readPerpIndex: 10_005,
+            readPerpIndex: 10005,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -386,20 +329,16 @@ library CanonicalAssets {
             symbol: "INTC",
             venueSymbol: "xyz:INTC",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[15] = T.AssetInit({
             id: 15,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 46,
-            readPerpIndex: 10_046,
+            readPerpIndex: 10046,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -411,20 +350,16 @@ library CanonicalAssets {
             symbol: "KIOXIA",
             venueSymbol: "xyz:KIOXIA",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[16] = T.AssetInit({
             id: 16,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 54,
-            readPerpIndex: 10_054,
+            readPerpIndex: 10054,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -436,20 +371,16 @@ library CanonicalAssets {
             symbol: "LITE",
             venueSymbol: "xyz:LITE",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[17] = T.AssetInit({
             id: 17,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 61,
-            readPerpIndex: 10_061,
+            readPerpIndex: 10061,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -461,20 +392,16 @@ library CanonicalAssets {
             symbol: "MRVL",
             venueSymbol: "xyz:MRVL",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[18] = T.AssetInit({
             id: 18,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 15,
-            readPerpIndex: 10_015,
+            readPerpIndex: 10015,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -486,20 +413,16 @@ library CanonicalAssets {
             symbol: "MU",
             venueSymbol: "xyz:MU",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[19] = T.AssetInit({
             id: 19,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 2,
-            readPerpIndex: 10_002,
+            readPerpIndex: 10002,
             marginTableId: 20,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -511,20 +434,16 @@ library CanonicalAssets {
             symbol: "NVDA",
             venueSymbol: "xyz:NVDA",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 1000
         });
         assets[20] = T.AssetInit({
             id: 20,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 92,
-            readPerpIndex: 10_092,
+            readPerpIndex: 10092,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -536,20 +455,16 @@ library CanonicalAssets {
             symbol: "QCOM",
             venueSymbol: "xyz:QCOM",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[21] = T.AssetInit({
             id: 21,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 22,
-            readPerpIndex: 10_022,
+            readPerpIndex: 10022,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -561,20 +476,16 @@ library CanonicalAssets {
             symbol: "SKHX",
             venueSymbol: "xyz:SKHX",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[22] = T.AssetInit({
             id: 22,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 99,
-            readPerpIndex: 10_099,
+            readPerpIndex: 10099,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -586,20 +497,16 @@ library CanonicalAssets {
             symbol: "SKHY",
             venueSymbol: "xyz:SKHY",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[23] = T.AssetInit({
             id: 23,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 89,
-            readPerpIndex: 10_089,
+            readPerpIndex: 10089,
             marginTableId: 20,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -611,20 +518,16 @@ library CanonicalAssets {
             symbol: "SMH",
             venueSymbol: "xyz:SMH",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[24] = T.AssetInit({
             id: 24,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 34,
-            readPerpIndex: 10_034,
+            readPerpIndex: 10034,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -636,20 +539,16 @@ library CanonicalAssets {
             symbol: "SMSN",
             venueSymbol: "xyz:SMSN",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[25] = T.AssetInit({
             id: 25,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 16,
-            readPerpIndex: 10_016,
+            readPerpIndex: 10016,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -661,20 +560,16 @@ library CanonicalAssets {
             symbol: "SNDK",
             venueSymbol: "xyz:SNDK",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 0
         });
         assets[26] = T.AssetInit({
             id: 26,
             layer: 1,
             perpDexIndex: 1,
             perpIndex: 23,
-            readPerpIndex: 10_023,
+            readPerpIndex: 10023,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -686,20 +581,16 @@ library CanonicalAssets {
             symbol: "TSM",
             venueSymbol: "xyz:TSM",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 95
+            targetWeightBps: 1000
         });
         assets[27] = T.AssetInit({
             id: 27,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 63,
-            readPerpIndex: 10_063,
+            readPerpIndex: 10063,
             marginTableId: 10,
             sizeDecimals: 1,
             maxPriceDecimals: 5,
@@ -711,20 +602,16 @@ library CanonicalAssets {
             symbol: "BIRD",
             venueSymbol: "xyz:BIRD",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 112
+            targetWeightBps: 0
         });
         assets[28] = T.AssetInit({
             id: 28,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 59,
-            readPerpIndex: 10_059,
+            readPerpIndex: 10059,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -736,20 +623,16 @@ library CanonicalAssets {
             symbol: "BX",
             venueSymbol: "xyz:BX",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 112
+            targetWeightBps: 0
         });
         assets[29] = T.AssetInit({
             id: 29,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 7,
-            readPerpIndex: 10_007,
+            readPerpIndex: 10007,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -761,20 +644,16 @@ library CanonicalAssets {
             symbol: "COIN",
             venueSymbol: "xyz:COIN",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[30] = T.AssetInit({
             id: 30,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 30,
-            readPerpIndex: 10_030,
+            readPerpIndex: 10030,
             marginTableId: 20,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -786,20 +665,16 @@ library CanonicalAssets {
             symbol: "COPPER",
             venueSymbol: "xyz:COPPER",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[31] = T.AssetInit({
             id: 31,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 18,
-            readPerpIndex: 10_018,
+            readPerpIndex: 10018,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -811,20 +686,16 @@ library CanonicalAssets {
             symbol: "CRCL",
             venueSymbol: "xyz:CRCL",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[32] = T.AssetInit({
             id: 32,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 37,
-            readPerpIndex: 10_037,
+            readPerpIndex: 10037,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -836,20 +707,16 @@ library CanonicalAssets {
             symbol: "CRWV",
             venueSymbol: "xyz:CRWV",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[33] = T.AssetInit({
             id: 33,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 82,
-            readPerpIndex: 10_082,
+            readPerpIndex: 10082,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -861,20 +728,16 @@ library CanonicalAssets {
             symbol: "DELL",
             venueSymbol: "xyz:DELL",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[34] = T.AssetInit({
             id: 34,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 74,
-            readPerpIndex: 10_074,
+            readPerpIndex: 10074,
             marginTableId: 20,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -886,20 +749,16 @@ library CanonicalAssets {
             symbol: "EWT",
             venueSymbol: "xyz:EWT",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[35] = T.AssetInit({
             id: 35,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 83,
-            readPerpIndex: 10_083,
+            readPerpIndex: 10083,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -911,20 +770,16 @@ library CanonicalAssets {
             symbol: "IBM",
             venueSymbol: "xyz:IBM",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 1000
         });
         assets[36] = T.AssetInit({
             id: 36,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 86,
-            readPerpIndex: 10_086,
+            readPerpIndex: 10086,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -936,20 +791,16 @@ library CanonicalAssets {
             symbol: "NBIS",
             venueSymbol: "xyz:NBIS",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[37] = T.AssetInit({
             id: 37,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 88,
-            readPerpIndex: 10_088,
+            readPerpIndex: 10088,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -961,20 +812,16 @@ library CanonicalAssets {
             symbol: "NOK",
             venueSymbol: "xyz:NOK",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[38] = T.AssetInit({
             id: 38,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 11,
-            readPerpIndex: 10_011,
+            readPerpIndex: 10011,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -986,20 +833,16 @@ library CanonicalAssets {
             symbol: "ORCL",
             venueSymbol: "xyz:ORCL",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 1000
         });
         assets[39] = T.AssetInit({
             id: 39,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 60,
-            readPerpIndex: 10_060,
+            readPerpIndex: 10060,
             marginTableId: 10,
             sizeDecimals: 0,
             maxPriceDecimals: 6,
@@ -1011,20 +854,16 @@ library CanonicalAssets {
             symbol: "PURRDAT",
             venueSymbol: "xyz:PURRDAT",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[40] = T.AssetInit({
             id: 40,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 81,
-            readPerpIndex: 10_081,
+            readPerpIndex: 10081,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -1036,20 +875,16 @@ library CanonicalAssets {
             symbol: "QNT",
             venueSymbol: "xyz:QNT",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[41] = T.AssetInit({
             id: 41,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 62,
-            readPerpIndex: 10_062,
+            readPerpIndex: 10062,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -1061,20 +896,16 @@ library CanonicalAssets {
             symbol: "RKLB",
             venueSymbol: "xyz:RKLB",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[42] = T.AssetInit({
             id: 42,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 98,
-            readPerpIndex: 10_098,
+            readPerpIndex: 10098,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -1086,20 +917,16 @@ library CanonicalAssets {
             symbol: "SHAZ",
             venueSymbol: "xyz:SHAZ",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[43] = T.AssetInit({
             id: 43,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 36,
-            readPerpIndex: 10_036,
+            readPerpIndex: 10036,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -1111,20 +938,16 @@ library CanonicalAssets {
             symbol: "USAR",
             venueSymbol: "xyz:USAR",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[44] = T.AssetInit({
             id: 44,
             layer: 2,
             perpDexIndex: 1,
             perpIndex: 87,
-            readPerpIndex: 10_087,
+            readPerpIndex: 10087,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1136,20 +959,16 @@ library CanonicalAssets {
             symbol: "WDC",
             venueSymbol: "xyz:WDC",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 111
+            targetWeightBps: 0
         });
         assets[45] = T.AssetInit({
             id: 45,
             layer: 3,
             perpDexIndex: 1,
             perpIndex: 13,
-            readPerpIndex: 10_013,
+            readPerpIndex: 10013,
             marginTableId: 20,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1161,20 +980,16 @@ library CanonicalAssets {
             symbol: "AMZN",
             venueSymbol: "xyz:AMZN",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 223
+            targetWeightBps: 0
         });
         assets[46] = T.AssetInit({
             id: 46,
             layer: 3,
             perpDexIndex: 1,
             perpIndex: 28,
-            readPerpIndex: 10_028,
+            readPerpIndex: 10028,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1186,20 +1001,16 @@ library CanonicalAssets {
             symbol: "BABA",
             venueSymbol: "xyz:BABA",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 223
+            targetWeightBps: 0
         });
         assets[47] = T.AssetInit({
             id: 47,
             layer: 3,
             perpDexIndex: 1,
             perpIndex: 12,
-            readPerpIndex: 10_012,
+            readPerpIndex: 10012,
             marginTableId: 20,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1211,20 +1022,16 @@ library CanonicalAssets {
             symbol: "GOOGL",
             venueSymbol: "xyz:GOOGL",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 222
+            targetWeightBps: 1000
         });
         assets[48] = T.AssetInit({
             id: 48,
             layer: 3,
             perpDexIndex: 1,
             perpIndex: 8,
-            readPerpIndex: 10_008,
+            readPerpIndex: 10008,
             marginTableId: 20,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1236,20 +1043,16 @@ library CanonicalAssets {
             symbol: "META",
             venueSymbol: "xyz:META",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 222
+            targetWeightBps: 0
         });
         assets[49] = T.AssetInit({
             id: 49,
             layer: 3,
             perpDexIndex: 1,
             perpIndex: 79,
-            readPerpIndex: 10_079,
+            readPerpIndex: 10079,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -1261,20 +1064,16 @@ library CanonicalAssets {
             symbol: "MINIMAX",
             venueSymbol: "xyz:MINIMAX",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 222
+            targetWeightBps: 0
         });
         assets[50] = T.AssetInit({
             id: 50,
             layer: 3,
             perpDexIndex: 1,
             perpIndex: 10,
-            readPerpIndex: 10_010,
+            readPerpIndex: 10010,
             marginTableId: 20,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1286,20 +1085,16 @@ library CanonicalAssets {
             symbol: "MSFT",
             venueSymbol: "xyz:MSFT",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 222
+            targetWeightBps: 1000
         });
         assets[51] = T.AssetInit({
             id: 51,
             layer: 3,
             perpDexIndex: 1,
             perpIndex: 43,
-            readPerpIndex: 10_043,
+            readPerpIndex: 10043,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1311,20 +1106,16 @@ library CanonicalAssets {
             symbol: "SOFTBANK",
             venueSymbol: "xyz:SOFTBANK",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 222
+            targetWeightBps: 0
         });
         assets[52] = T.AssetInit({
             id: 52,
             layer: 3,
             perpDexIndex: 1,
             perpIndex: 76,
-            readPerpIndex: 10_076,
+            readPerpIndex: 10076,
             marginTableId: 20,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -1336,20 +1127,16 @@ library CanonicalAssets {
             symbol: "SPCX",
             venueSymbol: "xyz:SPCX",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 222
+            targetWeightBps: 0
         });
         assets[53] = T.AssetInit({
             id: 53,
             layer: 3,
             perpDexIndex: 1,
             perpIndex: 91,
-            readPerpIndex: 10_091,
+            readPerpIndex: 10091,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1361,20 +1148,16 @@ library CanonicalAssets {
             symbol: "ZHIPU",
             venueSymbol: "xyz:ZHIPU",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 222
+            targetWeightBps: 0
         });
         assets[54] = T.AssetInit({
             id: 54,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 9,
-            readPerpIndex: 10_009,
+            readPerpIndex: 10009,
             marginTableId: 20,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1386,20 +1169,16 @@ library CanonicalAssets {
             symbol: "AAPL",
             venueSymbol: "xyz:AAPL",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 143
+            targetWeightBps: 0
         });
         assets[55] = T.AssetInit({
             id: 55,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 80,
-            readPerpIndex: 10_080,
+            readPerpIndex: 10080,
             marginTableId: 10,
             sizeDecimals: 1,
             maxPriceDecimals: 5,
@@ -1411,20 +1190,16 @@ library CanonicalAssets {
             symbol: "BB",
             venueSymbol: "xyz:BB",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 143
+            targetWeightBps: 0
         });
         assets[56] = T.AssetInit({
             id: 56,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 94,
-            readPerpIndex: 10_094,
+            readPerpIndex: 10094,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -1436,20 +1211,16 @@ library CanonicalAssets {
             symbol: "BOT",
             venueSymbol: "xyz:BOT",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 143
+            targetWeightBps: 0
         });
         assets[57] = T.AssetInit({
             id: 57,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 53,
-            readPerpIndex: 10_053,
+            readPerpIndex: 10053,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -1461,20 +1232,16 @@ library CanonicalAssets {
             symbol: "DKNG",
             venueSymbol: "xyz:DKNG",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 143
+            targetWeightBps: 0
         });
         assets[58] = T.AssetInit({
             id: 58,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 70,
-            readPerpIndex: 10_070,
+            readPerpIndex: 10070,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -1486,20 +1253,16 @@ library CanonicalAssets {
             symbol: "EBAY",
             venueSymbol: "xyz:EBAY",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 143
+            targetWeightBps: 0
         });
         assets[59] = T.AssetInit({
             id: 59,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 51,
-            readPerpIndex: 10_051,
+            readPerpIndex: 10051,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -1511,20 +1274,16 @@ library CanonicalAssets {
             symbol: "HIMS",
             venueSymbol: "xyz:HIMS",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 143
+            targetWeightBps: 0
         });
         assets[60] = T.AssetInit({
             id: 60,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 45,
-            readPerpIndex: 10_045,
+            readPerpIndex: 10045,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1536,20 +1295,16 @@ library CanonicalAssets {
             symbol: "HYUNDAI",
             venueSymbol: "xyz:HYUNDAI",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 143
+            targetWeightBps: 0
         });
         assets[61] = T.AssetInit({
             id: 61,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 21,
-            readPerpIndex: 10_021,
+            readPerpIndex: 10021,
             marginTableId: 10,
             sizeDecimals: 4,
             maxPriceDecimals: 2,
@@ -1561,20 +1316,16 @@ library CanonicalAssets {
             symbol: "LLY",
             venueSymbol: "xyz:LLY",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 143
+            targetWeightBps: 0
         });
         assets[62] = T.AssetInit({
             id: 62,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 19,
-            readPerpIndex: 10_019,
+            readPerpIndex: 10019,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1586,20 +1337,16 @@ library CanonicalAssets {
             symbol: "NFLX",
             venueSymbol: "xyz:NFLX",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 143
+            targetWeightBps: 0
         });
         assets[63] = T.AssetInit({
             id: 63,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 85,
-            readPerpIndex: 10_085,
+            readPerpIndex: 10085,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -1611,20 +1358,16 @@ library CanonicalAssets {
             symbol: "NOW",
             venueSymbol: "xyz:NOW",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 143
+            targetWeightBps: 0
         });
         assets[64] = T.AssetInit({
             id: 64,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 6,
-            readPerpIndex: 10_006,
+            readPerpIndex: 10006,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1636,20 +1379,16 @@ library CanonicalAssets {
             symbol: "PLTR",
             venueSymbol: "xyz:PLTR",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 143
+            targetWeightBps: 1000
         });
         assets[65] = T.AssetInit({
             id: 65,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 27,
-            readPerpIndex: 10_027,
+            readPerpIndex: 10027,
             marginTableId: 10,
             sizeDecimals: 2,
             maxPriceDecimals: 4,
@@ -1661,20 +1400,16 @@ library CanonicalAssets {
             symbol: "RIVN",
             venueSymbol: "xyz:RIVN",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 143
+            targetWeightBps: 0
         });
         assets[66] = T.AssetInit({
             id: 66,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 1,
-            readPerpIndex: 10_001,
+            readPerpIndex: 10001,
             marginTableId: 20,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1686,20 +1421,16 @@ library CanonicalAssets {
             symbol: "TSLA",
             venueSymbol: "xyz:TSLA",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 142
+            targetWeightBps: 1000
         });
         assets[67] = T.AssetInit({
             id: 67,
             layer: 4,
             perpDexIndex: 1,
             perpIndex: 69,
-            readPerpIndex: 10_069,
+            readPerpIndex: 10069,
             marginTableId: 10,
             sizeDecimals: 3,
             maxPriceDecimals: 3,
@@ -1711,13 +1442,9 @@ library CanonicalAssets {
             symbol: "ZM",
             venueSymbol: "xyz:ZM",
             risk: T.RiskParameters({
-                maxAbsWeightBps: 1000,
-                minLeverageBps: 10_000,
-                maxLeverageBps: 10_000,
-                maxSlippageBps: 100,
-                enabled: true
+                maxAbsWeightBps: 1000, minLeverageBps: 10000, maxLeverageBps: 10000, maxSlippageBps: 100, enabled: true
             }),
-            targetWeightBps: 142
+            targetWeightBps: 0
         });
     }
 }

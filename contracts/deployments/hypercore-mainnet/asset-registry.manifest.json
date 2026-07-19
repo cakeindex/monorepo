@@ -51,7 +51,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 334,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -80,7 +80,7 @@
       "marginMode": null,
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 334,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -109,7 +109,7 @@
       "marginMode": null,
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 333,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -138,7 +138,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 333,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -167,7 +167,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 333,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -196,7 +196,7 @@
       "marginMode": "noCross",
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 333,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -225,7 +225,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 96,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -254,7 +254,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 96,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -283,7 +283,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 96,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -312,7 +312,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 96,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -341,7 +341,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 96,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -370,7 +370,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -399,7 +399,7 @@
       "marginMode": "noCross",
       "marginTableId": 5,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -428,7 +428,7 @@
       "marginMode": null,
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -457,7 +457,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -486,7 +486,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -515,7 +515,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -544,7 +544,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -573,7 +573,7 @@
       "marginMode": null,
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -602,7 +602,7 @@
       "marginMode": null,
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -631,7 +631,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -660,7 +660,7 @@
       "marginMode": null,
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -689,7 +689,7 @@
       "marginMode": null,
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -718,7 +718,7 @@
       "marginMode": "noCross",
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -747,7 +747,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -776,7 +776,7 @@
       "marginMode": null,
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -805,7 +805,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 95,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -834,7 +834,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 112,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -863,7 +863,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 112,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -892,7 +892,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -921,7 +921,7 @@
       "marginMode": "noCross",
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -950,7 +950,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -979,7 +979,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1008,7 +1008,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1037,7 +1037,7 @@
       "marginMode": "noCross",
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1066,7 +1066,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1095,7 +1095,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1124,7 +1124,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1153,7 +1153,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1182,7 +1182,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1211,7 +1211,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1240,7 +1240,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1269,7 +1269,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1298,7 +1298,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1327,7 +1327,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 111,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1356,7 +1356,7 @@
       "marginMode": null,
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 223,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1385,7 +1385,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 223,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1414,7 +1414,7 @@
       "marginMode": null,
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1443,7 +1443,7 @@
       "marginMode": null,
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1472,7 +1472,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1501,7 +1501,7 @@
       "marginMode": null,
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1530,7 +1530,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1559,7 +1559,7 @@
       "marginMode": null,
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1588,7 +1588,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 222,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1617,7 +1617,7 @@
       "marginMode": null,
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1646,7 +1646,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1675,7 +1675,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1704,7 +1704,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1733,7 +1733,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1762,7 +1762,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1791,7 +1791,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1820,7 +1820,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1849,7 +1849,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1878,7 +1878,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1907,7 +1907,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1936,7 +1936,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 143,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1965,7 +1965,7 @@
       "marginMode": null,
       "marginTableId": 20,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 142,
+      "initialTargetWeightBps": 1000,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -1994,7 +1994,7 @@
       "marginMode": "noCross",
       "marginTableId": 10,
       "metadataSnapshotSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30",
-      "initialTargetWeightBps": 142,
+      "initialTargetWeightBps": 0,
       "risk": {
         "maxAbsWeightBps": 1000,
         "minLeverageBps": 10000,
@@ -2004,5 +2004,5 @@
       }
     }
   ],
-  "manifestRoot": "0xcb9e0585016d90adac58defd8a6c3a4612286dd51172d12599e41e891307fa74"
+  "manifestRoot": "0xc6c5550a7b85dc99cb6e3c4b003c5d0d14ce1bd175df3fecaaedab9948625c4a"
 }

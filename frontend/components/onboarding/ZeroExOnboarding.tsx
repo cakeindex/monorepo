@@ -7,12 +7,7 @@ import {
   useState,
   type ChangeEvent,
 } from "react";
-import Link from "next/link";
-import {
-  formatUnits,
-  parseUnits,
-  type Address,
-} from "viem";
+import { formatUnits, parseUnits, type Address } from "viem";
 
 import { createBrowserAnalytics } from "@/lib/onboarding/analytics";
 import {
@@ -68,7 +63,11 @@ function shortAddress(address: string): string {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
-function formatAmount(value: string | bigint, decimals: number, precision = 6): string {
+function formatAmount(
+  value: string | bigint,
+  decimals: number,
+  precision = 6,
+): string {
   const formatted = formatUnits(BigInt(value), decimals);
   const [whole, fraction = ""] = formatted.split(".");
   const trimmed = fraction.slice(0, precision).replace(/0+$/, "");
@@ -97,7 +96,8 @@ function feeLabel(
 function errorRecovery(error: OnboardingError, swapConfirmed: boolean): string {
   if (error.code === "QUOTE_EXPIRED") return "Refresh the firm quote.";
   if (error.code === "WRONG_NETWORK") return "Switch to HyperEVM and retry.";
-  if (error.code === "ACCOUNT_CHANGED") return "Reconnect and request a new quote.";
+  if (error.code === "ACCOUNT_CHANGED")
+    return "Reconnect and request a new quote.";
   if (error.code === "RATE_LIMITED" || error.code === "UPSTREAM_RATE_LIMITED") {
     return "Wait for the displayed retry window, then refresh.";
   }
@@ -144,8 +144,12 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
   const [busy, setBusy] = useState<BusyStage>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<OnboardingError | null>(null);
-  const [submittedSwap, setSubmittedSwap] = useState<SubmittedSwap | null>(null);
-  const [confirmedSwap, setConfirmedSwap] = useState<ConfirmedSwap | null>(null);
+  const [submittedSwap, setSubmittedSwap] = useState<SubmittedSwap | null>(
+    null,
+  );
+  const [confirmedSwap, setConfirmedSwap] = useState<ConfirmedSwap | null>(
+    null,
+  );
   const [depositPlan, setDepositPlan] = useState<VaultDepositPlan | null>(null);
   const [submittedDeposit, setSubmittedDeposit] =
     useState<SubmittedDeposit | null>(null);
@@ -216,7 +220,11 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
   );
 
   const refreshBalance = useCallback(
-    async (walletPort: WalletPort, owner: Address, selected: SupportedSellToken) => {
+    async (
+      walletPort: WalletPort,
+      owner: Address,
+      selected: SupportedSellToken,
+    ) => {
       const nextBalance =
         selected.kind === "native"
           ? await walletPort.getNativeBalance(owner)
@@ -295,7 +303,8 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
       void wallet?.getContext().then((context) => {
         setAccount(context.account);
         setChainId(context.chainId);
-        if (context.account) void refreshBalance(wallet, context.account, token);
+        if (context.account)
+          void refreshBalance(wallet, context.account, token);
       });
     };
     provider.on?.("accountsChanged", handleWalletChange);
@@ -556,7 +565,9 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
         );
       }
       setUsdcBalance(actualBalance);
-      setUsdcDepositAmount(formatUnits(actualBalance, config.canonicalUsdc.decimals));
+      setUsdcDepositAmount(
+        formatUnits(actualBalance, config.canonicalUsdc.decimals),
+      );
       setNotice(
         "Actual canonical USDC balance loaded. Choose an amount, then preview the CAKE shares.",
       );
@@ -596,7 +607,8 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
         wallet,
         output: depositPlan,
         config,
-        tokenKind: depositPlan.source === "existing-usdc" ? "erc20" : token.kind,
+        tokenKind:
+          depositPlan.source === "existing-usdc" ? "erc20" : token.kind,
         analytics: analytics ?? undefined,
         onSubmitted: setSubmittedDeposit,
       });
@@ -682,22 +694,19 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
   }
 
   const approvalNeeded =
-    token.kind === "erc20" && envelope?.kind === "quote" &&
+    token.kind === "erc20" &&
+    envelope?.kind === "quote" &&
     envelope.quote.issues.allowance !== null;
   const priceHasBalanceIssue =
     envelope?.kind === "price" && envelope.quote.issues.balance !== null;
 
   return (
     <main className={styles.shell}>
-      <header className={styles.header}>
-        <Link href="/" className={styles.brand}>
-          $CAKE
-        </Link>
-        <div className={styles.networkPill}>HyperEVM · 999</div>
-      </header>
-
       <section className={styles.intro}>
-        <p className={styles.eyebrow}>USDC onboarding</p>
+        <div className={styles.introTopline}>
+          <p className={styles.eyebrow}>USDC onboarding</p>
+          <div className={styles.networkPill}>HyperEVM · 999</div>
+        </div>
         <h1 className={styles.title}>Fund a CAKE deposit from HyperEVM.</h1>
         <p className={styles.lede}>
           Swap an allowlisted token through 0x, confirm the canonical USDC that
@@ -705,7 +714,10 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
         </p>
         <p className={styles.scopeNote}>
           Same-chain swaps only. Cross-chain, HyperCore, and gasless routes are
-          disabled. {!config.enabled ? "0x swaps are currently paused; standard USDC deposits remain available." : ""}
+          disabled.{" "}
+          {!config.enabled
+            ? "0x swaps are currently paused; standard USDC deposits remain available."
+            : ""}
         </p>
       </section>
 
@@ -778,8 +790,8 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                       setAmount("");
                       clearQuoteForInputChange();
                       if (wallet && account && !wrongNetwork) {
-                        void refreshBalance(wallet, account, nextToken).catch(() =>
-                          setBalance(null),
+                        void refreshBalance(wallet, account, nextToken).catch(
+                          () => setBalance(null),
                         );
                       } else {
                         setBalance(null);
@@ -789,7 +801,9 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                     {config.sellTokens.map((candidate) => (
                       <option key={candidate.address} value={candidate.address}>
                         {candidate.symbol}
-                        {candidate.kind === "erc20" ? ` · ${candidate.name}` : " · native gas token"}
+                        {candidate.kind === "erc20"
+                          ? ` · ${candidate.name}`
+                          : " · native gas token"}
                       </option>
                     ))}
                   </select>
@@ -800,7 +814,8 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                     Sell amount
                     {balance !== null ? (
                       <small>
-                        Balance: {formatAmount(balance, token.decimals)} {token.symbol}
+                        Balance: {formatAmount(balance, token.decimals)}{" "}
+                        {token.symbol}
                       </small>
                     ) : null}
                   </span>
@@ -813,7 +828,9 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                         setAmount(event.target.value);
                         clearQuoteForInputChange();
                       }}
-                      aria-invalid={amount.length > 0 && amountBaseUnits === null}
+                      aria-invalid={
+                        amount.length > 0 && amountBaseUnits === null
+                      }
                     />
                     {token.kind === "erc20" ? (
                       <button type="button" onClick={useErc20Balance}>
@@ -822,8 +839,9 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                     ) : null}
                   </div>
                   <small>
-                    Allowed: {formatAmount(token.minSellAmount, token.decimals)}–
-                    {formatAmount(token.maxSellAmount, token.decimals)} {token.symbol}
+                    Allowed: {formatAmount(token.minSellAmount, token.decimals)}
+                    –{formatAmount(token.maxSellAmount, token.decimals)}{" "}
+                    {token.symbol}
                   </small>
                 </label>
 
@@ -831,8 +849,8 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                   <p className={styles.reserveNote}>
                     No “max” is offered for native HYPE. The app protects at
                     least {formatAmount(config.nativeGasReserveWei, 18)} HYPE,
-                    plus the submitted EIP-1559 fee cap, for transaction gas
-                    and the later deposit.
+                    plus the submitted EIP-1559 fee cap, for transaction gas and
+                    the later deposit.
                   </p>
                 ) : null}
 
@@ -855,7 +873,10 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                 </label>
               </fieldset>
 
-              {config.enabled && !wrongNetwork && !confirmedSwap && !submittedSwap ? (
+              {config.enabled &&
+              !wrongNetwork &&
+              !confirmedSwap &&
+              !submittedSwap ? (
                 <div className={styles.actions}>
                   {!envelope ? (
                     <button
@@ -864,16 +885,22 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                       disabled={!amountBaseUnits || busy !== null}
                       onClick={() => void requestQuote("price")}
                     >
-                      {busy === "pricing" ? "Checking price…" : "Check indicative price"}
+                      {busy === "pricing"
+                        ? "Checking price…"
+                        : "Check indicative price"}
                     </button>
                   ) : envelope.kind === "price" ? (
                     <button
                       type="button"
                       className={styles.primaryButton}
-                      disabled={priceHasBalanceIssue || busy !== null || quoteExpired}
+                      disabled={
+                        priceHasBalanceIssue || busy !== null || quoteExpired
+                      }
                       onClick={() => void requestQuote("quote")}
                     >
-                      {busy === "quoting" ? "Building firm quote…" : "Get firm quote"}
+                      {busy === "quoting"
+                        ? "Building firm quote…"
+                        : "Get firm quote"}
                     </button>
                   ) : approvalNeeded ? (
                     <button
@@ -893,7 +920,9 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                       disabled={busy !== null || quoteExpired}
                       onClick={() => void swap()}
                     >
-                      {busy === "swapping" ? "Confirming swap…" : "Swap for USDC"}
+                      {busy === "swapping"
+                        ? "Confirming swap…"
+                        : "Swap for USDC"}
                     </button>
                   )}
                   {quoteExpired && envelope ? (
@@ -914,7 +943,11 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
           {envelope ? (
             <div className={styles.quotePanel}>
               <div className={styles.quoteTitleRow}>
-                <strong>{envelope.kind === "price" ? "Indicative price" : "Firm quote"}</strong>
+                <strong>
+                  {envelope.kind === "price"
+                    ? "Indicative price"
+                    : "Firm quote"}
+                </strong>
                 <span className={quoteExpired ? styles.expired : styles.live}>
                   {quoteExpired ? "Stale" : `${expiresIn}s local validity`}
                 </span>
@@ -922,11 +955,20 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
               <dl className={styles.details}>
                 <div>
                   <dt>Sell amount</dt>
-                  <dd>{formatAmount(envelope.quote.sellAmount, token.decimals)} {token.symbol}</dd>
+                  <dd>
+                    {formatAmount(envelope.quote.sellAmount, token.decimals)}{" "}
+                    {token.symbol}
+                  </dd>
                 </div>
                 <div>
                   <dt>Minimum received</dt>
-                  <dd>{formatAmount(envelope.quote.minBuyAmount, config.canonicalUsdc.decimals)} USDC</dd>
+                  <dd>
+                    {formatAmount(
+                      envelope.quote.minBuyAmount,
+                      config.canonicalUsdc.decimals,
+                    )}{" "}
+                    USDC
+                  </dd>
                 </div>
                 <div>
                   <dt>Route</dt>
@@ -938,11 +980,20 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                 </div>
                 <div>
                   <dt>Price impact</dt>
-                  <dd>Unavailable — 0x Swap API v2 does not publish an estimate</dd>
+                  <dd>
+                    Unavailable — 0x Swap API v2 does not publish an estimate
+                  </dd>
                 </div>
                 <div>
                   <dt>0x fee</dt>
-                  <dd>{feeLabel(envelope.quote.fees.zeroEx, envelope, token, config)}</dd>
+                  <dd>
+                    {feeLabel(
+                      envelope.quote.fees.zeroEx,
+                      envelope,
+                      token,
+                      config,
+                    )}
+                  </dd>
                 </div>
                 <div>
                   <dt>Integrator fee</dt>
@@ -956,7 +1007,9 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                 </div>
                 <div>
                   <dt>Estimated gas</dt>
-                  <dd>{Number(envelope.quote.estimatedGas).toLocaleString()} units</dd>
+                  <dd>
+                    {Number(envelope.quote.estimatedGas).toLocaleString()} units
+                  </dd>
                 </div>
                 <div>
                   <dt>Estimated network fee</dt>
@@ -973,7 +1026,8 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                 <div>
                   <dt>Quote expiry</dt>
                   <dd>
-                    {new Date(envelope.expiresAt).toLocaleTimeString()} · CAKE local staleness window
+                    {new Date(envelope.expiresAt).toLocaleTimeString()} · CAKE
+                    local staleness window
                   </dd>
                 </div>
               </dl>
@@ -1009,7 +1063,9 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                 onClick={() => void retryDepositConfirmation()}
                 disabled={busy !== null}
               >
-                {busy === "depositing" ? "Checking receipt…" : "Retry deposit confirmation"}
+                {busy === "depositing"
+                  ? "Checking receipt…"
+                  : "Retry deposit confirmation"}
               </button>
             </div>
           ) : !depositPlan && submittedSwap ? (
@@ -1017,8 +1073,8 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
               <strong>Swap submitted — confirmation unresolved</strong>
               <p>
                 Transaction {shortAddress(submittedSwap.hash)} may still
-                confirm. Do not submit another swap; retry confirmation for
-                this hash.
+                confirm. Do not submit another swap; retry confirmation for this
+                hash.
               </p>
               <button
                 type="button"
@@ -1026,7 +1082,9 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                 onClick={() => void retrySwapConfirmation()}
                 disabled={busy !== null}
               >
-                {busy === "swapping" ? "Checking receipt…" : "Retry swap confirmation"}
+                {busy === "swapping"
+                  ? "Checking receipt…"
+                  : "Retry swap confirmation"}
               </button>
             </div>
           ) : !depositPlan && confirmedSwap ? (
@@ -1042,7 +1100,9 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                 onClick={() => void retryOutputCheck()}
                 disabled={busy !== null}
               >
-                {busy === "checking-output" ? "Reading USDC…" : "Retry actual USDC check"}
+                {busy === "checking-output"
+                  ? "Reading USDC…"
+                  : "Retry actual USDC check"}
               </button>
             </div>
           ) : !depositPlan ? (
@@ -1058,7 +1118,9 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                   <span className={styles.labelRow}>
                     USDC deposit amount
                     <small>
-                      Balance: {formatAmount(usdcBalance, config.canonicalUsdc.decimals)} USDC
+                      Balance:{" "}
+                      {formatAmount(usdcBalance, config.canonicalUsdc.decimals)}{" "}
+                      USDC
                     </small>
                   </span>
                   <div className={styles.amountRow}>
@@ -1101,8 +1163,11 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                   submittedSwap !== null
                 }
               >
-                {busy === "checking-output" ? "Reading USDC…" :
-                  usdcBalance === null ? "Load actual USDC balance" : "Refresh actual USDC balance"}
+                {busy === "checking-output"
+                  ? "Reading USDC…"
+                  : usdcBalance === null
+                    ? "Load actual USDC balance"
+                    : "Refresh actual USDC balance"}
               </button>
               {usdcBalance !== null ? (
                 <button
@@ -1124,15 +1189,34 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                       ? "Actual USDC received"
                       : "USDC deposit amount"}
                   </dt>
-                  <dd>{formatAmount(depositPlan.assets, config.canonicalUsdc.decimals)} USDC</dd>
+                  <dd>
+                    {formatAmount(
+                      depositPlan.assets,
+                      config.canonicalUsdc.decimals,
+                    )}{" "}
+                    USDC
+                  </dd>
                 </div>
                 <div>
                   <dt>Current USDC balance</dt>
-                  <dd>{formatAmount(depositPlan.actualUsdcBalance, config.canonicalUsdc.decimals)} USDC</dd>
+                  <dd>
+                    {formatAmount(
+                      depositPlan.actualUsdcBalance,
+                      config.canonicalUsdc.decimals,
+                    )}{" "}
+                    USDC
+                  </dd>
                 </div>
                 <div>
                   <dt>CAKE share preview</dt>
-                  <dd>≈ {formatAmount(depositPlan.cakeSharesPreview, config.cakeVault.decimals)} CAKE</dd>
+                  <dd>
+                    ≈{" "}
+                    {formatAmount(
+                      depositPlan.cakeSharesPreview,
+                      config.cakeVault.decimals,
+                    )}{" "}
+                    CAKE
+                  </dd>
                 </div>
                 <div>
                   <dt>Vault</dt>
@@ -1161,7 +1245,9 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
                   onClick={() => void deposit()}
                   disabled={busy !== null}
                 >
-                  {busy === "depositing" ? "Confirming CAKE deposit…" : "Deposit actual USDC into CAKE"}
+                  {busy === "depositing"
+                    ? "Confirming CAKE deposit…"
+                    : "Deposit actual USDC into CAKE"}
                 </button>
               )}
               <p className={styles.recoveryNote}>

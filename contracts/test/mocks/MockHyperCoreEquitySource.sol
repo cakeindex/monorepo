@@ -25,13 +25,7 @@ contract MockHyperCoreEquitySource is IHyperCoreEquitySource {
         _spotBalance = SpotBalance(total, hold, entryNtl);
     }
 
-    function setSummary(
-        uint32 dex,
-        int64 accountValue,
-        uint64 marginUsed,
-        uint64 ntlPos,
-        int64 rawUsd
-    ) external {
+    function setSummary(uint32 dex, int64 accountValue, uint64 marginUsed, uint64 ntlPos, int64 rawUsd) external {
         _summaries[dex] = AccountMarginSummary(accountValue, marginUsed, ntlPos, rawUsd);
     }
 
@@ -76,11 +70,7 @@ contract MockHyperCoreEquitySource is IHyperCoreEquitySource {
         return _spotBalance;
     }
 
-    function accountMarginSummary(uint32 perpDexIndex, address)
-        external
-        view
-        returns (AccountMarginSummary memory)
-    {
+    function accountMarginSummary(uint32 perpDexIndex, address) external view returns (AccountMarginSummary memory) {
         if (revertSummaryRead) revert("SUMMARY_READ");
         return _summaries[perpDexIndex];
     }

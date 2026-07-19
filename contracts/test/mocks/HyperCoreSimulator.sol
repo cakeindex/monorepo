@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
+import { HyperCoreTypes } from "../../src/hyperevm/HyperCoreTypes.sol";
 import { ICoreWriter } from "../../src/interfaces/ICoreWriter.sol";
 import { CoreWriterActions } from "../../src/libraries/CoreWriterActions.sol";
-import { HyperCoreTypes } from "../../src/hyperevm/HyperCoreTypes.sol";
 import { PrecompileHyperCoreEngine } from "../harness/HyperCoreSimulator.sol";
 import { CoreWriterSimulator } from "./CoreWriterSimulator.sol";
 
@@ -122,16 +122,10 @@ contract HyperCoreSimulator is ICoreWriter {
     }
 
     event ActionQueued(
-        uint256 indexed actionId,
-        address indexed user,
-        bytes4 indexed header,
-        uint64 executeAtL1Block,
-        bool forceReject
+        uint256 indexed actionId, address indexed user, bytes4 indexed header, uint64 executeAtL1Block, bool forceReject
     );
     event ActionExecuted(uint256 indexed actionId, address indexed user, bytes4 indexed header);
-    event ActionRejected(
-        uint256 indexed actionId, address indexed user, bytes4 indexed header, RejectReason reason
-    );
+    event ActionRejected(uint256 indexed actionId, address indexed user, bytes4 indexed header, RejectReason reason);
     event ActionDropped(uint256 indexed actionId, address indexed user, bytes4 indexed header);
     event OrderFilled(
         uint256 indexed actionId,
@@ -145,11 +139,7 @@ contract HyperCoreSimulator is ICoreWriter {
     );
     event CloidSeeded(address indexed user, uint32 indexed asset, uint128 indexed cloid);
     event CloidCancelled(
-        uint256 indexed actionId,
-        address indexed user,
-        uint32 indexed asset,
-        uint128 cloid,
-        bool existed
+        uint256 indexed actionId, address indexed user, uint32 indexed asset, uint128 cloid, bool existed
     );
     event L1BlockAdvanced(uint64 indexed l1BlockNumber);
 
@@ -390,8 +380,7 @@ contract HyperCoreSimulator is ICoreWriter {
         Market storage marketConfig = _markets[order.asset];
         if (!marketConfig.configured) return (false, RejectReason.MarketNotConfigured);
 
-        (RejectReason fillReason, uint256 filledNative, uint256 sizeScale) =
-            _calculateFill(marketConfig, order);
+        (RejectReason fillReason, uint256 filledNative, uint256 sizeScale) = _calculateFill(marketConfig, order);
         if (fillReason != RejectReason.None) return (false, fillReason);
 
         return _applyPositionFill(actionId, user, order, filledNative, sizeScale);
@@ -420,8 +409,7 @@ contract HyperCoreSimulator is ICoreWriter {
 
         uint64 marketPx = order.isBuy ? marketConfig.ask : marketConfig.bid;
         uint64 normalizedMarketPx = _checkedNormalizePrice(marketPx, marketConfig.szDecimals);
-        bool marketable =
-            order.isBuy ? order.limitPx >= normalizedMarketPx : order.limitPx <= normalizedMarketPx;
+        bool marketable = order.isBuy ? order.limitPx >= normalizedMarketPx : order.limitPx <= normalizedMarketPx;
         if (!marketable) return (RejectReason.LimitPriceNotMarketable, 0, 0);
         if (marketConfig.fillBps == 0) return (RejectReason.NoLiquidity, 0, 0);
 
@@ -485,14 +473,7 @@ contract HyperCoreSimulator is ICoreWriter {
         int64 resultingPosition
     ) private {
         emit OrderFilled(
-            actionId,
-            user,
-            order.asset,
-            order.isBuy,
-            order.reduceOnly,
-            order.size,
-            filledSizeE8,
-            resultingPosition
+            actionId, user, order.asset, order.isBuy, order.reduceOnly, order.size, filledSizeE8, resultingPosition
         );
     }
 
@@ -569,18 +550,11 @@ contract HyperCoreSimulator is ICoreWriter {
     function getAction(uint256 actionId)
         external
         view
-        returns (
-            address user,
-            uint64 executeAtL1Block,
-            ActionStatus status,
-            bool forceReject,
-            bytes memory data
-        )
+        returns (address user, uint64 executeAtL1Block, ActionStatus status, bool forceReject, bytes memory data)
     {
         if (actionId >= nextActionId) revert UnknownAction(actionId);
         QueuedAction storage action = _actions[actionId];
-        return
-            (action.user, action.executeAtL1Block, action.status, action.forceReject, action.data);
+        return (action.user, action.executeAtL1Block, action.status, action.forceReject, action.data);
     }
 
     // -------------------------------------------------------------------------
@@ -591,9 +565,7 @@ contract HyperCoreSimulator is ICoreWriter {
         _precompileEngine.install(initialL1Block);
     }
 
-    function setPrecompileResponse(address precompile, bytes calldata input, bytes calldata output)
-        external
-    {
+    function setPrecompileResponse(address precompile, bytes calldata input, bytes calldata output) external {
         _precompileEngine.setPrecompileResponse(precompile, input, output);
     }
 
@@ -601,21 +573,13 @@ contract HyperCoreSimulator is ICoreWriter {
         _precompileEngine.setPrecompileGasBurn(precompile, input);
     }
 
-    function seedPosition(
-        address account,
-        uint32 perp,
-        HyperCoreTypes.PerpPosition calldata seededPosition
-    ) external {
+    function seedPosition(address account, uint32 perp, HyperCoreTypes.PerpPosition calldata seededPosition) external {
         _precompileEngine.seedPosition(account, perp, seededPosition);
     }
 
-    function seedPerpAsset(
-        uint32 perp,
-        string calldata coin,
-        uint8 sizeDecimals,
-        uint8 maxLeverage,
-        bool onlyIsolated
-    ) external {
+    function seedPerpAsset(uint32 perp, string calldata coin, uint8 sizeDecimals, uint8 maxLeverage, bool onlyIsolated)
+        external
+    {
         _precompileEngine.seedPerpAsset(perp, coin, sizeDecimals, maxLeverage, onlyIsolated);
     }
 
@@ -628,16 +592,10 @@ contract HyperCoreSimulator is ICoreWriter {
         uint8 sizeDecimals,
         uint8 weiDecimals
     ) external {
-        _precompileEngine.seedSpotMarket(
-            spot, marketName, baseToken, quoteToken, tokenName, sizeDecimals, weiDecimals
-        );
+        _precompileEngine.seedSpotMarket(spot, marketName, baseToken, quoteToken, tokenName, sizeDecimals, weiDecimals);
     }
 
-    function seedSpotBalance(
-        address account,
-        uint64 token,
-        HyperCoreTypes.SpotBalance calldata balance
-    ) external {
+    function seedSpotBalance(address account, uint64 token, HyperCoreTypes.SpotBalance calldata balance) external {
         _precompileEngine.seedSpotBalance(account, token, balance);
     }
 
@@ -653,10 +611,7 @@ contract HyperCoreSimulator is ICoreWriter {
         );
     }
 
-    function processWriterAction(uint256 index)
-        external
-        returns (CoreWriterSimulator.Settlement memory settlement)
-    {
+    function processWriterAction(uint256 index) external returns (CoreWriterSimulator.Settlement memory settlement) {
         return _precompileEngine.processWriterAction(index);
     }
 
@@ -664,19 +619,11 @@ contract HyperCoreSimulator is ICoreWriter {
         _precompileEngine.advanceL1(blocks_);
     }
 
-    function corePosition(address account, uint32 perp)
-        external
-        view
-        returns (HyperCoreTypes.PerpPosition memory)
-    {
+    function corePosition(address account, uint32 perp) external view returns (HyperCoreTypes.PerpPosition memory) {
         return _precompileEngine.corePosition(account, perp);
     }
 
-    function coreSpotBalance(address account, uint64 token)
-        external
-        view
-        returns (HyperCoreTypes.SpotBalance memory)
-    {
+    function coreSpotBalance(address account, uint64 token) external view returns (HyperCoreTypes.SpotBalance memory) {
         return _precompileEngine.coreSpotBalance(account, token);
     }
 
@@ -696,11 +643,7 @@ contract HyperCoreSimulator is ICoreWriter {
     // Safe fixed-width action decoding
     // -------------------------------------------------------------------------
 
-    function _decodeLimitOrder(bytes memory data)
-        private
-        pure
-        returns (bool valid, LimitOrder memory order)
-    {
+    function _decodeLimitOrder(bytes memory data) private pure returns (bool valid, LimitOrder memory order) {
         // Four header bytes followed by seven 32-byte ABI words.
         if (data.length != 228) return (false, order);
 
@@ -744,11 +687,7 @@ contract HyperCoreSimulator is ICoreWriter {
         return (true, order);
     }
 
-    function _decodeCancelOrder(bytes memory data)
-        private
-        pure
-        returns (bool valid, CancelOrder memory order)
-    {
+    function _decodeCancelOrder(bytes memory data) private pure returns (bool valid, CancelOrder memory order) {
         // Four header bytes followed by two 32-byte ABI words.
         if (data.length != 68) return (false, order);
 

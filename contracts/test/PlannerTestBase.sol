@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {AllocationPlanner} from "../src/AllocationPlanner.sol";
-import {TestBase} from "./TestBase.sol";
+import { AllocationPlanner } from "../src/AllocationPlanner.sol";
+import { TestBase } from "./TestBase.sol";
 
 abstract contract PlannerTestBase is TestBase {
     uint256 internal constant WAD = 1e18;
@@ -93,5 +93,4 @@ abstract contract PlannerTestBase is TestBase {
     function _has(uint256 value, uint256 flag) internal pure returns (bool) {
         return value & flag != 0;
     }
-
 }

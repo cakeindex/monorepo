@@ -82,8 +82,7 @@ contract DailySnapshotStoreTest is SnapshotTestBase {
         VM.warp(102 * DAY + 789);
         assertEq(uint256(store.completeRebalance(_input(3, 125_000_000, 100e18))), 0);
 
-        (DailySnapshotStore.DailySnapshot[] memory snapshots, uint64 nextCursor) =
-            store.dailySnapshots(0, 32);
+        (DailySnapshotStore.DailySnapshot[] memory snapshots, uint64 nextCursor) = store.dailySnapshots(0, 32);
         assertEq(snapshots.length, 3);
         assertEq(nextCursor, 0);
         assertEq(snapshots[0].indexValue, 1_000_000);
@@ -100,8 +99,7 @@ contract DailySnapshotStoreTest is SnapshotTestBase {
         input.cumulativeFees = 50_000;
         assertEq(uint256(store.completeRebalance(input)), 0);
 
-        (bool exists, DailySnapshotStore.DailySnapshot memory snapshot) =
-            store.snapshotBySequence(1);
+        (bool exists, DailySnapshotStore.DailySnapshot memory snapshot) = store.snapshotBySequence(1);
         assertTrue(exists);
         assertTrue(snapshot.zeroSupply);
         assertEq(snapshot.indexValue, 0);
@@ -147,9 +145,7 @@ contract DailySnapshotStoreTest is SnapshotTestBase {
             uint128 cumulativeFees,
             int32 aggregateBiasBps,
             bool zeroSupply
-        ) = abi.decode(
-            logs[0].data, (uint48, uint128, uint128, uint128, uint128, int128, uint128, int32, bool)
-        );
+        ) = abi.decode(logs[0].data, (uint48, uint128, uint128, uint128, uint128, int128, uint128, int32, bool));
         assertEq(timestamp, 250 * DAY + 42);
         assertEq(indexValue, 2_469_135);
         assertEq(equity, input.equity);
@@ -224,20 +220,17 @@ contract DailySnapshotStoreTest is SnapshotTestBase {
 
         (bool evicted,) = store.snapshotBySequence(3);
         assertFalse(evicted);
-        (bool retained, DailySnapshotStore.DailySnapshot memory oldest) =
-            store.snapshotBySequence(4);
+        (bool retained, DailySnapshotStore.DailySnapshot memory oldest) = store.snapshotBySequence(4);
         assertTrue(retained);
         assertEq(oldest.rebalanceId, 4);
 
-        (DailySnapshotStore.DailySnapshot[] memory first, uint64 cursor) =
-            store.dailySnapshots(0, 10);
+        (DailySnapshotStore.DailySnapshot[] memory first, uint64 cursor) = store.dailySnapshots(0, 10);
         assertEq(first.length, 10);
         assertEq(first[0].sequence, 4);
         assertEq(first[9].sequence, 13);
         assertEq(cursor, 14);
 
-        (DailySnapshotStore.DailySnapshot[] memory second, uint64 finalCursor) =
-            store.dailySnapshots(cursor, 32);
+        (DailySnapshotStore.DailySnapshot[] memory second, uint64 finalCursor) = store.dailySnapshots(cursor, 32);
         assertEq(second.length, 22);
         assertEq(second[0].sequence, 14);
         assertEq(second[21].sequence, 35);
@@ -264,22 +257,17 @@ contract DailySnapshotStoreTest is SnapshotTestBase {
         invalidExposure.grossExposure = 9;
         invalidExposure.netExposure = -10;
         assertEq(
-            uint256(store.completeRebalance(invalidExposure)),
-            uint256(DailySnapshotStore.WriteStatus.InvalidExposure)
+            uint256(store.completeRebalance(invalidExposure)), uint256(DailySnapshotStore.WriteStatus.InvalidExposure)
         );
 
         DailySnapshotStore.SnapshotInput memory invalidBias = _input(4, 1_000_000, 1e18);
         invalidBias.aggregateBiasBps = 10_001;
-        assertEq(
-            uint256(store.completeRebalance(invalidBias)),
-            uint256(DailySnapshotStore.WriteStatus.InvalidBias)
-        );
+        assertEq(uint256(store.completeRebalance(invalidBias)), uint256(DailySnapshotStore.WriteStatus.InvalidBias));
 
         DailySnapshotStore.SnapshotInput memory overflowing = _input(5, type(uint128).max, 1);
         overflowing.grossExposure = type(uint128).max;
         assertEq(
-            uint256(store.completeRebalance(overflowing)),
-            uint256(DailySnapshotStore.WriteStatus.IndexValueOverflow)
+            uint256(store.completeRebalance(overflowing)), uint256(DailySnapshotStore.WriteStatus.IndexValueOverflow)
         );
 
         // Rejections did not consume the ID or day, and inclusive bias bounds are valid.

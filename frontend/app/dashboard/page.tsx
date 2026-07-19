@@ -1,18 +1,5 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { AppProviders } from "@/app/providers";
-import { DashboardClient } from "@/components/dashboard/dashboard-client";
-
-export const metadata: Metadata = {
-  title: "Portfolio Dashboard · $CAKE",
-  description:
-    "An authenticated, read-only view of CAKE balances, governance, rewards, targets, and all five portfolio layers.",
-};
-
-export default function DashboardPage() {
-  return (
-    <AppProviders>
-      <DashboardClient />
-    </AppProviders>
-  );
+export default function DashboardRedirect() {
+  redirect("/yield");
 }

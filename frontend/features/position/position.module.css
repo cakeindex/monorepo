@@ -85,7 +85,7 @@
 .indexWatermark {
   display: block;
   margin-top: 0.3rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.64rem;
 }
 
@@ -104,7 +104,7 @@
   align-items: center;
   gap: 0.45rem;
   margin-top: 0.75rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem;
 }
@@ -154,7 +154,7 @@
 }
 
 .metricCard > span {
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.76rem;
   font-weight: 700;
 }
@@ -170,7 +170,7 @@
 }
 
 .metricCard strong small {
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-family: Arial, Helvetica, sans-serif;
   font-size: 0.68rem;
   font-weight: 800;
@@ -180,7 +180,7 @@
 .metricCard p {
   margin: auto 0 0;
   padding-top: 1rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.69rem;
   line-height: 1.4;
 }
@@ -288,7 +288,7 @@
   display: block;
   margin-top: 0.35rem;
   overflow: hidden;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -322,7 +322,7 @@
 }
 
 .rewardBalance span {
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.72rem;
   font-weight: 800;
 }
@@ -373,7 +373,7 @@
 
 .requestStatus div > span {
   margin-top: 0.25rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.65rem;
 }
@@ -394,7 +394,7 @@
 }
 
 .requestList dt {
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.65rem;
   font-weight: 700;
 }
@@ -415,7 +415,7 @@
   margin-top: 1rem;
   border: 1px dashed #c8d3c5;
   border-radius: 0.85rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 
 .emptyRequest p,
@@ -490,7 +490,7 @@
   display: block;
   margin-top: 0.2rem;
   overflow: hidden;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.69rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -504,7 +504,7 @@
   padding: 0.15rem 0.35rem;
   border-radius: 999px;
   background: #eef3eb;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.55rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -552,7 +552,7 @@
 
 .historyEnd {
   margin: 1rem 0 0;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.67rem;
   text-align: center;
 }
@@ -606,7 +606,7 @@
 .resumeBanner span,
 .connectionError span {
   margin-top: 0.2rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.69rem;
   line-height: 1.4;
 }
@@ -666,7 +666,7 @@
 .disconnectedPanel > p:not(.kicker) {
   max-width: 36rem;
   margin: 1.1rem 0 1.5rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.9rem;
   line-height: 1.6;
 }
@@ -701,7 +701,7 @@
 .connectionIssue p {
   max-width: 38rem;
   margin: 0.6rem auto 0;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.82rem;
   line-height: 1.5;
 }
@@ -774,7 +774,7 @@
 .dialogHeader p:last-child {
   max-width: 32rem;
   margin: 0.4rem 0 0;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.73rem;
   line-height: 1.45;
 }
@@ -819,7 +819,7 @@
   border: 0;
   border-radius: 0.6rem;
   background: transparent;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.72rem;
   font-weight: 800;
   cursor: pointer;
@@ -874,7 +874,7 @@
 .settingsGrid label > span {
   display: block;
   margin-bottom: 0.45rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.69rem;
   font-weight: 700;
 }
@@ -913,7 +913,7 @@
 .amountField small {
   display: block;
   margin-top: 0.45rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.65rem;
   text-align: right;
 }
@@ -949,7 +949,7 @@
   position: absolute;
   top: 50%;
   right: 0.7rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.73rem;
   transform: translateY(-50%);
 }
@@ -987,7 +987,7 @@
 }
 
 .exchangeSummary span {
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.64rem;
   font-weight: 700;
 }
@@ -1032,7 +1032,7 @@
 
 .reviewRows dt {
   flex: 0 0 auto;
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 
 .reviewRows dd {
@@ -1067,7 +1067,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   margin-bottom: 0.7rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.64rem;
 }
 
@@ -1084,7 +1084,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: flex-start;
   gap: 0.65rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   cursor: pointer;
   font-size: 0.67rem;
   line-height: 1.42;
@@ -1168,7 +1168,7 @@
 .progressPanel span,
 .recoveryPanel span {
   margin-top: 0.2rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.67rem;
   line-height: 1.4;
 }
@@ -1194,7 +1194,7 @@
 }
 
 .rewardAmount > span {
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.69rem;
   font-weight: 700;
 }
@@ -1209,14 +1209,14 @@
 }
 
 .rewardAmount strong small {
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-family: Arial, Helvetica, sans-serif;
   font-size: 0.72rem;
 }
 
 .rewardAmount p {
   margin: 0.5rem 0 0;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.65rem;
 }
 
@@ -1233,7 +1233,7 @@
 }
 
 .checkpointUpdate span {
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.64rem;
 }
 
@@ -1308,7 +1308,7 @@
 
 .toast div > span {
   margin-top: 0.2rem;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.66rem;
   line-height: 1.4;
 }
@@ -1324,7 +1324,7 @@
 .toast > button {
   border: 0;
   background: transparent;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 1rem;
   cursor: pointer;
 }
