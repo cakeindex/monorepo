@@ -1,14 +1,43 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {HyperCoreTypes} from "./HyperCoreTypes.sol";
-import {IHyperCoreRead} from "./interfaces/IHyperCoreRead.sol";
-import {HyperliquidPrecompiles} from "./vendor/HyperliquidSystem.sol";
+import { HyperCoreTypes } from "./HyperCoreTypes.sol";
+import { IHyperCoreRead } from "./interfaces/IHyperCoreRead.sol";
+import { HyperliquidPrecompiles } from "./vendor/HyperliquidSystem.sol";
 
 /// @title Defensive HyperCore read adapter
 /// @notice Wraps the official raw precompiles with typed units, capped call gas, bounded
 /// return-data copying, canonical ABI validation, and caller-selected L1 freshness.
 contract HyperCoreReadAdapter is IHyperCoreRead {
+    struct Position {
+        int64 szi;
+        uint64 entryNtl;
+        int64 isolatedRawUsd;
+        uint32 leverage;
+        bool isIsolated;
+    }
+
+    struct PerpAssetInfo {
+        string coin;
+        uint32 marginTableId;
+        uint8 szDecimals;
+        uint8 maxLeverage;
+        bool onlyIsolated;
+    }
+
+    struct Bbo {
+        uint64 bid;
+        uint64 ask;
+    }
+
+    address public constant POSITION2_PRECOMPILE = address(0x0813);
+    address public constant ORACLE_PX_PRECOMPILE = address(0x0807);
+    address public constant L1_BLOCK_NUMBER_PRECOMPILE = address(0x0809);
+    address public constant PERP_ASSET_INFO_PRECOMPILE = address(0x080a);
+    address public constant BBO_PRECOMPILE = address(0x080e);
+    address public constant CORE_USER_EXISTS_PRECOMPILE = address(0x0810);
+
+    uint256 internal constant PRECOMPILE_GAS_LIMIT = 500_000;
     uint256 private constant PRECOMPILE_CALL_OVERHEAD_GAS = 10_000;
     uint256 private constant PRECOMPILE_GAS_PER_BYTE = 65;
     uint256 private constant MAX_DYNAMIC_RETURN_BYTES = 4096;
@@ -18,6 +47,10 @@ contract HyperCoreReadAdapter is IHyperCoreRead {
     /// @notice A precompile reverted, ran out of its bounded gas stipend, or was unavailable.
     /// @param precompile Official precompile address that failed.
     error PrecompileCallFailed(address precompile);
+
+    /// @notice A compatibility read precompile returned malformed ABI data.
+    /// @param precompile Official precompile address queried.
+    error MalformedPrecompileResponse(address precompile);
 
     /// @notice Return data did not satisfy the exact or bounded ABI length requirement.
     /// @param precompile Official precompile address queried.
@@ -104,6 +137,55 @@ contract HyperCoreReadAdapter is IHyperCoreRead {
     error TokenIndexOutOfRange(uint64 token);
 
     /// @inheritdoc IHyperCoreRead
+    function coreUserExists(address user) external view returns (bool exists) {
+        bytes memory result = _read(CORE_USER_EXISTS_PRECOMPILE, abi.encode(user));
+        if (result.length != 32) {
+            revert MalformedPrecompileResponse(CORE_USER_EXISTS_PRECOMPILE);
+        }
+        return abi.decode(result, (bool));
+    }
+
+    /// @inheritdoc IHyperCoreRead
+    function position(address user, uint32 asset) external view returns (int64 szi) {
+        bytes memory result = _read(POSITION2_PRECOMPILE, abi.encode(user, asset));
+        if (result.length < 160) revert MalformedPrecompileResponse(POSITION2_PRECOMPILE);
+        return abi.decode(result, (Position)).szi;
+    }
+
+    /// @inheritdoc IHyperCoreRead
+    function oraclePx(uint32 asset) external view returns (uint64 price) {
+        bytes memory result = _read(ORACLE_PX_PRECOMPILE, abi.encode(asset));
+        if (result.length != 32) revert MalformedPrecompileResponse(ORACLE_PX_PRECOMPILE);
+        return abi.decode(result, (uint64));
+    }
+
+    /// @inheritdoc IHyperCoreRead
+    function bbo(uint32 asset) external view returns (uint64 bid, uint64 ask) {
+        bytes memory result = _read(BBO_PRECOMPILE, abi.encode(asset));
+        if (result.length < 64) revert MalformedPrecompileResponse(BBO_PRECOMPILE);
+        Bbo memory value = abi.decode(result, (Bbo));
+        return (value.bid, value.ask);
+    }
+
+    /// @inheritdoc IHyperCoreRead
+    function l1BlockNumber() external view returns (uint64 blockNumber) {
+        bytes memory result = _read(L1_BLOCK_NUMBER_PRECOMPILE, bytes(""));
+        if (result.length != 32) {
+            revert MalformedPrecompileResponse(L1_BLOCK_NUMBER_PRECOMPILE);
+        }
+        return abi.decode(result, (uint64));
+    }
+
+    /// @inheritdoc IHyperCoreRead
+    function perpSzDecimals(uint32 asset) external view returns (uint8 szDecimals) {
+        bytes memory result = _read(PERP_ASSET_INFO_PRECOMPILE, abi.encode(asset));
+        if (result.length < 160) {
+            revert MalformedPrecompileResponse(PERP_ASSET_INFO_PRECOMPILE);
+        }
+        return abi.decode(result, (PerpAssetInfo)).szDecimals;
+    }
+
+    /// @inheritdoc IHyperCoreRead
     function readContext(uint64 minimumL1Block) external view returns (HyperCoreTypes.ReadContext memory context) {
         context = _readContext(minimumL1Block);
     }
@@ -186,7 +268,7 @@ contract HyperCoreReadAdapter is IHyperCoreRead {
         HyperCoreTypes.PerpAsset memory asset = _readPerpAsset(perp);
         uint64 mark = _readPrice(HyperliquidPrecompiles.MARK_PRICE, perp);
         uint64 oracle = _readPrice(HyperliquidPrecompiles.ORACLE_PRICE, perp);
-        prices = HyperCoreTypes.PerpPrices({mark: mark, oracle: oracle, decimals: asset.priceDecimals});
+        prices = HyperCoreTypes.PerpPrices({ mark: mark, oracle: oracle, decimals: asset.priceDecimals });
     }
 
     /// @inheritdoc IHyperCoreRead
@@ -200,7 +282,7 @@ contract HyperCoreReadAdapter is IHyperCoreRead {
         if (market.baseToken > type(uint32).max) revert TokenIndexOutOfRange(market.baseToken);
         HyperCoreTypes.Token memory baseToken = _readTokenMetadata(uint32(market.baseToken));
         uint64 rawPrice = _readPrice(HyperliquidPrecompiles.SPOT_PRICE, spot);
-        price = HyperCoreTypes.SpotPrice({price: rawPrice, decimals: 8 - baseToken.sizeDecimals});
+        price = HyperCoreTypes.SpotPrice({ price: rawPrice, decimals: 8 - baseToken.sizeDecimals });
     }
 
     /// @inheritdoc IHyperCoreRead
@@ -617,5 +699,11 @@ contract HyperCoreReadAdapter is IHyperCoreRead {
         // The high-bit check proves this canonical address narrowing is lossless.
         // forge-lint: disable-next-line(unsafe-typecast)
         value = address(uint160(wordValue));
+    }
+
+    function _read(address precompile, bytes memory input) private view returns (bytes memory result) {
+        bool success;
+        (success, result) = precompile.staticcall{ gas: PRECOMPILE_GAS_LIMIT }(input);
+        if (!success) revert PrecompileCallFailed(precompile);
     }
 }

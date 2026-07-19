@@ -4,8 +4,8 @@ pragma solidity 0.8.28;
 import {HyperCoreReadAdapter} from "../src/hyperevm/HyperCoreReadAdapter.sol";
 import {HyperCoreTypes} from "../src/hyperevm/HyperCoreTypes.sol";
 import {HyperliquidPrecompiles} from "../src/hyperevm/vendor/HyperliquidSystem.sol";
-import {HyperCoreSimulator} from "./harness/HyperCoreSimulator.sol";
-import {TestBase} from "./harness/TestBase.sol";
+import {HyperCoreSimulator} from "./mocks/HyperCoreSimulator.sol";
+import {TestBase} from "./TestBase.sol";
 
 /// @title Defensive read-adapter tests
 contract HyperCoreReadAdapterTest is TestBase {

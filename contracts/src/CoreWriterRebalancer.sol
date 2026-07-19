@@ -2,7 +2,7 @@
 pragma solidity ^0.8.28;
 
 import { ICoreWriter } from "./interfaces/ICoreWriter.sol";
-import { IHyperCoreRead } from "./interfaces/IHyperCoreRead.sol";
+import { IHyperCoreRead } from "./hyperevm/interfaces/IHyperCoreRead.sol";
 import { CoreWriterActions } from "./libraries/CoreWriterActions.sol";
 
 /// @notice Keeper-driven state machine for delayed HyperCore perp rebalances.

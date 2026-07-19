@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { CakeVaultTestBase, VmLog } from "./CakeVaultTestBase.sol";
+import { CakeVaultTestBase } from "./CakeVaultTestBase.sol";
+import { Vm } from "forge-std/Vm.sol";
 import { CakeVault } from "../src/CakeVault.sol";
 
 contract CakeVaultAsyncTest is CakeVaultTestBase {
@@ -223,7 +224,7 @@ contract CakeVaultAsyncTest is CakeVaultTestBase {
 
         vm.recordLogs();
         (, uint256 settled) = vault.settleWithdrawalRequests(1);
-        VmLog[] memory logs = vm.getRecordedLogs();
+        Vm.Log[] memory logs = vm.getRecordedLogs();
 
         assertEq(settled, 1, "non-divisible price still produces a tranche");
         assertEq(_claimable(requestId), 1, "full atomic capacity reserved");
@@ -394,7 +395,7 @@ contract CakeVaultAsyncTest is CakeVaultTestBase {
         uint256 requestId = _request(ALICE, 5 * CAKE, 5 * USDC);
         vault.settleWithdrawalRequests(1);
         vault.claimWithdrawal(requestId);
-        VmLog[] memory logs = vm.getRecordedLogs();
+        Vm.Log[] memory logs = vm.getRecordedLogs();
 
         assertTrue(
             _hasEvent(

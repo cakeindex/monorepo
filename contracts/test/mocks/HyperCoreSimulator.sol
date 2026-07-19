@@ -2,13 +2,15 @@
 pragma solidity ^0.8.28;
 
 import { ICoreWriter } from "../../src/interfaces/ICoreWriter.sol";
-import { IHyperCoreRead } from "../../src/interfaces/IHyperCoreRead.sol";
 import { CoreWriterActions } from "../../src/libraries/CoreWriterActions.sol";
+import { HyperCoreTypes } from "../../src/hyperevm/HyperCoreTypes.sol";
+import { PrecompileHyperCoreEngine } from "../harness/HyperCoreSimulator.sol";
+import { CoreWriterSimulator } from "./CoreWriterSimulator.sol";
 
 /// @notice Deterministic HyperCore simulator for the delayed CoreWriter lifecycle.
 /// @dev This is intentionally a test contract. Configuration functions are permissionless so a
 ///      test can arrange fills, rejects, delays, unavailable markets, and precompile failures.
-contract HyperCoreSimulator is ICoreWriter, IHyperCoreRead {
+contract HyperCoreSimulator is ICoreWriter {
     uint16 public constant BPS = 10_000;
 
     enum ActionStatus {
@@ -89,6 +91,8 @@ contract HyperCoreSimulator is ICoreWriter, IHyperCoreRead {
     bool public rejectNext;
     bool public dropNext;
 
+    PrecompileHyperCoreEngine private immutable _precompileEngine;
+
     error WriterReverted();
     error ReadPrecompileFailed();
     error MarketNotConfigured(uint32 asset);
@@ -99,9 +103,24 @@ contract HyperCoreSimulator is ICoreWriter, IHyperCoreRead {
     error L1BlockOverflow();
     error PriceNormalizationOverflow(uint64 nativePrice, uint8 szDecimals);
     error UnknownAction(uint256 actionId);
+    error AlreadyInstalled();
+    error FixedAddressSimulatorAlreadyInstalled();
+    error NotInstalled();
+    error ZeroBlockAdvance();
+    error UnsupportedPrecompile(address precompile);
+    error InvalidFillPrecision(uint64 fillSizeX8, uint8 sizeDecimals);
+    error PositionOverflow(int256 resultingSize);
+    error SpotMarketNotConfigured(uint32 spot);
+    error InvalidSpotFillPrecision(uint64 fillSizeX8, uint8 weiDecimals);
+    error SpotBalanceOverflow(uint64 current, uint64 added);
+    error InsufficientSpotBalance(uint64 available, uint64 removed);
+    error InvalidReduceOnlyFill(int64 currentPosition, int256 signedDelta);
+    error InvalidSeedSpotBalance(uint64 total, uint64 hold, uint64 available);
 
-    /// @notice Mirrors the event emitted by the canonical CoreWriter system contract.
-    event RawAction(address indexed user, bytes data);
+    constructor() {
+        _precompileEngine = new PrecompileHyperCoreEngine();
+    }
+
     event ActionQueued(
         uint256 indexed actionId,
         address indexed user,
@@ -562,6 +581,115 @@ contract HyperCoreSimulator is ICoreWriter, IHyperCoreRead {
         QueuedAction storage action = _actions[actionId];
         return
             (action.user, action.executeAtL1Block, action.status, action.forceReject, action.data);
+    }
+
+    // -------------------------------------------------------------------------
+    // Fixed-address precompile simulation
+    // -------------------------------------------------------------------------
+
+    function install(uint64 initialL1Block) external {
+        _precompileEngine.install(initialL1Block);
+    }
+
+    function setPrecompileResponse(address precompile, bytes calldata input, bytes calldata output)
+        external
+    {
+        _precompileEngine.setPrecompileResponse(precompile, input, output);
+    }
+
+    function setPrecompileGasBurn(address precompile, bytes calldata input) external {
+        _precompileEngine.setPrecompileGasBurn(precompile, input);
+    }
+
+    function seedPosition(
+        address account,
+        uint32 perp,
+        HyperCoreTypes.PerpPosition calldata seededPosition
+    ) external {
+        _precompileEngine.seedPosition(account, perp, seededPosition);
+    }
+
+    function seedPerpAsset(
+        uint32 perp,
+        string calldata coin,
+        uint8 sizeDecimals,
+        uint8 maxLeverage,
+        bool onlyIsolated
+    ) external {
+        _precompileEngine.seedPerpAsset(perp, coin, sizeDecimals, maxLeverage, onlyIsolated);
+    }
+
+    function seedSpotMarket(
+        uint32 spot,
+        string calldata marketName,
+        uint64 baseToken,
+        uint64 quoteToken,
+        string calldata tokenName,
+        uint8 sizeDecimals,
+        uint8 weiDecimals
+    ) external {
+        _precompileEngine.seedSpotMarket(
+            spot, marketName, baseToken, quoteToken, tokenName, sizeDecimals, weiDecimals
+        );
+    }
+
+    function seedSpotBalance(
+        address account,
+        uint64 token,
+        HyperCoreTypes.SpotBalance calldata balance
+    ) external {
+        _precompileEngine.seedSpotBalance(account, token, balance);
+    }
+
+    function configureNextWriterAction(
+        CoreWriterSimulator.Outcome outcome,
+        uint64 delayL1Blocks,
+        uint64 partialFillSizeX8,
+        uint8 sizeDecimals,
+        bool synchronousRevert
+    ) external {
+        _precompileEngine.configureNextWriterAction(
+            outcome, delayL1Blocks, partialFillSizeX8, sizeDecimals, synchronousRevert
+        );
+    }
+
+    function processWriterAction(uint256 index)
+        external
+        returns (CoreWriterSimulator.Settlement memory settlement)
+    {
+        return _precompileEngine.processWriterAction(index);
+    }
+
+    function advanceL1(uint64 blocks_) external {
+        _precompileEngine.advanceL1(blocks_);
+    }
+
+    function corePosition(address account, uint32 perp)
+        external
+        view
+        returns (HyperCoreTypes.PerpPosition memory)
+    {
+        return _precompileEngine.corePosition(account, perp);
+    }
+
+    function coreSpotBalance(address account, uint64 token)
+        external
+        view
+        returns (HyperCoreTypes.SpotBalance memory)
+    {
+        return _precompileEngine.coreSpotBalance(account, token);
+    }
+
+    function writer() external view returns (CoreWriterSimulator) {
+        return _precompileEngine.writer();
+    }
+
+    function currentL1Block() external view returns (uint64) {
+        return _precompileEngine.currentL1Block();
+    }
+
+    function installed() external view returns (bool) {
+        return _precompileEngine.installed();
     }
 
     // -------------------------------------------------------------------------

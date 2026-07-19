@@ -413,6 +413,10 @@ contract CakeVaultAccountingTest is TestBase {
         usdc.setBalance(VICTIM, 1_000_000);
 
         vm.prank(ATTACKER);
+        usdc.approve(address(vault), type(uint256).max);
+        vm.prank(VICTIM);
+        usdc.approve(address(vault), type(uint256).max);
+        vm.prank(ATTACKER);
         assertEq(vault.deposit(1, ATTACKER), 1e12);
         vm.prank(ATTACKER);
         usdc.transfer(address(vault), 1_000_000);
@@ -435,6 +439,8 @@ contract CakeVaultAccountingTest is TestBase {
         usdc.setBalance(ATTACKER, 2_000_000_000_001);
         usdc.setBalance(VICTIM, 1);
         vm.prank(ATTACKER);
+        usdc.approve(address(vault), type(uint256).max);
+        vm.prank(ATTACKER);
         vault.deposit(1, ATTACKER);
         vm.prank(ATTACKER);
         usdc.transfer(address(vault), 2_000_000_000_000);
@@ -449,6 +455,7 @@ contract CakeVaultAccountingTest is TestBase {
 
     function testVirtualSharesLeaveExpectedTailDust() public {
         usdc.setBalance(address(this), 2);
+        usdc.approve(address(vault), type(uint256).max);
         vault.deposit(1, address(this));
         usdc.transfer(address(vault), 1);
         uint256 redeemed = vault.redeem(1e12, address(this));

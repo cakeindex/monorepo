@@ -15,15 +15,15 @@ contract AllocationPlannerScenariosTest is PlannerTestBase {
 
         AllocationPlanner.Plan memory result = _plan(config, _account(1_000e18), _layers(1), markets);
 
-        _assertEq(result.targets.length, 3, "target count");
-        _assertEq(result.targets[0].targetNotionalUsdWad, 300e18, "first long notional");
-        _assertEq(result.targets[1].targetNotionalUsdWad, 450e18, "second long notional");
-        _assertEq(result.targets[2].targetNotionalUsdWad, 150e18, "third long notional");
-        _assertEq(result.deltas.length, 3, "all positions open");
+        assertEq(result.targets.length, 3, "target count");
+        assertEq(result.targets[0].targetNotionalUsdWad, 300e18, "first long notional");
+        assertEq(result.targets[1].targetNotionalUsdWad, 450e18, "second long notional");
+        assertEq(result.targets[2].targetNotionalUsdWad, 150e18, "third long notional");
+        assertEq(result.deltas.length, 3, "all positions open");
         for (uint256 i; i < result.deltas.length; ++i) {
-            _assertTrue(result.deltas[i].sizeDelta > 0, "long delta");
-            _assertFalse(result.deltas[i].reduceOnly, "opening is not reduce-only");
-            _assertEq(uint256(result.deltas[i].phase), uint256(AllocationPlanner.DeltaPhase.INCREASE), "phase");
+            assertTrue(result.deltas[i].sizeDelta > 0, "long delta");
+            assertFalse(result.deltas[i].reduceOnly, "opening is not reduce-only");
+            assertEq(uint256(result.deltas[i].phase), uint256(AllocationPlanner.DeltaPhase.INCREASE), "phase");
         }
     }
 
@@ -37,13 +37,13 @@ contract AllocationPlannerScenariosTest is PlannerTestBase {
 
         AllocationPlanner.Plan memory result = _plan(config, _account(1_000e18), _layers(1), markets);
 
-        _assertEq(result.targets[0].targetNotionalUsdWad, -300e18, "first short notional");
-        _assertEq(result.targets[1].targetNotionalUsdWad, -450e18, "second short notional");
-        _assertEq(result.targets[2].targetNotionalUsdWad, -150e18, "third short notional");
-        _assertEq(result.deltas.length, 3, "all positions open");
+        assertEq(result.targets[0].targetNotionalUsdWad, -300e18, "first short notional");
+        assertEq(result.targets[1].targetNotionalUsdWad, -450e18, "second short notional");
+        assertEq(result.targets[2].targetNotionalUsdWad, -150e18, "third short notional");
+        assertEq(result.deltas.length, 3, "all positions open");
         for (uint256 i; i < result.deltas.length; ++i) {
-            _assertTrue(result.deltas[i].sizeDelta < 0, "short delta");
-            _assertFalse(result.deltas[i].reduceOnly, "opening is not reduce-only");
+            assertTrue(result.deltas[i].sizeDelta < 0, "short delta");
+            assertFalse(result.deltas[i].reduceOnly, "opening is not reduce-only");
         }
     }
 
@@ -54,11 +54,11 @@ contract AllocationPlannerScenariosTest is PlannerTestBase {
 
         AllocationPlanner.Plan memory result = _plan(_config(), _account(1_000e18), _layers(1), markets);
 
-        _assertEq(result.targets[0].targetNotionalUsdWad, 500e18, "neutral long");
-        _assertEq(result.targets[1].targetNotionalUsdWad, -500e18, "neutral short");
-        _assertEq(result.targets[0].targetNotionalUsdWad + result.targets[1].targetNotionalUsdWad, 0, "zero net");
-        _assertEq(
-            _abs(result.targets[0].targetNotionalUsdWad) + _abs(result.targets[1].targetNotionalUsdWad),
+        assertEq(result.targets[0].targetNotionalUsdWad, 500e18, "neutral long");
+        assertEq(result.targets[1].targetNotionalUsdWad, -500e18, "neutral short");
+        assertEq(result.targets[0].targetNotionalUsdWad + result.targets[1].targetNotionalUsdWad, 0, "zero net");
+        assertEq(
+            abs(result.targets[0].targetNotionalUsdWad) + abs(result.targets[1].targetNotionalUsdWad),
             1_000e18,
             "gross retained"
         );
@@ -74,10 +74,10 @@ contract AllocationPlannerScenariosTest is PlannerTestBase {
         markets[1].requestedExchangeLeverageWad = 4e18;
 
         AllocationPlanner.Plan memory result = _plan(config, _account(1_000e18), _layers(1), markets);
-        uint256 gross = _abs(result.targets[0].targetNotionalUsdWad) + _abs(result.targets[1].targetNotionalUsdWad);
+        uint256 gross = abs(result.targets[0].targetNotionalUsdWad) + abs(result.targets[1].targetNotionalUsdWad);
 
-        _assertEq(gross, 1_800e18, "180 percent gross remains");
-        _assertFalse(_has(result.globalReasonMask, planner.REASON_GROSS_CLAMPED()), "not gross clamped");
+        assertEq(gross, 1_800e18, "180 percent gross remains");
+        assertFalse(_has(result.globalReasonMask, planner.REASON_GROSS_CLAMPED()), "not gross clamped");
     }
 
     function testPortfolioAndExchangeLeverageAreIndependent() public view {
@@ -93,13 +93,13 @@ contract AllocationPlannerScenariosTest is PlannerTestBase {
         AllocationPlanner.Plan memory low = _plan(config, _account(1_000e18), _layers(1), lowLeverageMarket);
         AllocationPlanner.Plan memory high = _plan(config, _account(1_000e18), _layers(1), highLeverageMarket);
 
-        _assertEq(low.effectivePortfolioLeverageWad, 1.5e18, "portfolio leverage lower clamp");
-        _assertTrue(_has(low.globalReasonMask, planner.REASON_PORTFOLIO_LEVERAGE_CLAMPED()), "portfolio clamp reason");
-        _assertEq(low.targets[0].targetNotionalUsdWad, high.targets[0].targetNotionalUsdWad, "same target");
-        _assertEq(low.targets[0].roundedTargetSize, high.targets[0].roundedTargetSize, "same size");
-        _assertEq(low.targets[0].exchangeLeverageWad, 1.5e18, "low exchange setting");
-        _assertEq(high.targets[0].exchangeLeverageWad, 4e18, "high exchange setting");
-        _assertTrue(low.estimatedInitialMarginUsdWad > high.estimatedInitialMarginUsdWad, "margin only differs");
+        assertEq(low.effectivePortfolioLeverageWad, 1.5e18, "portfolio leverage lower clamp");
+        assertTrue(_has(low.globalReasonMask, planner.REASON_PORTFOLIO_LEVERAGE_CLAMPED()), "portfolio clamp reason");
+        assertEq(low.targets[0].targetNotionalUsdWad, high.targets[0].targetNotionalUsdWad, "same target");
+        assertEq(low.targets[0].roundedTargetSize, high.targets[0].roundedTargetSize, "same size");
+        assertEq(low.targets[0].exchangeLeverageWad, 1.5e18, "low exchange setting");
+        assertEq(high.targets[0].exchangeLeverageWad, 4e18, "high exchange setting");
+        assertTrue(low.estimatedInitialMarginUsdWad > high.estimatedInitialMarginUsdWad, "margin only differs");
     }
 
     function testClosePhasePrecedesIncreasesAndSignFlipIsSplit() public view {
@@ -112,20 +112,20 @@ contract AllocationPlannerScenariosTest is PlannerTestBase {
 
         AllocationPlanner.Plan memory result = _plan(_config(), _account(1_000e18), _layers(1), markets);
 
-        _assertEq(result.deltas.length, 4, "two reductions then two increases");
-        _assertEq(result.deltas[0].marketId, 1, "flip close first");
-        _assertEq(result.deltas[0].sizeDelta, -3e18, "full long close");
-        _assertTrue(result.deltas[0].reduceOnly, "flip close reduce-only");
-        _assertEq(result.deltas[1].marketId, 2, "same-sign reduction second");
-        _assertEq(result.deltas[1].sizeDelta, -3e18, "reduce to one token");
-        _assertTrue(result.deltas[1].reduceOnly, "reduction flag");
-        _assertEq(result.deltas[2].marketId, 1, "flip open after every close");
-        _assertEq(result.deltas[2].sizeDelta, -2e18, "short opening leg");
-        _assertFalse(result.deltas[2].reduceOnly, "opening flag");
-        _assertTrue(result.deltas[2].requiresFlat, "flip requires observed flat state");
-        _assertEq(result.deltas[3].marketId, 3, "ordinary increase last");
-        _assertFalse(result.deltas[3].requiresFlat, "ordinary increase");
-        _assertTrue(_has(result.targets[0].reasonMask, planner.REASON_SIGN_FLIP()), "flip reason");
+        assertEq(result.deltas.length, 4, "two reductions then two increases");
+        assertEq(result.deltas[0].marketId, 1, "flip close first");
+        assertEq(result.deltas[0].sizeDelta, -3e18, "full long close");
+        assertTrue(result.deltas[0].reduceOnly, "flip close reduce-only");
+        assertEq(result.deltas[1].marketId, 2, "same-sign reduction second");
+        assertEq(result.deltas[1].sizeDelta, -3e18, "reduce to one token");
+        assertTrue(result.deltas[1].reduceOnly, "reduction flag");
+        assertEq(result.deltas[2].marketId, 1, "flip open after every close");
+        assertEq(result.deltas[2].sizeDelta, -2e18, "short opening leg");
+        assertFalse(result.deltas[2].reduceOnly, "opening flag");
+        assertTrue(result.deltas[2].requiresFlat, "flip requires observed flat state");
+        assertEq(result.deltas[3].marketId, 3, "ordinary increase last");
+        assertFalse(result.deltas[3].requiresFlat, "ordinary increase");
+        assertTrue(_has(result.targets[0].reasonMask, planner.REASON_SIGN_FLIP()), "flip reason");
     }
 
     function testShortToLongSignFlip() public view {
@@ -135,11 +135,11 @@ contract AllocationPlannerScenariosTest is PlannerTestBase {
 
         AllocationPlanner.Plan memory result = _plan(_config(), _account(1_000e18), _layers(1), markets);
 
-        _assertEq(result.deltas.length, 2, "two flip legs");
-        _assertEq(result.deltas[0].sizeDelta, 3e18, "close short");
-        _assertTrue(result.deltas[0].reduceOnly, "close reduce only");
-        _assertEq(result.deltas[1].sizeDelta, 2e18, "open long");
-        _assertTrue(result.deltas[1].requiresFlat, "flat prerequisite");
+        assertEq(result.deltas.length, 2, "two flip legs");
+        assertEq(result.deltas[0].sizeDelta, 3e18, "close short");
+        assertTrue(result.deltas[0].reduceOnly, "close reduce only");
+        assertEq(result.deltas[1].sizeDelta, 2e18, "open long");
+        assertTrue(result.deltas[1].requiresFlat, "flat prerequisite");
     }
 
     function testConservativeEquityAndMarkRounding() public view {
@@ -154,10 +154,10 @@ contract AllocationPlannerScenariosTest is PlannerTestBase {
 
         AllocationPlanner.Plan memory result = _plan(config, account, _layers(1), markets);
 
-        _assertEq(result.conservativeEquityUsdWad, 900e18, "lower equity selected");
-        _assertEq(result.targets[0].targetNotionalUsdWad, 270e18, "notional from conservative equity");
-        _assertEq(result.targets[0].conservativePriceUsdWad, 120e18, "higher mark selected for sizing");
-        _assertEq(result.targets[0].roundedTargetSize, 2.25e18, "size rounded toward zero");
+        assertEq(result.conservativeEquityUsdWad, 900e18, "lower equity selected");
+        assertEq(result.targets[0].targetNotionalUsdWad, 270e18, "notional from conservative equity");
+        assertEq(result.targets[0].conservativePriceUsdWad, 120e18, "higher mark selected for sizing");
+        assertEq(result.targets[0].roundedTargetSize, 2.25e18, "size rounded toward zero");
     }
 
     function testMixedDecimalsUseAtomicUnitsAndExplicitLotRounding() public view {
@@ -182,11 +182,11 @@ contract AllocationPlannerScenariosTest is PlannerTestBase {
 
         AllocationPlanner.Plan memory result = _plan(config, _account(1_000e18), _layers(1), markets);
 
-        _assertEq(result.targets[0].roundedTargetSize, 42_857_100, "six decimal lot floor");
-        _assertEq(result.targets[1].roundedTargetSize, -5_000_000_000, "eight decimal short");
-        _assertEq(result.targets[2].roundedTargetSize, 6_818_100_000_000_000_000, "eighteen decimal lot floor");
-        _assertTrue(_has(result.targets[0].reasonMask, planner.REASON_TARGET_ROUNDED()), "round reason six");
-        _assertTrue(_has(result.targets[2].reasonMask, planner.REASON_TARGET_ROUNDED()), "round reason eighteen");
+        assertEq(result.targets[0].roundedTargetSize, 42_857_100, "six decimal lot floor");
+        assertEq(result.targets[1].roundedTargetSize, -5_000_000_000, "eight decimal short");
+        assertEq(result.targets[2].roundedTargetSize, 6_818_100_000_000_000_000, "eighteen decimal lot floor");
+        assertTrue(_has(result.targets[0].reasonMask, planner.REASON_TARGET_ROUNDED()), "round reason six");
+        assertTrue(_has(result.targets[2].reasonMask, planner.REASON_TARGET_ROUNDED()), "round reason eighteen");
     }
 
     function testUnderwaterEquityOnlyProducesClosures() public view {
@@ -200,14 +200,14 @@ contract AllocationPlannerScenariosTest is PlannerTestBase {
 
         AllocationPlanner.Plan memory result = _plan(_config(), account, _layers(1), markets);
 
-        _assertEq(uint256(result.riskMode), uint256(AllocationPlanner.RiskMode.FLATTEN), "flatten mode");
-        _assertEq(result.conservativeEquityUsdWad, 0, "zero conservative equity");
-        _assertEq(result.deltas.length, 2, "two closes");
+        assertEq(uint256(result.riskMode), uint256(AllocationPlanner.RiskMode.FLATTEN), "flatten mode");
+        assertEq(result.conservativeEquityUsdWad, 0, "zero conservative equity");
+        assertEq(result.deltas.length, 2, "two closes");
         for (uint256 i; i < result.deltas.length; ++i) {
-            _assertTrue(result.deltas[i].reduceOnly, "underwater reduce-only");
-            _assertEq(uint256(result.deltas[i].phase), uint256(AllocationPlanner.DeltaPhase.REDUCE), "reduce phase");
+            assertTrue(result.deltas[i].reduceOnly, "underwater reduce-only");
+            assertEq(uint256(result.deltas[i].phase), uint256(AllocationPlanner.DeltaPhase.REDUCE), "reduce phase");
         }
-        _assertTrue(_has(result.globalReasonMask, planner.REASON_UNDERWATER_EQUITY()), "underwater reason");
+        assertTrue(_has(result.globalReasonMask, planner.REASON_UNDERWATER_EQUITY()), "underwater reason");
     }
 
     function testIdenticalInputIsByteDeterministic() public view {
@@ -223,7 +223,7 @@ contract AllocationPlannerScenariosTest is PlannerTestBase {
         AllocationPlanner.Plan memory first = _plan(config, account, layers, markets);
         AllocationPlanner.Plan memory second = _plan(config, account, layers, markets);
 
-        _assertTrue(keccak256(abi.encode(first)) == keccak256(abi.encode(second)), "identical ABI output");
-        _assertTrue(first.snapshotHash == keccak256(abi.encode(config, account, layers, markets)), "snapshot binding");
+        assertTrue(keccak256(abi.encode(first)) == keccak256(abi.encode(second)), "identical ABI output");
+        assertTrue(first.snapshotHash == keccak256(abi.encode(config, account, layers, markets)), "snapshot binding");
     }
 }

@@ -3,14 +3,15 @@ pragma solidity 0.8.28;
 
 import {HyperCoreTypes} from "../../src/hyperevm/HyperCoreTypes.sol";
 import {HyperliquidPrecompiles} from "../../src/hyperevm/vendor/HyperliquidSystem.sol";
-import {VmAddress} from "./Vm.sol";
 import {ConfigurablePrecompile} from "./ConfigurablePrecompile.sol";
-import {CoreWriterSimulator} from "./CoreWriterSimulator.sol";
+import {CoreWriterSimulator} from "../mocks/CoreWriterSimulator.sol";
+import {Vm} from "forge-std/Vm.sol";
 
-/// @title HyperCore simulator-backed Foundry harness
+/// @title Fixed-address HyperCore precompile simulator engine
 /// @notice Etches raw precompile and CoreWriter implementations at official addresses. Core
 /// settlement mutates hidden Core state; a separate later L1 advance publishes it to reads.
-contract HyperCoreSimulator {
+contract PrecompileHyperCoreEngine {
+    Vm private constant VM = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
     /// @notice Official CoreWriter system-contract address.
     address internal constant CORE_WRITER = 0x3333333333333333333333333333333333333333;
     /// @notice First official spot asset ID (`10_000 + spot index`).
@@ -145,7 +146,7 @@ contract HyperCoreSimulator {
         _etchPrecompile(HyperliquidPrecompiles.ACCOUNT_MARGIN_SUMMARY, precompileCode);
         _etchPrecompile(HyperliquidPrecompiles.POSITION, precompileCode);
 
-        VmAddress.VM.etch(CORE_WRITER, writerCode);
+        VM.etch(CORE_WRITER, writerCode);
 
         installed = true;
         currentL1Block = initialL1Block;
@@ -406,7 +407,7 @@ contract HyperCoreSimulator {
     /// @param precompile Target official address.
     /// @param runtimeCode Simulator runtime code.
     function _etchPrecompile(address precompile, bytes memory runtimeCode) private {
-        VmAddress.VM.etch(precompile, runtimeCode);
+        VM.etch(precompile, runtimeCode);
     }
 
     /// @notice Publishes one exact raw-input response.

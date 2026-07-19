@@ -4,9 +4,9 @@ pragma solidity 0.8.28;
 import {CoreWriterAdapter} from "../src/hyperevm/CoreWriterAdapter.sol";
 import {HyperCoreReadAdapter} from "../src/hyperevm/HyperCoreReadAdapter.sol";
 import {HyperCoreTypes} from "../src/hyperevm/HyperCoreTypes.sol";
-import {CoreWriterSimulator} from "./harness/CoreWriterSimulator.sol";
-import {HyperCoreSimulator} from "./harness/HyperCoreSimulator.sol";
-import {TestBase} from "./harness/TestBase.sol";
+import {CoreWriterSimulator} from "./mocks/CoreWriterSimulator.sol";
+import {HyperCoreSimulator} from "./mocks/HyperCoreSimulator.sol";
+import {TestBase} from "./TestBase.sol";
 import {VaultTradeAccountingHarness} from "./harness/VaultTradeAccountingHarness.sol";
 
 /// @title End-to-end queued-write semantics tests

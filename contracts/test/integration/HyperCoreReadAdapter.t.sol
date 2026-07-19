@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {TestBase} from "../utils/TestBase.sol";
+import {TestBase} from "../TestBase.sol";
 import {HyperCoreOraclePxAdapter} from "../model/HyperCoreOraclePxAdapter.sol";
 
-contract HyperCoreReadAdapterTest is TestBase {
+contract HyperCoreOraclePxAdapterTest is TestBase {
     address internal constant ORACLE_PX = 0x0000000000000000000000000000000000000807;
     HyperCoreOraclePxAdapter internal adapter;
 

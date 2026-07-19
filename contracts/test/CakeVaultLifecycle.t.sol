@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { CakeVaultTestBase, VmLog } from "./CakeVaultTestBase.sol";
+import { CakeVaultTestBase } from "./CakeVaultTestBase.sol";
+import { Vm } from "forge-std/Vm.sol";
 import { CakeVault } from "../src/CakeVault.sol";
 
 contract CakeVaultLifecycleTest is CakeVaultTestBase {
@@ -248,7 +249,7 @@ contract CakeVaultLifecycleTest is CakeVaultTestBase {
         _deposit(ALICE, 10 * USDC);
         vm.prank(ALICE);
         vault.withdraw(1 * USDC, ALICE, ALICE);
-        VmLog[] memory logs = vm.getRecordedLogs();
+        Vm.Log[] memory logs = vm.getRecordedLogs();
 
         assertTrue(
             _hasEvent(logs, keccak256("Deposit(address,address,uint256,uint256)"), address(vault)),

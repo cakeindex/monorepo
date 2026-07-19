@@ -2,57 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {FeeAndRewardAccounting, CakeFullMath} from "../../src/fees/FeeAndRewardAccounting.sol";
-
-interface Vm {
-    function warp(uint256 newTimestamp) external;
-    function prank(address sender) external;
-    function startPrank(address sender) external;
-    function stopPrank() external;
-    function expectRevert(bytes4 revertData) external;
-    function expectRevert(bytes calldata revertData) external;
-    function assume(bool condition) external;
-}
-
-abstract contract TestBase {
-    Vm internal constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
-
-    error AssertionFailed();
-    error AssertionEqFailed(uint256 left, uint256 right);
-    error AssertionAddressEqFailed(address left, address right);
-    error AssertionLeFailed(uint256 left, uint256 right);
-    error AssertionGtFailed(uint256 left, uint256 right);
-
-    function assertTrue(bool condition) internal pure {
-        if (!condition) revert AssertionFailed();
-    }
-
-    function assertFalse(bool condition) internal pure {
-        if (condition) revert AssertionFailed();
-    }
-
-    function assertEq(uint256 left, uint256 right) internal pure {
-        if (left != right) revert AssertionEqFailed(left, right);
-    }
-
-    function assertEq(address left, address right) internal pure {
-        if (left != right) revert AssertionAddressEqFailed(left, right);
-    }
-
-    function assertLe(uint256 left, uint256 right) internal pure {
-        if (left > right) revert AssertionLeFailed(left, right);
-    }
-
-    function assertGt(uint256 left, uint256 right) internal pure {
-        if (left <= right) revert AssertionGtFailed(left, right);
-    }
-
-    function bound(uint256 value, uint256 minimum, uint256 maximum) internal pure returns (uint256) {
-        if (minimum > maximum) revert AssertionFailed();
-        uint256 size = maximum - minimum;
-        if (size == type(uint256).max) return value;
-        return minimum + (value % (size + 1));
-    }
-}
+import {TestBase} from "../TestBase.sol";
 
 contract MockRewardToken {
     string public constant name = "Mock Reward";

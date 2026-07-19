@@ -2,8 +2,9 @@
 pragma solidity 0.8.28;
 
 import {AllocationPlanner} from "../src/AllocationPlanner.sol";
+import {TestBase} from "./TestBase.sol";
 
-abstract contract PlannerTestBase {
+abstract contract PlannerTestBase is TestBase {
     uint256 internal constant WAD = 1e18;
     AllocationPlanner internal planner;
 
@@ -93,50 +94,4 @@ abstract contract PlannerTestBase {
         return value & flag != 0;
     }
 
-    function _abs(int256 value) internal pure returns (uint256) {
-        return uint256(value < 0 ? -value : value);
-    }
-
-    function _bound(uint256 value, uint256 minimum, uint256 maximum) internal pure returns (uint256) {
-        if (minimum == maximum) return minimum;
-        return minimum + (value % (maximum - minimum + 1));
-    }
-
-    function _boundSigned(int256 value, int256 minimum, int256 maximum) internal pure returns (int256) {
-        // Fuzz callers use small ordered bounds, so the signed difference is positive and representable.
-        // forge-lint: disable-next-line(unsafe-typecast)
-        uint256 span = uint256(maximum - minimum) + 1;
-        uint256 normalized = _abs(value) % span;
-        // normalized is bounded by the representable signed span above.
-        // forge-lint: disable-next-line(unsafe-typecast)
-        return minimum + int256(normalized);
-    }
-
-    function _assertTrue(bool condition, string memory message) internal pure {
-        if (!condition) revert AssertionFailed(message);
-    }
-
-    function _assertFalse(bool condition, string memory message) internal pure {
-        if (condition) revert AssertionFailed(message);
-    }
-
-    function _assertEq(uint256 actual, uint256 expected, string memory message) internal pure {
-        if (actual != expected) revert AssertionFailed(message);
-    }
-
-    function _assertEq(int256 actual, int256 expected, string memory message) internal pure {
-        if (actual != expected) revert AssertionFailed(message);
-    }
-
-    function _assertEq(bool actual, bool expected, string memory message) internal pure {
-        if (actual != expected) revert AssertionFailed(message);
-    }
-
-    function _assertLe(uint256 actual, uint256 maximum, string memory message) internal pure {
-        if (actual > maximum) revert AssertionFailed(message);
-    }
-
-    function _assertLt(uint256 actual, uint256 maximum, string memory message) internal pure {
-        if (actual >= maximum) revert AssertionFailed(message);
-    }
 }

@@ -5,28 +5,10 @@ import { CakeVault } from "../src/CakeVault.sol";
 import { ICakeAccountingProvider } from "../src/interfaces/ICakeAccountingProvider.sol";
 import { MockAccountingProvider } from "./mocks/MockAccountingProvider.sol";
 import { MockUSDC } from "./mocks/MockUSDC.sol";
+import { TestBase } from "./TestBase.sol";
+import { Vm } from "forge-std/Vm.sol";
 
-struct VmLog {
-    bytes32[] topics;
-    bytes data;
-    address emitter;
-}
-
-interface Vm {
-    function prank(address sender) external;
-    function startPrank(address sender) external;
-    function stopPrank() external;
-    function expectRevert(bytes4 revertData) external;
-    function expectRevert(bytes calldata revertData) external;
-    function expectPartialRevert(bytes4 revertData) external;
-    function warp(uint256 newTimestamp) external;
-    function chainId(uint256 newChainId) external;
-    function recordLogs() external;
-    function getRecordedLogs() external returns (VmLog[] memory logs);
-}
-
-abstract contract CakeVaultTestBase {
-    Vm internal constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+abstract contract CakeVaultTestBase is TestBase {
 
     uint256 internal constant USDC = 1e6;
     uint256 internal constant CAKE = 1e18;
@@ -167,7 +149,7 @@ abstract contract CakeVaultTestBase {
         return numerator == 0 ? 0 : (numerator - 1) / denominator + 1;
     }
 
-    function _hasEvent(VmLog[] memory logs, bytes32 signature, address emitter)
+    function _hasEvent(Vm.Log[] memory logs, bytes32 signature, address emitter)
         internal
         pure
         returns (bool)
@@ -181,23 +163,11 @@ abstract contract CakeVaultTestBase {
         return false;
     }
 
-    function assertEq(uint256 actual, uint256 expected, string memory reason) internal pure {
-        if (actual != expected) revert(reason);
-    }
-
-    function assertEq(address actual, address expected, string memory reason) internal pure {
-        if (actual != expected) revert(reason);
-    }
-
     function assertEq(
         CakeVault.RequestStatus actual,
         CakeVault.RequestStatus expected,
         string memory reason
     ) internal pure {
-        if (actual != expected) revert(reason);
-    }
-
-    function assertTrue(bool condition, string memory reason) internal pure {
-        if (!condition) revert(reason);
+        assertEq(uint256(actual), uint256(expected), reason);
     }
 }

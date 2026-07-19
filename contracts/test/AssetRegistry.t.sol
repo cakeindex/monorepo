@@ -5,13 +5,7 @@ import { CanonicalAssets } from "../src/generated/CanonicalAssets.sol";
 import { AssetRegistry } from "../src/registry/AssetRegistry.sol";
 import { AssetRegistryTypes as T } from "../src/registry/AssetRegistryTypes.sol";
 import { CakeAssetRegistry } from "../src/registry/CakeAssetRegistry.sol";
-
-interface Vm {
-    function chainId(uint256 newChainId) external;
-    function expectPartialRevert(bytes4 revertData) external;
-    function prank(address sender) external;
-    function warp(uint256 newTimestamp) external;
-}
+import { TestBase } from "./TestBase.sol";
 
 contract AssetRegistryHarness is AssetRegistry {
     constructor(bytes32 expectedRoot, T.AssetInit[] memory initialAssets)
@@ -31,8 +25,7 @@ contract AssetRegistryHarness is AssetRegistry {
     { }
 }
 
-contract AssetRegistryTest {
-    Vm private constant VM = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+contract AssetRegistryTest is TestBase {
     address private constant ADMIN = address(0xA11CE);
     // Separately reviewed golden value: regeneration alone must not silently update this test.
     bytes32 private constant REVIEWED_MANIFEST_ROOT =
@@ -40,22 +33,20 @@ contract AssetRegistryTest {
 
     CakeAssetRegistry private registry;
 
-    error AssertionFailed(string message);
-
     function setUp() public {
-        VM.chainId(999);
-        VM.warp(1_000_000);
+        vm.chainId(999);
+        vm.warp(1_000_000);
         registry = new CakeAssetRegistry(ADMIN);
     }
 
     function testCanonicalRegistryContainsEveryExactManifestRow() public view {
         T.AssetInit[] memory expected = CanonicalAssets.all();
-        _assertEq(registry.assetCount(), 68, "asset count");
-        _assertEq(registry.manifestRoot(), REVIEWED_MANIFEST_ROOT, "reviewed manifest root");
-        _assertEq(registry.manifestRoot(), CanonicalAssets.MANIFEST_ROOT, "manifest root");
-        _assertEq(registry.dexName(), CanonicalAssets.DEX_NAME, "DEX name");
-        _assertEq(registry.collateralToken(), CanonicalAssets.COLLATERAL_TOKEN, "collateral token");
-        _assertEq(
+        assertEq(registry.assetCount(), 68, "asset count");
+        assertEq(registry.manifestRoot(), REVIEWED_MANIFEST_ROOT, "reviewed manifest root");
+        assertEq(registry.manifestRoot(), CanonicalAssets.MANIFEST_ROOT, "manifest root");
+        assertEq(registry.dexName(), CanonicalAssets.DEX_NAME, "DEX name");
+        assertEq(registry.collateralToken(), CanonicalAssets.COLLATERAL_TOKEN, "collateral token");
+        assertEq(
             registry.sourceMetadataSha256(),
             CanonicalAssets.SOURCE_METADATA_SHA256,
             "source metadata hash"
@@ -64,29 +55,29 @@ contract AssetRegistryTest {
         for (uint16 id; id < expected.length; ++id) {
             T.AssetInit memory wanted = expected[id];
             T.Asset memory actual = registry.getAsset(id);
-            _assertEq(actual.id, wanted.id, "stable id");
-            _assertEq(uint8(actual.layer), wanted.layer, "layer");
-            _assertEq(actual.perpDexIndex, wanted.perpDexIndex, "perp dex index");
-            _assertEq(actual.perpIndex, wanted.perpIndex, "metadata perp index");
-            _assertEq(actual.readPerpIndex, wanted.readPerpIndex, "L1Read perp index");
-            _assertEq(actual.actionAssetId, 110_000 + wanted.perpIndex, "action asset id");
-            _assertEq(actual.marginTableId, wanted.marginTableId, "margin table");
-            _assertEq(actual.sizeDecimals, wanted.sizeDecimals, "size decimals");
-            _assertEq(actual.maxPriceDecimals, wanted.maxPriceDecimals, "price decimals");
-            _assertEq(actual.venueMaxLeverage, wanted.venueMaxLeverage, "venue leverage");
-            _assertEq(uint8(actual.marginMode), wanted.marginMode, "margin mode");
-            _assertTrue(actual.onlyIsolated == wanted.onlyIsolated, "isolated market");
-            _assertTrue(actual.isDelisted == wanted.isDelisted, "delisted state");
-            _assertEq(actual.displayName, wanted.displayName, "display name");
-            _assertEq(actual.symbol, wanted.symbol, "symbol");
-            _assertEq(actual.venueSymbol, wanted.venueSymbol, "venue symbol");
-            _assertEq(actual.targetWeightBps, wanted.targetWeightBps, "target weight");
+            assertEq(actual.id, wanted.id, "stable id");
+            assertEq(uint8(actual.layer), wanted.layer, "layer");
+            assertEq(actual.perpDexIndex, wanted.perpDexIndex, "perp dex index");
+            assertEq(actual.perpIndex, wanted.perpIndex, "metadata perp index");
+            assertEq(actual.readPerpIndex, wanted.readPerpIndex, "L1Read perp index");
+            assertEq(actual.actionAssetId, 110_000 + wanted.perpIndex, "action asset id");
+            assertEq(actual.marginTableId, wanted.marginTableId, "margin table");
+            assertEq(actual.sizeDecimals, wanted.sizeDecimals, "size decimals");
+            assertEq(actual.maxPriceDecimals, wanted.maxPriceDecimals, "price decimals");
+            assertEq(actual.venueMaxLeverage, wanted.venueMaxLeverage, "venue leverage");
+            assertEq(uint8(actual.marginMode), wanted.marginMode, "margin mode");
+            assertTrue(actual.onlyIsolated == wanted.onlyIsolated, "isolated market");
+            assertTrue(actual.isDelisted == wanted.isDelisted, "delisted state");
+            assertEq(actual.displayName, wanted.displayName, "display name");
+            assertEq(actual.symbol, wanted.symbol, "symbol");
+            assertEq(actual.venueSymbol, wanted.venueSymbol, "venue symbol");
+            assertEq(actual.targetWeightBps, wanted.targetWeightBps, "target weight");
             _assertRiskEq(actual.risk, wanted.risk);
-            _assertEq(registry.idForSymbol(wanted.symbol), id, "symbol lookup");
-            _assertEq(registry.idForVenueSymbol(wanted.venueSymbol), id, "venue lookup");
-            _assertEq(registry.idForPerpIndex(wanted.perpIndex), id, "perp lookup");
-            _assertEq(registry.idForReadPerpIndex(wanted.readPerpIndex), id, "L1Read perp lookup");
-            _assertEq(registry.actionAssetId(id), actual.actionAssetId, "action getter");
+            assertEq(registry.idForSymbol(wanted.symbol), id, "symbol lookup");
+            assertEq(registry.idForVenueSymbol(wanted.venueSymbol), id, "venue lookup");
+            assertEq(registry.idForPerpIndex(wanted.perpIndex), id, "perp lookup");
+            assertEq(registry.idForReadPerpIndex(wanted.readPerpIndex), id, "L1Read perp lookup");
+            assertEq(registry.actionAssetId(id), actual.actionAssetId, "action getter");
         }
     }
 
@@ -95,28 +86,28 @@ contract AssetRegistryTest {
         for (uint16 id; id < registry.assetCount(); ++id) {
             counts[uint8(registry.getAsset(id).layer)] += 1;
         }
-        _assertEq(counts[0], 6, "energy count");
-        _assertEq(counts[1], 21, "chips count");
-        _assertEq(counts[2], 18, "infrastructure count");
-        _assertEq(counts[3], 9, "models count");
-        _assertEq(counts[4], 14, "applications count");
+        assertEq(counts[0], 6, "energy count");
+        assertEq(counts[1], 21, "chips count");
+        assertEq(counts[2], 18, "infrastructure count");
+        assertEq(counts[3], 9, "models count");
+        assertEq(counts[4], 14, "applications count");
 
         (uint64 gross, int64 net) = registry.totalExposureBps();
-        _assertEq(gross, 10_000, "initial gross");
-        _assertEq(net, 10_000, "initial net");
+        assertEq(gross, 10_000, "initial gross");
+        assertEq(net, 10_000, "initial net");
         for (uint8 layer; layer < 5; ++layer) {
             (uint64 layerGross, int64 layerNet) = registry.layerExposureBps(layer);
-            _assertEq(layerGross, 2000, "layer gross");
-            _assertEq(layerNet, 2000, "layer net");
+            assertEq(layerGross, 2000, "layer gross");
+            assertEq(layerNet, 2000, "layer net");
         }
     }
 
     function testNvdaDistinguishesAllThreeHyperCoreIndexes() public view {
         uint16 id = registry.idForSymbol("NVDA");
         T.Asset memory nvda = registry.getAsset(id);
-        _assertEq(nvda.perpIndex, 2, "NVDA metadata perp index");
-        _assertEq(nvda.readPerpIndex, 10_002, "NVDA L1Read index");
-        _assertEq(nvda.actionAssetId, 110_002, "NVDA CoreWriter/API ID");
+        assertEq(nvda.perpIndex, 2, "NVDA metadata perp index");
+        assertEq(nvda.readPerpIndex, 10_002, "NVDA L1Read index");
+        assertEq(nvda.actionAssetId, 110_002, "NVDA CoreWriter/API ID");
     }
 
     function testTargetUpdateIsDelayedAtomicAndTracksSignedExposure() public {
@@ -125,23 +116,23 @@ contract AssetRegistryTest {
         weights[1] = -200;
         bytes32 salt = keccak256("signed-targets");
 
-        VM.prank(ADMIN);
+        vm.prank(ADMIN);
         bytes32 operation = registry.scheduleTargetWeights(weights, salt);
-        VM.expectPartialRevert(AssetRegistry.OperationNotReady.selector);
+        vm.expectPartialRevert(AssetRegistry.OperationNotReady.selector);
         registry.executeTargetWeights(weights, salt);
 
-        VM.warp(block.timestamp + registry.updateDelay());
+        vm.warp(block.timestamp + registry.updateDelay());
         registry.executeTargetWeights(weights, salt);
-        _assertEq(registry.pendingTargetOperation(), bytes32(0), "target operation cleared");
-        _assertEq(registry.targetWeightBps(0), 500, "long target");
-        _assertEq(registry.targetWeightBps(1), -200, "short target");
+        assertEq(registry.pendingTargetOperation(), bytes32(0), "target operation cleared");
+        assertEq(registry.targetWeightBps(0), 500, "long target");
+        assertEq(registry.targetWeightBps(1), -200, "short target");
         (uint64 gross, int64 net) = registry.totalExposureBps();
-        _assertEq(gross, 700, "signed gross");
-        _assertEq(net, 300, "signed net");
+        assertEq(gross, 700, "signed gross");
+        assertEq(net, 300, "signed net");
         (uint64 energyGross, int64 energyNet) = registry.layerExposureBps(0);
-        _assertEq(energyGross, 700, "signed layer gross");
-        _assertEq(energyNet, 300, "signed layer net");
-        _assertTrue(operation != bytes32(0), "operation id");
+        assertEq(energyGross, 700, "signed layer gross");
+        assertEq(energyNet, 300, "signed layer net");
+        assertTrue(operation != bytes32(0), "operation id");
     }
 
     function testRiskUpdateIsBoundedDelayedAndPermissionlessToExecute() public {
@@ -150,29 +141,29 @@ contract AssetRegistryTest {
         next.maxSlippageBps = 50;
         bytes32 salt = keccak256("risk-update");
 
-        VM.prank(ADMIN);
+        vm.prank(ADMIN);
         bytes32 operation = registry.scheduleRiskUpdate(0, next, salt);
-        VM.warp(block.timestamp + registry.updateDelay());
+        vm.warp(block.timestamp + registry.updateDelay());
         registry.executeRiskUpdate(0, next, salt);
 
         _assertRiskEq(registry.getAsset(0).risk, next);
         (uint48 executeAfter,,) = registry.pendingOperations(operation);
-        _assertEq(executeAfter, 0, "risk operation consumed");
+        assertEq(executeAfter, 0, "risk operation consumed");
     }
 
     function testOnlyAdminCanScheduleOrCancel() public {
         int32[] memory weights = new int32[](68);
-        VM.expectPartialRevert(AssetRegistry.Unauthorized.selector);
+        vm.expectPartialRevert(AssetRegistry.Unauthorized.selector);
         registry.scheduleTargetWeights(weights, keccak256("unauthorized"));
 
-        VM.prank(ADMIN);
+        vm.prank(ADMIN);
         bytes32 operation = registry.scheduleTargetWeights(weights, keccak256("authorized"));
-        VM.expectPartialRevert(AssetRegistry.Unauthorized.selector);
+        vm.expectPartialRevert(AssetRegistry.Unauthorized.selector);
         registry.cancelOperation(operation);
 
-        VM.prank(ADMIN);
+        vm.prank(ADMIN);
         registry.cancelOperation(operation);
-        _assertEq(registry.pendingTargetOperation(), bytes32(0), "cancel clears pointer");
+        assertEq(registry.pendingTargetOperation(), bytes32(0), "cancel clears pointer");
     }
 
     function testExpiredAndSupersededOperationsCannotExecute() public {
@@ -181,16 +172,16 @@ contract AssetRegistryTest {
         int32[] memory second = new int32[](68);
         second[0] = 200;
 
-        VM.prank(ADMIN);
+        vm.prank(ADMIN);
         registry.scheduleTargetWeights(first, keccak256("first"));
-        VM.prank(ADMIN);
+        vm.prank(ADMIN);
         registry.scheduleTargetWeights(second, keccak256("second"));
-        VM.warp(block.timestamp + registry.updateDelay());
-        VM.expectPartialRevert(AssetRegistry.StaleOperation.selector);
+        vm.warp(block.timestamp + registry.updateDelay());
+        vm.expectPartialRevert(AssetRegistry.StaleOperation.selector);
         registry.executeTargetWeights(first, keccak256("first"));
 
-        VM.warp(block.timestamp + registry.EXECUTION_WINDOW() + 1);
-        VM.expectPartialRevert(AssetRegistry.OperationExpired.selector);
+        vm.warp(block.timestamp + registry.EXECUTION_WINDOW() + 1);
+        vm.expectPartialRevert(AssetRegistry.OperationExpired.selector);
         registry.executeTargetWeights(second, keccak256("second"));
     }
 
@@ -198,14 +189,14 @@ contract AssetRegistryTest {
         T.AssetInit[] memory rows = _validRows();
         rows[1].symbol = rows[0].symbol;
         rows[1].venueSymbol = rows[0].venueSymbol;
-        VM.expectPartialRevert(AssetRegistry.DuplicateSymbol.selector);
+        vm.expectPartialRevert(AssetRegistry.DuplicateSymbol.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
     }
 
     function testRejectsDuplicateDisplayNames() public {
         T.AssetInit[] memory rows = _validRows();
         rows[1].displayName = rows[0].displayName;
-        VM.expectPartialRevert(AssetRegistry.DuplicateDisplayName.selector);
+        vm.expectPartialRevert(AssetRegistry.DuplicateDisplayName.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
     }
 
@@ -213,47 +204,47 @@ contract AssetRegistryTest {
         T.AssetInit[] memory rows = _validRows();
         rows[1].perpIndex = rows[0].perpIndex;
         rows[1].readPerpIndex = rows[0].readPerpIndex;
-        VM.expectPartialRevert(AssetRegistry.DuplicatePerpIndex.selector);
+        vm.expectPartialRevert(AssetRegistry.DuplicatePerpIndex.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
     }
 
     function testRejectsInvalidLayer() public {
         T.AssetInit[] memory rows = _validRows();
         rows[0].layer = 5;
-        VM.expectPartialRevert(AssetRegistry.InvalidLayer.selector);
+        vm.expectPartialRevert(AssetRegistry.InvalidLayer.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
     }
 
     function testRejectsDelistedOrMalformedMarkets() public {
         T.AssetInit[] memory rows = _validRows();
         rows[0].isDelisted = true;
-        VM.expectPartialRevert(AssetRegistry.DelistedMarket.selector);
+        vm.expectPartialRevert(AssetRegistry.DelistedMarket.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
 
         rows = _validRows();
         rows[0].maxPriceDecimals = 1;
-        VM.expectPartialRevert(AssetRegistry.InvalidDecimals.selector);
+        vm.expectPartialRevert(AssetRegistry.InvalidDecimals.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
 
         rows = _validRows();
         rows[0].readPerpIndex = 0;
-        VM.expectPartialRevert(AssetRegistry.InvalidReadPerpIndex.selector);
+        vm.expectPartialRevert(AssetRegistry.InvalidReadPerpIndex.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
 
         rows = _validRows();
         rows[0].perpIndex = 102;
         rows[0].readPerpIndex = 10_102;
-        VM.expectPartialRevert(AssetRegistry.InvalidPerpIndex.selector);
+        vm.expectPartialRevert(AssetRegistry.InvalidPerpIndex.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
 
         rows = _validRows();
         rows[0].marginMode = uint8(T.MarginMode.CROSS);
-        VM.expectPartialRevert(AssetRegistry.InvalidMarginConfiguration.selector);
+        vm.expectPartialRevert(AssetRegistry.InvalidMarginConfiguration.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
 
         rows = _validRows();
         rows[0].marginTableId = 0;
-        VM.expectPartialRevert(AssetRegistry.InvalidMarginConfiguration.selector);
+        vm.expectPartialRevert(AssetRegistry.InvalidMarginConfiguration.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
     }
 
@@ -261,18 +252,18 @@ contract AssetRegistryTest {
         T.AssetInit[] memory rows = _validRows();
         rows[0].risk.minLeverageBps = 30_000;
         rows[0].risk.maxLeverageBps = 20_000;
-        VM.expectPartialRevert(AssetRegistry.InvalidLeverageBand.selector);
+        vm.expectPartialRevert(AssetRegistry.InvalidLeverageBand.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
 
         rows = _validRows();
         rows[0].risk.minLeverageBps = 10_000;
         rows[0].risk.maxLeverageBps = 10_001;
-        VM.expectPartialRevert(AssetRegistry.InvalidLeverageBand.selector);
+        vm.expectPartialRevert(AssetRegistry.InvalidLeverageBand.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
 
         rows = _validRows();
         rows[0].venueMaxLeverage = 0;
-        VM.expectPartialRevert(AssetRegistry.InvalidLeverageBand.selector);
+        vm.expectPartialRevert(AssetRegistry.InvalidLeverageBand.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
     }
 
@@ -282,43 +273,43 @@ contract AssetRegistryTest {
         rows[0].venueSymbol = "xyz:BBB";
         rows[1].symbol = "AAA";
         rows[1].venueSymbol = "xyz:AAA";
-        VM.expectPartialRevert(AssetRegistry.NonDeterministicOrder.selector);
+        vm.expectPartialRevert(AssetRegistry.NonDeterministicOrder.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
 
         rows = _validRows();
         rows[1].id = 2;
-        VM.expectPartialRevert(AssetRegistry.IncorrectAssetId.selector);
+        vm.expectPartialRevert(AssetRegistry.IncorrectAssetId.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), rows);
     }
 
     function testRejectsUnsupportedChainAndUnreviewedManifest() public {
-        VM.chainId(998);
-        VM.expectPartialRevert(AssetRegistry.UnsupportedChain.selector);
+        vm.chainId(998);
+        vm.expectPartialRevert(AssetRegistry.UnsupportedChain.selector);
         new CakeAssetRegistry(ADMIN);
 
-        VM.chainId(999);
-        VM.expectPartialRevert(AssetRegistry.InvalidManifestRoot.selector);
+        vm.chainId(999);
+        vm.expectPartialRevert(AssetRegistry.InvalidManifestRoot.selector);
         new AssetRegistryHarness(bytes32(uint256(1)), _validRows());
     }
 
     function testRejectsPartialOrOverweightTargetVectors() public {
         int32[] memory partialWeights = new int32[](67);
-        VM.prank(ADMIN);
-        VM.expectPartialRevert(AssetRegistry.WrongTargetVectorLength.selector);
+        vm.prank(ADMIN);
+        vm.expectPartialRevert(AssetRegistry.WrongTargetVectorLength.selector);
         registry.scheduleTargetWeights(partialWeights, keccak256("partial"));
 
         int32[] memory overweight = new int32[](68);
         overweight[0] = 1001;
-        VM.prank(ADMIN);
-        VM.expectPartialRevert(AssetRegistry.WeightExceedsAssetLimit.selector);
+        vm.prank(ADMIN);
+        vm.expectPartialRevert(AssetRegistry.WeightExceedsAssetLimit.selector);
         registry.scheduleTargetWeights(overweight, keccak256("overweight"));
 
         int32[] memory overleveraged = new int32[](68);
         for (uint16 id; id < 11; ++id) {
             overleveraged[id] = 1000;
         }
-        VM.prank(ADMIN);
-        VM.expectPartialRevert(AssetRegistry.ExposureLimitExceeded.selector);
+        vm.prank(ADMIN);
+        vm.expectPartialRevert(AssetRegistry.ExposureLimitExceeded.selector);
         registry.scheduleTargetWeights(overleveraged, keccak256("overleveraged"));
     }
 
@@ -375,35 +366,11 @@ contract AssetRegistryTest {
         private
         pure
     {
-        _assertEq(actual.maxAbsWeightBps, expected.maxAbsWeightBps, "max asset weight");
-        _assertEq(actual.minLeverageBps, expected.minLeverageBps, "min leverage");
-        _assertEq(actual.maxLeverageBps, expected.maxLeverageBps, "max leverage");
-        _assertEq(actual.maxSlippageBps, expected.maxSlippageBps, "max slippage");
-        _assertTrue(actual.enabled == expected.enabled, "enabled");
+        assertEq(actual.maxAbsWeightBps, expected.maxAbsWeightBps, "max asset weight");
+        assertEq(actual.minLeverageBps, expected.minLeverageBps, "min leverage");
+        assertEq(actual.maxLeverageBps, expected.maxLeverageBps, "max leverage");
+        assertEq(actual.maxSlippageBps, expected.maxSlippageBps, "max slippage");
+        assertTrue(actual.enabled == expected.enabled, "enabled");
     }
 
-    function _assertEq(string memory actual, string memory expected, string memory message)
-        private
-        pure
-    {
-        if (keccak256(bytes(actual)) != keccak256(bytes(expected))) {
-            revert AssertionFailed(message);
-        }
-    }
-
-    function _assertEq(bytes32 actual, bytes32 expected, string memory message) private pure {
-        if (actual != expected) revert AssertionFailed(message);
-    }
-
-    function _assertEq(int256 actual, int256 expected, string memory message) private pure {
-        if (actual != expected) revert AssertionFailed(message);
-    }
-
-    function _assertEq(uint256 actual, uint256 expected, string memory message) private pure {
-        if (actual != expected) revert AssertionFailed(message);
-    }
-
-    function _assertTrue(bool condition, string memory message) private pure {
-        if (!condition) revert AssertionFailed(message);
-    }
 }

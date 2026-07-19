@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {FullMath} from "./FullMath.sol";
-import {ICoreWriter} from "../interfaces/ICoreWriter.sol";
+import {FullMath} from "../../src/libraries/FullMath.sol";
+import {ICoreWriter} from "../../src/interfaces/ICoreWriter.sol";
 
 interface IERC20Harness {
     function decimals() external view returns (uint8);

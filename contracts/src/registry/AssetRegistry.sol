@@ -96,6 +96,41 @@ abstract contract AssetRegistry {
         uint16 scope;
     }
 
+    struct ManifestContext {
+        uint256 deploymentChainId;
+        string venuePrefix;
+        bytes32 dexNameHash;
+        bytes32 venuePrefixHash;
+        uint8 perpDexIndex;
+        uint16 universeLength;
+        uint64 collateralToken;
+        bytes32 sourceMetadataSha256;
+    }
+
+    struct ManifestRow {
+        uint16 id;
+        uint8 layer;
+        uint8 perpDexIndex;
+        uint16 perpIndex;
+        uint32 readPerpIndex;
+        uint32 coreId;
+        uint32 marginTableId;
+        uint64 collateralToken;
+        uint8 sizeDecimals;
+        uint8 maxPriceDecimals;
+        uint8 venueMaxLeverage;
+        uint8 marginMode;
+        bool onlyIsolated;
+        bool isDelisted;
+        bytes32 dexNameHash;
+        bytes32 displayNameHash;
+        bytes32 symbolHash;
+        bytes32 venueSymbolHash;
+        bytes32 sourceMetadataSha256;
+        bytes32 riskHash;
+        int32 targetWeightBps;
+    }
+
     address public immutable admin;
     uint256 public immutable deploymentChainId;
     uint48 public immutable updateDelay;
@@ -181,25 +216,52 @@ abstract contract AssetRegistry {
         collateralToken = collateralToken_;
         sourceMetadataSha256 = sourceMetadataSha256_;
 
-        bytes32 rollingRoot = keccak256(
+        ManifestContext memory context;
+        context.deploymentChainId = deploymentChainId_;
+        context.venuePrefix = venuePrefix_;
+        context.dexNameHash = keccak256(bytes(dexName_));
+        context.venuePrefixHash = keccak256(bytes(venuePrefix_));
+        context.perpDexIndex = perpDexIndex_;
+        context.universeLength = universeLength_;
+        context.collateralToken = collateralToken_;
+        context.sourceMetadataSha256 = sourceMetadataSha256_;
+
+        (bytes32 rollingRoot, uint64 gross, int64 net) =
+            _initializeAssets(initialAssets_, context);
+        if (gross > HARD_MAX_GROSS_TARGET_BPS) revert ExposureLimitExceeded(gross);
+        if (rollingRoot != expectedManifestRoot_) {
+            revert InvalidManifestRoot(rollingRoot, expectedManifestRoot_);
+        }
+
+        _grossExposureBps = gross;
+        _netExposureBps = net;
+        manifestRoot = rollingRoot;
+    }
+
+    /// @dev Kept out of the constructor to avoid exhausting the legacy code generator's stack.
+    function _initializeAssets(T.AssetInit[] memory initialAssets_, ManifestContext memory context)
+        private
+        returns (bytes32 rollingRoot, uint64 gross, int64 net)
+    {
+        rollingRoot = keccak256(
             abi.encode(
                 MANIFEST_DOMAIN,
-                deploymentChainId_,
-                keccak256(bytes(dexName_)),
-                keccak256(bytes(venuePrefix_)),
-                perpDexIndex_,
-                universeLength_,
-                collateralToken_,
-                sourceMetadataSha256_,
+                context.deploymentChainId,
+                context.dexNameHash,
+                context.venuePrefixHash,
+                context.perpDexIndex,
+                context.universeLength,
+                context.collateralToken,
+                context.sourceMetadataSha256,
                 initialAssets_.length
             )
         );
 
-        uint64 gross;
-        int64 net;
         for (uint16 i; i < initialAssets_.length; ++i) {
             T.AssetInit memory item = initialAssets_[i];
-            _validateIdentity(item, i, venuePrefix_, perpDexIndex_, universeLength_);
+            _validateIdentity(
+                item, i, context.venuePrefix, context.perpDexIndex, context.universeLength
+            );
             _validateRiskAndWeight(item.id, item.venueMaxLeverage, item.risk, item.targetWeightBps);
 
             bytes32 key = assetKey(item.perpDexIndex, item.venueSymbol);
@@ -237,50 +299,49 @@ abstract contract AssetRegistry {
             _layerGrossExposureBps[item.layer] += absoluteWeight;
             _layerNetExposureBps[item.layer] += signedWeight;
 
-            bytes32 riskHash = keccak256(
-                abi.encode(
-                    item.risk.maxAbsWeightBps,
-                    item.risk.minLeverageBps,
-                    item.risk.maxLeverageBps,
-                    item.risk.maxSlippageBps,
-                    item.risk.enabled
-                )
-            );
-            bytes32 rowHash = keccak256(
-                abi.encode(
-                    item.id,
-                    item.layer,
-                    item.perpDexIndex,
-                    item.perpIndex,
-                    item.readPerpIndex,
-                    coreId,
-                    item.marginTableId,
-                    collateralToken_,
-                    item.sizeDecimals,
-                    item.maxPriceDecimals,
-                    item.venueMaxLeverage,
-                    item.marginMode,
-                    item.onlyIsolated,
-                    item.isDelisted,
-                    keccak256(bytes(dexName_)),
-                    keccak256(bytes(item.displayName)),
-                    keccak256(bytes(item.symbol)),
-                    keccak256(bytes(item.venueSymbol)),
-                    sourceMetadataSha256_,
-                    riskHash,
-                    item.targetWeightBps
-                )
-            );
+            bytes32 rowHash = _manifestRowHash(item, coreId, context);
             rollingRoot = keccak256(abi.encode(rollingRoot, rowHash));
         }
-        if (gross > HARD_MAX_GROSS_TARGET_BPS) revert ExposureLimitExceeded(gross);
-        if (rollingRoot != expectedManifestRoot_) {
-            revert InvalidManifestRoot(rollingRoot, expectedManifestRoot_);
-        }
+    }
 
-        _grossExposureBps = gross;
-        _netExposureBps = net;
-        manifestRoot = rollingRoot;
+    /// @dev Preserves the manifest's exact field order and ABI encoding.
+    function _manifestRowHash(
+        T.AssetInit memory item,
+        uint32 coreId,
+        ManifestContext memory context
+    ) private pure returns (bytes32) {
+        bytes32 riskHash = keccak256(
+            abi.encode(
+                item.risk.maxAbsWeightBps,
+                item.risk.minLeverageBps,
+                item.risk.maxLeverageBps,
+                item.risk.maxSlippageBps,
+                item.risk.enabled
+            )
+        );
+        ManifestRow memory row;
+        row.id = item.id;
+        row.layer = item.layer;
+        row.perpDexIndex = item.perpDexIndex;
+        row.perpIndex = item.perpIndex;
+        row.readPerpIndex = item.readPerpIndex;
+        row.coreId = coreId;
+        row.marginTableId = item.marginTableId;
+        row.collateralToken = context.collateralToken;
+        row.sizeDecimals = item.sizeDecimals;
+        row.maxPriceDecimals = item.maxPriceDecimals;
+        row.venueMaxLeverage = item.venueMaxLeverage;
+        row.marginMode = item.marginMode;
+        row.onlyIsolated = item.onlyIsolated;
+        row.isDelisted = item.isDelisted;
+        row.dexNameHash = context.dexNameHash;
+        row.displayNameHash = keccak256(bytes(item.displayName));
+        row.symbolHash = keccak256(bytes(item.symbol));
+        row.venueSymbolHash = keccak256(bytes(item.venueSymbol));
+        row.sourceMetadataSha256 = context.sourceMetadataSha256;
+        row.riskHash = riskHash;
+        row.targetWeightBps = item.targetWeightBps;
+        return keccak256(abi.encode(row));
     }
 
     /// @notice Returns the number of canonical instruments.

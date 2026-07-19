@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {ICoreWriter} from "../interfaces/ICoreWriter.sol";
+import {ICoreWriter} from "../../src/interfaces/ICoreWriter.sol";
 
 /// @notice Test-only asynchronous HyperCore processor behind the exact CoreWriter ABI.
-/// @dev sendRawAction deliberately performs no inner-payload validation and has no return,
-///      matching the published 0x3333... emitter. Processing occurs only in later calls.
+/// @dev Unconfigured sendRawAction calls deliberately perform no inner-payload validation,
+///      matching the published 0x3333... emitter. configureNext opts one call into the strict
+///      queued-write model. Processing in either model occurs only in later calls.
 contract CoreWriterSimulator is ICoreWriter {
     address public constant SYSTEM_ADDRESS = 0x3333333333333333333333333333333333333333;
     bytes4 public constant ORDER_HEADER = 0x01000001;
@@ -42,6 +43,53 @@ contract CoreWriterSimulator is ICoreWriter {
         uint128 cloid;
     }
 
+    /// @notice Later HyperCore result configured for a queued action.
+    enum Outcome {
+        FullFill,
+        PartialFill,
+        Reject
+    }
+
+    /// @notice Strict behavior captured by the next enqueue when explicitly configured.
+    struct NextBehavior {
+        Outcome outcome;
+        uint64 delayL1Blocks;
+        uint64 partialFillSizeX8;
+        uint8 sizeDecimals;
+        bool synchronousRevert;
+        bool configured;
+    }
+
+    /// @notice Decoded queued IOC action plus its independent settlement behavior.
+    struct QueuedAction {
+        address user;
+        bytes32 actionHash;
+        uint32 asset;
+        bool isBuy;
+        uint64 limitPriceX8;
+        uint64 requestedSizeX8;
+        bool reduceOnly;
+        uint128 cloid;
+        uint64 queuedAtL1Block;
+        uint64 eligibleAtL1Block;
+        uint64 partialFillSizeX8;
+        uint8 sizeDecimals;
+        Outcome outcome;
+        bool processed;
+    }
+
+    /// @notice Result returned to the higher-level simulator when an action is processed.
+    struct Settlement {
+        address user;
+        uint32 asset;
+        bool isBuy;
+        bool reduceOnly;
+        uint64 requestedSizeX8;
+        uint64 filledSizeX8;
+        uint8 sizeDecimals;
+        Outcome outcome;
+    }
+
     uint64 public coreBlock;
     uint64 public processingDelayBlocks = 1;
     Submission[] private _submissions;
@@ -54,12 +102,164 @@ contract CoreWriterSimulator is ICoreWriter {
     bool public malformedReadEnabled;
     bytes private _malformedRead;
 
+    NextBehavior private _nextBehavior;
+    QueuedAction[] private _queue;
+    bytes[] private _rawActions;
+
+    /// @notice L1 block currently visible to strict queued-write simulation.
+    uint64 public currentL1Block;
+
     error ProcessingTooEarly(uint64 eligibleBlock, uint64 currentBlock);
     error InvalidSubmission(uint256 index);
     error InvalidFill(uint256 fill, uint256 remaining);
     error TerminalSubmission();
 
+    /// @notice Retained for selector compatibility with the former strict-only simulator.
+    /// @dev The consolidated simulator intentionally uses permissive protocol-model behavior
+    ///      when no next behavior is configured, so this error is no longer raised.
+    error NextBehaviorNotConfigured();
+    error SynchronousCoreWriterFailure();
+    error InvalidActionLength(uint256 actual);
+    error InvalidActionHeader(bytes4 actual);
+    error InvalidTimeInForce(uint8 actual);
+    error QueueIndexOutOfBounds(uint256 index);
+    error ActionAlreadyProcessed(uint256 index);
+    error ActionNotYetEligible(uint64 actual, uint64 eligible);
+    error InvalidPartialFill(uint64 fillSizeX8, uint64 requestedSizeX8);
+    error SimulatedL1BlockOverflow();
+
+    /// @notice Emitted when the simulator independently processes a strict queued action.
+    event ActionProcessed(uint256 indexed index, Outcome outcome, uint64 filledSizeX8);
+
     function sendRawAction(bytes calldata data) external override {
+        NextBehavior memory behavior = _nextBehavior;
+        if (behavior.configured) {
+            if (behavior.synchronousRevert) revert SynchronousCoreWriterFailure();
+
+            if (data.length != ORDER_PAYLOAD_LENGTH) revert InvalidActionLength(data.length);
+            bytes4 header;
+            assembly ("memory-safe") {
+                header := calldataload(data.offset)
+            }
+            if (header != ORDER_HEADER) revert InvalidActionHeader(header);
+
+            (
+                uint32 asset,
+                bool isBuy,
+                uint64 limitPriceX8,
+                uint64 requestedSizeX8,
+                bool reduceOnly,
+                uint8 timeInForce,
+                uint128 cloid
+            ) = abi.decode(data[4:], (uint32, bool, uint64, uint64, bool, uint8, uint128));
+            if (timeInForce != 3) revert InvalidTimeInForce(timeInForce);
+            if (type(uint64).max - currentL1Block < behavior.delayL1Blocks) {
+                revert SimulatedL1BlockOverflow();
+            }
+
+            delete _nextBehavior;
+            _queue.push(
+                QueuedAction({
+                    user: msg.sender,
+                    actionHash: keccak256(data),
+                    asset: asset,
+                    isBuy: isBuy,
+                    limitPriceX8: limitPriceX8,
+                    requestedSizeX8: requestedSizeX8,
+                    reduceOnly: reduceOnly,
+                    cloid: cloid,
+                    queuedAtL1Block: currentL1Block,
+                    eligibleAtL1Block: currentL1Block + behavior.delayL1Blocks,
+                    partialFillSizeX8: behavior.partialFillSizeX8,
+                    sizeDecimals: behavior.sizeDecimals,
+                    outcome: behavior.outcome,
+                    processed: false
+                })
+            );
+            _rawActions.push(data);
+            emit RawAction(msg.sender, data);
+            return;
+        }
+
+        _recordSubmission(data);
+    }
+
+    /// @notice Sets the L1 block used for strict enqueue timestamps and delay checks.
+    function setL1Block(uint64 l1Block) external {
+        currentL1Block = l1Block;
+    }
+
+    /// @notice Configures strict behavior captured by exactly the next successful enqueue.
+    function configureNext(
+        Outcome outcome,
+        uint64 delayL1Blocks,
+        uint64 partialFillSizeX8,
+        uint8 sizeDecimals,
+        bool synchronousRevert
+    ) external {
+        _nextBehavior = NextBehavior({
+            outcome: outcome,
+            delayL1Blocks: delayL1Blocks,
+            partialFillSizeX8: partialFillSizeX8,
+            sizeDecimals: sizeDecimals,
+            synchronousRevert: synchronousRevert,
+            configured: true
+        });
+    }
+
+    /// @notice Processes one eligible strict action without publishing a new read snapshot.
+    function settle(uint256 index) external returns (Settlement memory settlement) {
+        if (index >= _queue.length) revert QueueIndexOutOfBounds(index);
+        QueuedAction storage action = _queue[index];
+        if (action.processed) revert ActionAlreadyProcessed(index);
+        if (currentL1Block < action.eligibleAtL1Block) {
+            revert ActionNotYetEligible(currentL1Block, action.eligibleAtL1Block);
+        }
+
+        uint64 filledSizeX8;
+        if (action.outcome == Outcome.FullFill) {
+            filledSizeX8 = action.requestedSizeX8;
+        } else if (action.outcome == Outcome.PartialFill) {
+            filledSizeX8 = action.partialFillSizeX8;
+            uint64 lotMultiple = action.sizeDecimals <= 8 ? uint64(10 ** (8 - action.sizeDecimals)) : 0;
+            if (
+                filledSizeX8 == 0 || filledSizeX8 >= action.requestedSizeX8 || lotMultiple == 0
+                    || filledSizeX8 % lotMultiple != 0
+            ) {
+                revert InvalidPartialFill(filledSizeX8, action.requestedSizeX8);
+            }
+        }
+
+        action.processed = true;
+        settlement = Settlement({
+            user: action.user,
+            asset: action.asset,
+            isBuy: action.isBuy,
+            reduceOnly: action.reduceOnly,
+            requestedSizeX8: action.requestedSizeX8,
+            filledSizeX8: filledSizeX8,
+            sizeDecimals: action.sizeDecimals,
+            outcome: action.outcome
+        });
+        emit ActionProcessed(index, action.outcome, filledSizeX8);
+    }
+
+    function queueLength() external view returns (uint256) {
+        return _queue.length;
+    }
+
+    function queuedAction(uint256 index) external view returns (QueuedAction memory action) {
+        if (index >= _queue.length) revert QueueIndexOutOfBounds(index);
+        action = _queue[index];
+    }
+
+    function rawAction(uint256 index) external view returns (bytes memory data) {
+        if (index >= _rawActions.length) revert QueueIndexOutOfBounds(index);
+        data = _rawActions[index];
+    }
+
+    /// @dev Records an unconfigured raw action in the permissive protocol-model log.
+    function _recordSubmission(bytes calldata data) private {
         emit RawAction(msg.sender, data);
 
         _submissions.push();

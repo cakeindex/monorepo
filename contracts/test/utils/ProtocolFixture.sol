@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {TestBase} from "./TestBase.sol";
+import {TestBase} from "../TestBase.sol";
 import {ProtocolHarness} from "../model/ProtocolHarness.sol";
 import {ICakeProtocolTestTarget} from "../interfaces/ICakeProtocolTestTarget.sol";
 import {MockERC20} from "../mocks/MockERC20.sol";

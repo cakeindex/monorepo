@@ -2,6 +2,7 @@
 pragma solidity 0.8.28;
 
 import { Test } from "forge-std/Test.sol";
+import { stdMath } from "forge-std/StdMath.sol";
 
 /// @notice Shared base for the CAKE contract test suite.
 /// @dev Each issue branch was authored in an isolated worktree without `lib/forge-std`
@@ -25,5 +26,10 @@ abstract contract TestBase is Test {
         bytes4 actual = bytes4(returnData[0]) | (bytes4(returnData[1]) >> 8)
             | (bytes4(returnData[2]) >> 16) | (bytes4(returnData[3]) >> 24);
         if (actual != expected) revert AssertionRevertSelectorFailed(actual, expected);
+    }
+
+    /// @dev Exposes forge-std's signed absolute-value helper to legacy call sites.
+    function abs(int256 value) internal pure returns (uint256) {
+        return stdMath.abs(value);
     }
 }

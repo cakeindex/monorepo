@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {FullMath} from "./FullMath.sol";
+import {FullMath} from "../../src/libraries/FullMath.sol";
 
 contract ConversionHarness {
     uint8 public constant WAD_DECIMALS = 18;
@@ -67,4 +67,3 @@ contract ConversionHarness {
         if (decimals > MAX_SUPPORTED_DECIMALS) revert UnsupportedDecimals(decimals);
     }
 }
-

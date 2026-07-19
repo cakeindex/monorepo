@@ -5,7 +5,7 @@ import {CrowdVoting} from "../../src/governance/CrowdVoting.sol";
 import {ICheckpointedShares} from "../../src/interfaces/ICheckpointedShares.sol";
 import {ICrowdVoting} from "../../src/interfaces/ICrowdVoting.sol";
 import {MockCheckpointedShares} from "../mocks/MockCheckpointedShares.sol";
-import {TestBase} from "../utils/TestBase.sol";
+import {TestBase} from "../TestBase.sol";
 
 contract CrowdVotingTest is TestBase {
     uint64 private constant EPOCH = 1;

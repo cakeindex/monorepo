@@ -1,12 +1,30 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {HyperCoreTypes} from "../HyperCoreTypes.sol";
+import { HyperCoreTypes } from "../HyperCoreTypes.sol";
 
 /// @title Mockable CAKE interface to HyperCore read precompiles
 /// @notice Every state read requires a caller-selected minimum L1 block so consumers can
 /// reject the pre-write snapshot after queueing an asynchronous CoreWriter action.
 interface IHyperCoreRead {
+    /// @notice Reports whether an address has a HyperCore account.
+    function coreUserExists(address user) external view returns (bool exists);
+
+    /// @notice Reads the signed native-size position for one perp asset.
+    function position(address user, uint32 asset) external view returns (int64 szi);
+
+    /// @notice Reads the raw HyperCore oracle price for one perp asset.
+    function oraclePx(uint32 asset) external view returns (uint64 price);
+
+    /// @notice Reads the raw best bid and ask for one perp asset.
+    function bbo(uint32 asset) external view returns (uint64 bid, uint64 ask);
+
+    /// @notice Reads the HyperCore L1 block represented by the current EVM snapshot.
+    function l1BlockNumber() external view returns (uint64 blockNumber);
+
+    /// @notice Reads the native size decimals for one perp asset.
+    function perpSzDecimals(uint32 asset) external view returns (uint8 szDecimals);
+
     /// @notice Returns the L1/EVM context for the current immutable read snapshot.
     /// @param minimumL1Block Oldest acceptable HyperCore L1 block, or zero for no lower bound.
     /// @return context Validated read context.
@@ -105,4 +123,3 @@ interface IHyperCoreRead {
         view
         returns (HyperCoreTypes.Token memory metadata, HyperCoreTypes.ReadContext memory context);
 }
-

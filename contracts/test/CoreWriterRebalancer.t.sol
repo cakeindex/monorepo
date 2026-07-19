@@ -3,39 +3,9 @@ pragma solidity ^0.8.28;
 
 import { CoreWriterRebalancer } from "../src/CoreWriterRebalancer.sol";
 import { ICoreWriter } from "../src/interfaces/ICoreWriter.sol";
-import { IHyperCoreRead } from "../src/interfaces/IHyperCoreRead.sol";
+import { IHyperCoreRead } from "../src/hyperevm/interfaces/IHyperCoreRead.sol";
 import { HyperCoreSimulator } from "./mocks/HyperCoreSimulator.sol";
-
-interface Vm {
-    function expectPartialRevert(bytes4 selector) external;
-    function prank(address sender) external;
-    function warp(uint256 newTimestamp) external;
-}
-
-abstract contract LocalTest {
-    Vm internal constant VM = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
-
-    error UintNotEqual(uint256 actual, uint256 expected);
-    error IntNotEqual(int256 actual, int256 expected);
-    error Bytes32NotEqual(bytes32 actual, bytes32 expected);
-    error ConditionNotTrue();
-
-    function _assertEq(uint256 actual, uint256 expected) internal pure {
-        if (actual != expected) revert UintNotEqual(actual, expected);
-    }
-
-    function _assertEqSigned(int256 actual, int256 expected) internal pure {
-        if (actual != expected) revert IntNotEqual(actual, expected);
-    }
-
-    function _assertEqBytes32(bytes32 actual, bytes32 expected) internal pure {
-        if (actual != expected) revert Bytes32NotEqual(actual, expected);
-    }
-
-    function _assertTrue(bool condition) internal pure {
-        if (!condition) revert ConditionNotTrue();
-    }
-}
+import { TestBase } from "./TestBase.sol";
 
 /// @dev Concrete stand-in for the vault integration owned by the vault issue. It deliberately
 ///      contains only authorization, finalized-plan validation, live-plan validation, and
@@ -174,7 +144,7 @@ contract ForwardingCoordinatorHarness is CoreWriterRebalancer {
     }
 }
 
-contract CoreWriterRebalancerTest is LocalTest {
+contract CoreWriterRebalancerTest is TestBase {
     uint32 internal constant ASSET_A = 1;
     uint32 internal constant ASSET_B = 2;
     uint32 internal constant ASSET_C = 3;
@@ -201,7 +171,7 @@ contract CoreWriterRebalancerTest is LocalTest {
 
         vault = new RebalancerVaultHarness(simulator);
         simulator.setCoreUserExists(address(vault), true);
-        VM.warp(2 days);
+        vm.warp(2 days);
     }
 
     function testSuccessfulMultiAssetCloseBeforeOpenBatchesAndCancelsConflicts() public {
@@ -218,41 +188,41 @@ contract CoreWriterRebalancerTest is LocalTest {
         vault.startRebalance(plan);
 
         _assertPhase(CoreWriterRebalancer.Phase.Cancelling);
-        _assertEq(vault.activeEpoch(), 1);
-        _assertEqBytes32(vault.activePlanHash(), planHash);
+        assertEq(vault.activeEpoch(), 1);
+        assertEq(vault.activePlanHash(), planHash);
 
         // A one-action budget is a hard batch boundary; each conflict is submitted once.
         vault.advanceRebalance(1);
-        _assertEq(simulator.nextActionId(), 1);
+        assertEq(simulator.nextActionId(), 1);
         _assertPhase(CoreWriterRebalancer.Phase.Cancelling);
         vault.advanceRebalance(1);
-        _assertEq(simulator.nextActionId(), 2);
+        assertEq(simulator.nextActionId(), 2);
         _assertPhase(CoreWriterRebalancer.Phase.Cancelling);
         vault.advanceRebalance(1);
-        _assertEq(simulator.nextActionId(), 3);
+        assertEq(simulator.nextActionId(), 3);
         _assertPhase(CoreWriterRebalancer.Phase.Cancelling);
         vault.advanceRebalance(1);
-        _assertEq(simulator.nextActionId(), 4);
+        assertEq(simulator.nextActionId(), 4);
         _assertPhase(CoreWriterRebalancer.Phase.Cancelling);
         vault.advanceRebalance(1);
-        _assertEq(simulator.nextActionId(), 5);
+        assertEq(simulator.nextActionId(), 5);
         _assertPhase(CoreWriterRebalancer.Phase.Cancelling);
         vault.advanceRebalance(1);
-        _assertEq(simulator.nextActionId(), 6);
+        assertEq(simulator.nextActionId(), 6);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyCancels);
 
         // Same-L1-block keeper retries cannot verify or resubmit anything.
         vault.advanceRebalance(8);
-        _assertEq(simulator.nextActionId(), 6);
+        assertEq(simulator.nextActionId(), 6);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyCancels);
 
         _advanceConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Closing);
-        _assertTrue(!simulator.hasOpenCloid(address(vault), ASSET_A, 11));
-        _assertTrue(!simulator.hasOpenCloid(address(vault), ASSET_B, 22));
-        _assertTrue(!simulator.hasOpenCloid(address(vault), ASSET_C, 33));
-        _assertEq(simulator.openCloidCount(address(vault)), 0);
+        assertTrue(!simulator.hasOpenCloid(address(vault), ASSET_A, 11));
+        assertTrue(!simulator.hasOpenCloid(address(vault), ASSET_B, 22));
+        assertTrue(!simulator.hasOpenCloid(address(vault), ASSET_C, 33));
+        assertEq(simulator.openCloidCount(address(vault)), 0);
         _assertHeader(0, CANCEL_BY_CLOID_HEADER);
         _assertHeader(1, CANCEL_BY_CLOID_HEADER);
         _assertHeader(2, CANCEL_BY_CLOID_HEADER);
@@ -271,10 +241,10 @@ contract CoreWriterRebalancerTest is LocalTest {
         _assertPhase(CoreWriterRebalancer.Phase.Opening);
         _assertOrder(8, ASSET_C, true, 300_000_000);
 
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_A), 0);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_B), 0);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_C), 200);
-        _assertEq(simulator.nextActionId(), 9);
+        assertEq(simulator.rawPosition(address(vault), ASSET_A), 0);
+        assertEq(simulator.rawPosition(address(vault), ASSET_B), 0);
+        assertEq(simulator.rawPosition(address(vault), ASSET_C), 200);
+        assertEq(simulator.nextActionId(), 9);
 
         _submitExecuteVerifyOne();
         _assertPhase(CoreWriterRebalancer.Phase.Opening);
@@ -285,20 +255,20 @@ contract CoreWriterRebalancerTest is LocalTest {
 
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Completed);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_A), -400);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_B), 300);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_C), 200);
-        _assertEq(vault.lastCompletedEpoch(), 1);
-        _assertEq(vault.accountingCallCount(), 1);
-        _assertEq(vault.accountingCallsForEpoch(1), 1);
-        _assertTrue(vault.completionAccounted(1));
+        assertEq(simulator.rawPosition(address(vault), ASSET_A), -400);
+        assertEq(simulator.rawPosition(address(vault), ASSET_B), 300);
+        assertEq(simulator.rawPosition(address(vault), ASSET_C), 200);
+        assertEq(vault.lastCompletedEpoch(), 1);
+        assertEq(vault.accountingCallCount(), 1);
+        assertEq(vault.accountingCallsForEpoch(1), 1);
+        assertTrue(vault.completionAccounted(1));
 
         // A duplicate keeper transaction after completion is a complete no-op.
         uint256 completedAt = vault.lastCompletedAt();
         vault.advanceRebalance(8);
-        _assertEq(vault.accountingCallCount(), 1);
-        _assertEq(vault.lastCompletedAt(), completedAt);
-        _assertEq(simulator.nextActionId(), 11);
+        assertEq(vault.accountingCallCount(), 1);
+        assertEq(vault.lastCompletedAt(), completedAt);
+        assertEq(simulator.nextActionId(), 11);
     }
 
     function testSeparateCoordinatorTradesForRestrictedVaultCoreAccount() public {
@@ -311,35 +281,35 @@ contract CoreWriterRebalancerTest is LocalTest {
         CoreWriterRebalancer.RebalancePlan memory plan = _singlePlan(ASSET_A, 100, 100, 0);
         coordinator.startRebalance(plan);
         coordinator.advanceRebalance(8);
-        _assertEq(uint256(coordinator.phase()), uint256(CoreWriterRebalancer.Phase.VerifyCancels));
+        assertEq(uint256(coordinator.phase()), uint256(CoreWriterRebalancer.Phase.VerifyCancels));
         simulator.advanceToL1Block(
             simulator.l1BlockNumber() + uint64(coordinator.confirmationL1Blocks())
                 * uint64(coordinator.SETTLEMENT_SAFETY_MULTIPLIER())
         );
         coordinator.advanceRebalance(8);
-        _assertEq(uint256(coordinator.phase()), uint256(CoreWriterRebalancer.Phase.Closing));
+        assertEq(uint256(coordinator.phase()), uint256(CoreWriterRebalancer.Phase.Closing));
         coordinator.advanceRebalance(8);
-        _assertEq(uint256(coordinator.phase()), uint256(CoreWriterRebalancer.Phase.Opening));
+        assertEq(uint256(coordinator.phase()), uint256(CoreWriterRebalancer.Phase.Opening));
         coordinator.advanceRebalance(8);
-        _assertEq(uint256(coordinator.phase()), uint256(CoreWriterRebalancer.Phase.VerifyOpens));
+        assertEq(uint256(coordinator.phase()), uint256(CoreWriterRebalancer.Phase.VerifyOpens));
 
         (address actionUser,,,,) = simulator.getAction(0);
-        _assertEq(uint160(actionUser), uint160(address(writer)));
-        _assertEqSigned(simulator.rawPosition(address(coordinator), ASSET_A), 0);
+        assertEq(uint160(actionUser), uint160(address(writer)));
+        assertEq(simulator.rawPosition(address(coordinator), ASSET_A), 0);
 
         simulator.advanceToL1Block(
             simulator.l1BlockNumber() + uint64(coordinator.confirmationL1Blocks())
                 * uint64(coordinator.SETTLEMENT_SAFETY_MULTIPLIER())
         );
         coordinator.advanceRebalance(8);
-        _assertEq(uint256(coordinator.phase()), uint256(CoreWriterRebalancer.Phase.Finalizing));
+        assertEq(uint256(coordinator.phase()), uint256(CoreWriterRebalancer.Phase.Finalizing));
         coordinator.advanceRebalance(8);
-        _assertEq(uint256(coordinator.phase()), uint256(CoreWriterRebalancer.Phase.Completed));
-        _assertEqSigned(simulator.rawPosition(address(writer), ASSET_A), 100);
-        _assertEqSigned(simulator.rawPosition(address(coordinator), ASSET_A), 0);
-        _assertEq(coordinator.accountingCallCount(), 1);
+        assertEq(uint256(coordinator.phase()), uint256(CoreWriterRebalancer.Phase.Completed));
+        assertEq(simulator.rawPosition(address(writer), ASSET_A), 100);
+        assertEq(simulator.rawPosition(address(coordinator), ASSET_A), 0);
+        assertEq(coordinator.accountingCallCount(), 1);
 
-        VM.expectPartialRevert(RestrictedVaultWriter.UnauthorizedForwarderCaller.selector);
+        vm.expectPartialRevert(RestrictedVaultWriter.UnauthorizedForwarderCaller.selector);
         writer.sendRawAction(hex"01");
     }
 
@@ -354,15 +324,15 @@ contract CoreWriterRebalancerTest is LocalTest {
         _assertPhase(CoreWriterRebalancer.Phase.VerifyCloses);
         _advanceConfirmations();
         vault.advanceRebalance(8);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_A), 500);
+        assertEq(simulator.rawPosition(address(vault), ASSET_A), 500);
         _assertPhase(CoreWriterRebalancer.Phase.Closing);
         CoreWriterRebalancer.LegState memory stateAfterPartial = vault.leg(0);
-        _assertEq(stateAfterPartial.consecutiveAttempts, 0);
+        assertEq(stateAfterPartial.consecutiveAttempts, 0);
 
         // The retry block is enforced even though a prior order made progress.
         uint256 actionCount = simulator.nextActionId();
         vault.advanceRebalance(8);
-        _assertEq(simulator.nextActionId(), actionCount);
+        assertEq(simulator.nextActionId(), actionCount);
         _assertPhase(CoreWriterRebalancer.Phase.Closing);
 
         simulator.setMarketFillBps(ASSET_A, 10_000);
@@ -372,13 +342,13 @@ contract CoreWriterRebalancerTest is LocalTest {
         _advanceConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Opening);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_A), 0);
+        assertEq(simulator.rawPosition(address(vault), ASSET_A), 0);
 
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Finalizing);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Completed);
-        _assertEq(vault.submittedOrderCount(), 2);
+        assertEq(vault.submittedOrderCount(), 2);
     }
 
     function testSignFlipReachesExactZeroBeforeOpeningDespitePlanTolerance() public {
@@ -394,7 +364,7 @@ contract CoreWriterRebalancerTest is LocalTest {
         vault.advanceRebalance(8);
         _advanceConfirmations();
         vault.advanceRebalance(8);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_A), 50);
+        assertEq(simulator.rawPosition(address(vault), ASSET_A), 50);
         // Fifty is within plan tolerance of zero, but a sign flip requires literal zero.
         _assertPhase(CoreWriterRebalancer.Phase.Closing);
         _assertOrder(0, ASSET_A, true, 200_000_000);
@@ -405,7 +375,7 @@ contract CoreWriterRebalancerTest is LocalTest {
         _assertOrder(1, ASSET_A, true, 50_000_000);
         _advanceConfirmations();
         vault.advanceRebalance(8);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_A), 0);
+        assertEq(simulator.rawPosition(address(vault), ASSET_A), 0);
         _assertPhase(CoreWriterRebalancer.Phase.Opening);
 
         simulator.advanceL1Block();
@@ -416,7 +386,7 @@ contract CoreWriterRebalancerTest is LocalTest {
         _assertPhase(CoreWriterRebalancer.Phase.Finalizing);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Completed);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_A), -100);
+        assertEq(simulator.rawPosition(address(vault), ASSET_A), -100);
     }
 
     function testSubminimumResidualFromPartialFillAbortsAsUnfillable() public {
@@ -429,14 +399,14 @@ contract CoreWriterRebalancerTest is LocalTest {
         vault.advanceRebalance(8);
         _advanceConfirmations();
         vault.advanceRebalance(8);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_A), 50);
+        assertEq(simulator.rawPosition(address(vault), ASSET_A), 50);
         _assertPhase(CoreWriterRebalancer.Phase.Closing);
 
         simulator.advanceL1Block();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Aborting);
         _assertFailure(CoreWriterRebalancer.FailureReason.UnfillableOrder, ASSET_A);
-        _assertEq(vault.submittedOrderCount(), 1);
+        assertEq(vault.submittedOrderCount(), 1);
 
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Aborting);
@@ -445,8 +415,8 @@ contract CoreWriterRebalancerTest is LocalTest {
         _advanceConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Failed);
-        _assertEq(vault.lastCompletedAt(), 0);
-        _assertEq(vault.accountingCallCount(), 0);
+        assertEq(vault.lastCompletedAt(), 0);
+        assertEq(vault.accountingCallCount(), 0);
     }
 
     function testProgressingPartialFillsStillRespectGlobalActionLimit() public {
@@ -473,7 +443,7 @@ contract CoreWriterRebalancerTest is LocalTest {
             _assertPhase(CoreWriterRebalancer.Phase.Opening);
             simulator.advanceL1Block();
         }
-        _assertEq(vault.submittedOrderCount(), vault.MAX_TOTAL_ORDER_ACTIONS());
+        assertEq(vault.submittedOrderCount(), vault.MAX_TOTAL_ORDER_ACTIONS());
 
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Aborting);
@@ -486,8 +456,8 @@ contract CoreWriterRebalancerTest is LocalTest {
         _advanceConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Failed);
-        _assertEq(vault.lastCompletedAt(), 0);
-        _assertEq(vault.accountingCallCount(), 0);
+        assertEq(vault.lastCompletedAt(), 0);
+        assertEq(vault.accountingCallCount(), 0);
     }
 
     function testRejectedAndDroppedOrdersRetryThenAbortAtMaximum() public {
@@ -511,13 +481,13 @@ contract CoreWriterRebalancerTest is LocalTest {
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Closing);
         _assertActionStatus(1, HyperCoreSimulator.ActionStatus.Dropped);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_A), 100);
+        assertEq(simulator.rawPosition(address(vault), ASSET_A), 100);
 
         simulator.advanceL1Block();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Aborting);
         _assertFailure(CoreWriterRebalancer.FailureReason.MaxRetries, ASSET_A);
-        _assertEq(vault.trackedOrderCount(), 2);
+        assertEq(vault.trackedOrderCount(), 2);
 
         // Abort cancellations are themselves gas-batched and verified after confirmation.
         for (uint256 cancellation; cancellation < 4; ++cancellation) {
@@ -530,8 +500,8 @@ contract CoreWriterRebalancerTest is LocalTest {
         _advanceConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Failed);
-        _assertEq(vault.lastCompletedAt(), 0);
-        _assertEq(vault.accountingCallCount(), 0);
+        assertEq(vault.lastCompletedAt(), 0);
+        assertEq(vault.accountingCallCount(), 0);
     }
 
     function testDelayedExecutionWaitsForConfiguredConfirmations() public {
@@ -545,21 +515,21 @@ contract CoreWriterRebalancerTest is LocalTest {
         _assertPhase(CoreWriterRebalancer.Phase.Opening);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyOpens);
-        _assertEq(simulator.pendingActionCount(), 1);
+        assertEq(simulator.pendingActionCount(), 1);
 
         uint256 actionCount = simulator.nextActionId();
         _advanceBaseConfirmations();
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_A), 250);
+        assertEq(simulator.rawPosition(address(vault), ASSET_A), 250);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyOpens);
-        _assertEq(simulator.nextActionId(), actionCount);
+        assertEq(simulator.nextActionId(), actionCount);
 
         _advanceBaseConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Finalizing);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Completed);
-        _assertEq(simulator.nextActionId(), 1);
+        assertEq(simulator.nextActionId(), 1);
     }
 
     function testCompletionCannotRaceAWriterActionDelayedBeyondConfirmationWindow() public {
@@ -578,18 +548,18 @@ contract CoreWriterRebalancerTest is LocalTest {
         _advanceBaseConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyOpens);
-        _assertEq(simulator.nextActionId(), 1);
-        _assertEq(simulator.pendingActionCount(), 1);
+        assertEq(simulator.nextActionId(), 1);
+        assertEq(simulator.pendingActionCount(), 1);
 
         _advanceBaseConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Finalizing);
-        _assertEq(simulator.pendingActionCount(), 0);
+        assertEq(simulator.pendingActionCount(), 0);
 
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Completed);
-        _assertEq(simulator.pendingActionCount(), 0);
-        _assertEq(simulator.nextActionId(), 1);
+        assertEq(simulator.pendingActionCount(), 0);
+        assertEq(simulator.nextActionId(), 1);
     }
 
     function testRejectedInitialConflictCancellationCannotBeTreatedAsVerified() public {
@@ -610,8 +580,8 @@ contract CoreWriterRebalancerTest is LocalTest {
         _assertPhase(CoreWriterRebalancer.Phase.Completed);
         _assertActionStatus(0, HyperCoreSimulator.ActionStatus.Rejected);
         _assertActionStatus(1, HyperCoreSimulator.ActionStatus.Executed);
-        _assertEq(simulator.nextActionId(), 2);
-        _assertTrue(!simulator.hasOpenCloid(address(vault), ASSET_A, 77));
+        assertEq(simulator.nextActionId(), 2);
+        assertTrue(!simulator.hasOpenCloid(address(vault), ASSET_A, 77));
     }
 
     function testReaderWriterAndMarketUnavailabilityRecoverWithoutDuplicateActions() public {
@@ -626,21 +596,21 @@ contract CoreWriterRebalancerTest is LocalTest {
         simulator.setWriterRevert(true);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Cancelling);
-        _assertEq(simulator.nextActionId(), 0);
-        _assertTrue(!vault.initialCancellation(0).submitted);
+        assertEq(simulator.nextActionId(), 0);
+        assertTrue(!vault.initialCancellation(0).submitted);
 
         simulator.setWriterRevert(false);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Cancelling);
-        _assertEq(simulator.nextActionId(), 1);
+        assertEq(simulator.nextActionId(), 1);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyCancels);
-        _assertEq(simulator.nextActionId(), 2);
+        assertEq(simulator.nextActionId(), 2);
 
         simulator.setReadFailure(true);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyCancels);
-        _assertEq(simulator.nextActionId(), 2);
+        assertEq(simulator.nextActionId(), 2);
         simulator.setReadFailure(false);
         _advanceConfirmations();
         vault.advanceRebalance(8);
@@ -649,17 +619,17 @@ contract CoreWriterRebalancerTest is LocalTest {
         simulator.setMarketAvailable(ASSET_A, false);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Closing);
-        _assertEq(simulator.nextActionId(), 2);
+        assertEq(simulator.nextActionId(), 2);
         simulator.setMarketAvailable(ASSET_A, true);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyCloses);
-        _assertEq(simulator.nextActionId(), 3);
+        assertEq(simulator.nextActionId(), 3);
 
         _advanceConfirmations();
         simulator.setReadFailure(true);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyCloses);
-        _assertEq(simulator.nextActionId(), 3);
+        assertEq(simulator.nextActionId(), 3);
         simulator.setReadFailure(false);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Opening);
@@ -668,7 +638,7 @@ contract CoreWriterRebalancerTest is LocalTest {
         _assertPhase(CoreWriterRebalancer.Phase.Finalizing);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Completed);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_A), 0);
+        assertEq(simulator.rawPosition(address(vault), ASSET_A), 0);
     }
 
     function testPartialSubmissionBatchMovesToVerificationBeforeLaterMarketRecovers() public {
@@ -680,30 +650,30 @@ contract CoreWriterRebalancerTest is LocalTest {
 
         simulator.setMarketAvailable(ASSET_B, false);
         vault.advanceRebalance(8);
-        _assertEq(simulator.nextActionId(), 1);
-        _assertTrue(vault.leg(0).pending);
-        _assertTrue(!vault.leg(1).pending);
+        assertEq(simulator.nextActionId(), 1);
+        assertTrue(vault.leg(0).pending);
+        assertTrue(!vault.leg(1).pending);
         // The first enqueue cannot remain hidden in a submission phase after leg B defers.
         _assertPhase(CoreWriterRebalancer.Phase.VerifyOpens);
 
         simulator.setMarketAvailable(ASSET_B, true);
         vault.advanceRebalance(8);
-        _assertEq(simulator.nextActionId(), 1);
+        assertEq(simulator.nextActionId(), 1);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyOpens);
         _advanceConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Opening);
 
         vault.advanceRebalance(8);
-        _assertEq(simulator.nextActionId(), 2);
+        assertEq(simulator.nextActionId(), 2);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyOpens);
         _advanceConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Finalizing);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Completed);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_A), 100);
-        _assertEqSigned(simulator.rawPosition(address(vault), ASSET_B), 100);
+        assertEq(simulator.rawPosition(address(vault), ASSET_A), 100);
+        assertEq(simulator.rawPosition(address(vault), ASSET_B), 100);
     }
 
     function testDeadlineAbortDoesNotAdvanceCooldownAndNewEpochCanStart() public {
@@ -712,7 +682,7 @@ contract CoreWriterRebalancerTest is LocalTest {
         expired.deadline = uint64(block.timestamp + 10);
         vault.startRebalance(expired);
 
-        VM.warp(block.timestamp + 11);
+        vm.warp(block.timestamp + 11);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Aborting);
         _assertFailure(CoreWriterRebalancer.FailureReason.DeadlineExpired, 0);
@@ -721,12 +691,12 @@ contract CoreWriterRebalancerTest is LocalTest {
         _advanceConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Failed);
-        _assertEq(vault.lastCompletedAt(), 0);
+        assertEq(vault.lastCompletedAt(), 0);
 
         CoreWriterRebalancer.RebalancePlan memory replacement = _singlePlan(ASSET_A, 100, 100, 0);
         vault.startRebalance(replacement);
         _assertPhase(CoreWriterRebalancer.Phase.Cancelling);
-        _assertEq(vault.activeEpoch(), 2);
+        assertEq(vault.activeEpoch(), 2);
     }
 
     function testLivePlanInvalidationSafelyAbortsAsStale() public {
@@ -750,8 +720,8 @@ contract CoreWriterRebalancerTest is LocalTest {
         _advanceConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Failed);
-        _assertEq(vault.accountingCallCount(), 0);
-        _assertEq(vault.lastCompletedAt(), 0);
+        assertEq(vault.accountingCallCount(), 0);
+        assertEq(vault.lastCompletedAt(), 0);
     }
 
     function testManualAbortIsAuthorizedVerifiedAndNeverAccounted() public {
@@ -759,20 +729,20 @@ contract CoreWriterRebalancerTest is LocalTest {
         CoreWriterRebalancer.RebalancePlan memory plan = _singlePlan(ASSET_A, 0, 100, 0);
         vault.startRebalance(plan);
 
-        VM.prank(address(0xBEEF));
-        VM.expectPartialRevert(RebalancerVaultHarness.Unauthorized.selector);
+        vm.prank(address(0xBEEF));
+        vm.expectPartialRevert(RebalancerVaultHarness.Unauthorized.selector);
         vault.cancelRebalance(DETAIL_FORBIDDEN);
 
         vault.cancelRebalance(DETAIL_GUARDIAN);
         _assertPhase(CoreWriterRebalancer.Phase.Aborting);
         _assertFailure(CoreWriterRebalancer.FailureReason.ManualCancellation, 0);
-        _assertEqBytes32(vault.failureDetail(), DETAIL_GUARDIAN);
+        assertEq(vault.failureDetail(), DETAIL_GUARDIAN);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyAbort);
         _advanceConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Failed);
-        _assertEq(vault.accountingCallCount(), 0);
+        assertEq(vault.accountingCallCount(), 0);
     }
 
     function testAbortCannotBecomeTerminalWhileOriginalWriterActionIsStillQueued() public {
@@ -784,23 +754,23 @@ contract CoreWriterRebalancerTest is LocalTest {
         _assertPhase(CoreWriterRebalancer.Phase.Opening);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyOpens);
-        _assertEq(simulator.pendingActionCount(), 1);
+        assertEq(simulator.pendingActionCount(), 1);
 
         vault.cancelRebalance(DETAIL_RACE);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Aborting);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyAbort);
-        _assertEq(simulator.pendingActionCount(), 3);
+        assertEq(simulator.pendingActionCount(), 3);
 
         _advanceBaseConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.VerifyAbort);
-        _assertEq(simulator.pendingActionCount(), 3);
+        assertEq(simulator.pendingActionCount(), 3);
         _advanceBaseConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Failed);
-        _assertEq(simulator.pendingActionCount(), 0);
+        assertEq(simulator.pendingActionCount(), 0);
     }
 
     function testUnexpectedPositionMovementAbortsInsteadOfChasingExposure() public {
@@ -826,7 +796,7 @@ contract CoreWriterRebalancerTest is LocalTest {
         _advanceConfirmations();
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Failed);
-        _assertEq(vault.lastCompletedAt(), 0);
+        assertEq(vault.lastCompletedAt(), 0);
     }
 
     function testAccountingRevertIsRetryableRunsOnceAndCooldownStartsOnlyAfterSuccess() public {
@@ -841,97 +811,97 @@ contract CoreWriterRebalancerTest is LocalTest {
         _assertPhase(CoreWriterRebalancer.Phase.Finalizing);
 
         vault.setAccountingShouldRevert(true);
-        VM.expectPartialRevert(RebalancerVaultHarness.AccountingRejected.selector);
+        vm.expectPartialRevert(RebalancerVaultHarness.AccountingRejected.selector);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Finalizing);
-        _assertEq(vault.accountingCallCount(), 0);
-        _assertTrue(!vault.completionAccounted(1));
-        _assertEq(vault.lastCompletedAt(), 0);
+        assertEq(vault.accountingCallCount(), 0);
+        assertTrue(!vault.completionAccounted(1));
+        assertEq(vault.lastCompletedAt(), 0);
 
         vault.setAccountingShouldRevert(false);
         vault.advanceRebalance(8);
         _assertPhase(CoreWriterRebalancer.Phase.Completed);
-        _assertEq(vault.accountingCallCount(), 1);
-        _assertEq(vault.accountingCallsForEpoch(1), 1);
-        _assertEq(vault.accountedEpoch(), 1);
-        _assertEqBytes32(vault.accountedPlanHash(), planHash);
-        _assertTrue(vault.completionAccounted(1));
+        assertEq(vault.accountingCallCount(), 1);
+        assertEq(vault.accountingCallsForEpoch(1), 1);
+        assertEq(vault.accountedEpoch(), 1);
+        assertEq(vault.accountedPlanHash(), planHash);
+        assertTrue(vault.completionAccounted(1));
 
-        VM.expectPartialRevert(CoreWriterRebalancer.CooldownActive.selector);
+        vm.expectPartialRevert(CoreWriterRebalancer.CooldownActive.selector);
         vault.startRebalance(_singlePlan(ASSET_A, 100, 100, 0));
 
-        VM.warp(uint256(vault.lastCompletedAt()) + vault.REBALANCE_COOLDOWN());
+        vm.warp(uint256(vault.lastCompletedAt()) + vault.REBALANCE_COOLDOWN());
         vault.startRebalance(_singlePlan(ASSET_A, 100, 100, 0));
-        _assertEq(vault.activeEpoch(), 2);
+        assertEq(vault.activeEpoch(), 2);
         _assertPhase(CoreWriterRebalancer.Phase.Cancelling);
     }
 
     function testInvalidStartPreconditionsRevertWithoutCreatingEpoch() public {
         CoreWriterRebalancer.RebalancePlan memory valid = _singlePlan(ASSET_A, 100, 100, 0);
 
-        VM.prank(address(0xBEEF));
-        VM.expectPartialRevert(RebalancerVaultHarness.Unauthorized.selector);
+        vm.prank(address(0xBEEF));
+        vm.expectPartialRevert(RebalancerVaultHarness.Unauthorized.selector);
         vault.startRebalance(valid);
 
         CoreWriterRebalancer.RebalancePlan memory empty = valid;
         empty.legs = new CoreWriterRebalancer.LegInput[](0);
-        VM.expectPartialRevert(CoreWriterRebalancer.EmptyPlan.selector);
+        vm.expectPartialRevert(CoreWriterRebalancer.EmptyPlan.selector);
         vault.startRebalance(empty);
         // Memory struct assignment aliases dynamic arrays, so rebuild the canonical valid fixture.
         valid = _singlePlan(ASSET_A, 100, 100, 0);
 
         CoreWriterRebalancer.RebalancePlan memory badDeadline = _singlePlan(ASSET_A, 100, 100, 0);
         badDeadline.deadline = uint64(block.timestamp);
-        VM.expectPartialRevert(CoreWriterRebalancer.InvalidDeadline.selector);
+        vm.expectPartialRevert(CoreWriterRebalancer.InvalidDeadline.selector);
         vault.startRebalance(badDeadline);
 
         CoreWriterRebalancer.RebalancePlan memory badRetry = _singlePlan(ASSET_A, 100, 100, 0);
         badRetry.confirmationL1Blocks = CONFIRMATIONS - 1;
-        VM.expectPartialRevert(CoreWriterRebalancer.InvalidRetryPolicy.selector);
+        vm.expectPartialRevert(CoreWriterRebalancer.InvalidRetryPolicy.selector);
         vault.startRebalance(badRetry);
 
         CoreWriterRebalancer.RebalancePlan memory badSlippage = _singlePlan(ASSET_A, 100, 100, 0);
         badSlippage.maxSlippageBps = 501;
-        VM.expectPartialRevert(CoreWriterRebalancer.InvalidSlippage.selector);
+        vm.expectPartialRevert(CoreWriterRebalancer.InvalidSlippage.selector);
         vault.startRebalance(badSlippage);
 
         CoreWriterRebalancer.RebalancePlan memory badLeg = _singlePlan(ASSET_A, 100, 0, 0);
-        VM.expectPartialRevert(CoreWriterRebalancer.InvalidLeg.selector);
+        vm.expectPartialRevert(CoreWriterRebalancer.InvalidLeg.selector);
         vault.startRebalance(badLeg);
 
         CoreWriterRebalancer.RebalancePlan memory subminimum = _singlePlan(ASSET_A, 50, 50, 0);
-        VM.expectPartialRevert(CoreWriterRebalancer.InvalidLeg.selector);
+        vm.expectPartialRevert(CoreWriterRebalancer.InvalidLeg.selector);
         vault.startRebalance(subminimum);
 
         CoreWriterRebalancer.RebalancePlan memory unsorted = _twoAssetPlan(ASSET_B, ASSET_A);
-        VM.expectPartialRevert(CoreWriterRebalancer.LegsNotStrictlySorted.selector);
+        vm.expectPartialRevert(CoreWriterRebalancer.LegsNotStrictlySorted.selector);
         vault.startRebalance(unsorted);
 
         simulator.setCoreUserExists(address(vault), false);
-        VM.expectPartialRevert(CoreWriterRebalancer.CoreUserMissing.selector);
+        vm.expectPartialRevert(CoreWriterRebalancer.CoreUserMissing.selector);
         vault.startRebalance(valid);
         simulator.setCoreUserExists(address(vault), true);
 
         simulator.setReadFailure(true);
-        VM.expectPartialRevert(CoreWriterRebalancer.ReaderPreconditionFailed.selector);
+        vm.expectPartialRevert(CoreWriterRebalancer.ReaderPreconditionFailed.selector);
         vault.startRebalance(valid);
         simulator.setReadFailure(false);
 
         simulator.setMarketAvailable(ASSET_A, false);
-        VM.expectPartialRevert(CoreWriterRebalancer.MarketPreconditionFailed.selector);
+        vm.expectPartialRevert(CoreWriterRebalancer.MarketPreconditionFailed.selector);
         vault.startRebalance(valid);
         simulator.setMarketAvailable(ASSET_A, true);
 
         bytes32 finalizedHash = keccak256(abi.encode(valid));
         vault.expectFinalizedPlan(1, finalizedHash);
         CoreWriterRebalancer.RebalancePlan memory stale = _singlePlan(ASSET_A, 101, 100, 0);
-        VM.expectPartialRevert(RebalancerVaultHarness.PlanNotFinalized.selector);
+        vm.expectPartialRevert(RebalancerVaultHarness.PlanNotFinalized.selector);
         vault.startRebalance(stale);
         vault.clearExpectedPlan();
 
         vault.startRebalance(valid);
-        _assertEq(vault.activeEpoch(), 1);
-        VM.expectPartialRevert(CoreWriterRebalancer.RebalanceAlreadyActive.selector);
+        assertEq(vault.activeEpoch(), 1);
+        vm.expectPartialRevert(CoreWriterRebalancer.RebalanceAlreadyActive.selector);
         vault.startRebalance(valid);
     }
 
@@ -1037,10 +1007,10 @@ contract CoreWriterRebalancerTest is LocalTest {
     function _submitExecuteVerifyOne() internal {
         uint256 beforeActions = simulator.nextActionId();
         vault.advanceRebalance(1);
-        _assertEq(simulator.nextActionId(), beforeActions + 1);
+        assertEq(simulator.nextActionId(), beforeActions + 1);
         uint256 submittedActions = simulator.nextActionId();
         vault.advanceRebalance(8);
-        _assertEq(simulator.nextActionId(), submittedActions);
+        assertEq(simulator.nextActionId(), submittedActions);
         _advanceConfirmations();
         vault.advanceRebalance(8);
     }
@@ -1061,20 +1031,20 @@ contract CoreWriterRebalancerTest is LocalTest {
     // ---------------------------------------------------------------------
 
     function _assertPhase(CoreWriterRebalancer.Phase expected) internal view {
-        _assertEq(uint256(vault.phase()), uint256(expected));
+        assertEq(uint256(vault.phase()), uint256(expected));
     }
 
     function _assertFailure(CoreWriterRebalancer.FailureReason expected, uint32 asset)
         internal
         view
     {
-        _assertEq(uint256(vault.failureReason()), uint256(expected));
-        _assertEq(vault.failureAsset(), asset);
+        assertEq(uint256(vault.failureReason()), uint256(expected));
+        assertEq(vault.failureAsset(), asset);
     }
 
     function _assertHeader(uint256 actionId, bytes4 expected) internal view {
         (,,,, bytes memory data) = simulator.getAction(actionId);
-        _assertEq(uint32(_header(data)), uint32(expected));
+        assertEq(uint32(_header(data)), uint32(expected));
     }
 
     function _assertOrder(
@@ -1084,23 +1054,23 @@ contract CoreWriterRebalancerTest is LocalTest {
         uint64 expectedWriterSize
     ) internal view {
         (,,,, bytes memory data) = simulator.getAction(actionId);
-        _assertEq(uint32(_header(data)), uint32(LIMIT_ORDER_HEADER));
-        _assertEq(_word(data, 4), expectedAsset);
-        _assertEq(_word(data, 100), expectedWriterSize);
-        _assertEq(_word(data, 132), expectedReduceOnly ? 1 : 0);
-        _assertEq(_word(data, 164), 3); // IOC
+        assertEq(uint32(_header(data)), uint32(LIMIT_ORDER_HEADER));
+        assertEq(_word(data, 4), expectedAsset);
+        assertEq(_word(data, 100), expectedWriterSize);
+        assertEq(_word(data, 132), expectedReduceOnly ? 1 : 0);
+        assertEq(_word(data, 164), 3); // IOC
         uint256 limitPx = _word(data, 68);
         HyperCoreSimulator.Market memory market = simulator.getMarket(expectedAsset);
         uint256 priceScale = 10 ** (2 + uint256(market.szDecimals));
         uint256 oracleE8 = uint256(market.oraclePx) * priceScale;
         if (_word(data, 36) == 1) {
-            _assertTrue(limitPx <= oracleE8 * (10_000 + vault.maxSlippageBps()) / 10_000);
-            _assertTrue(limitPx >= uint256(market.ask) * priceScale);
+            assertTrue(limitPx <= oracleE8 * (10_000 + vault.maxSlippageBps()) / 10_000);
+            assertTrue(limitPx >= uint256(market.ask) * priceScale);
         } else {
-            _assertTrue(limitPx >= oracleE8 * (10_000 - vault.maxSlippageBps()) / 10_000);
-            _assertTrue(limitPx <= uint256(market.bid) * priceScale);
+            assertTrue(limitPx >= oracleE8 * (10_000 - vault.maxSlippageBps()) / 10_000);
+            assertTrue(limitPx <= uint256(market.bid) * priceScale);
         }
-        _assertTrue(_word(data, 196) != 0); // deterministic non-zero cloid
+        assertTrue(_word(data, 196) != 0); // deterministic non-zero cloid
     }
 
     function _assertActionStatus(uint256 actionId, HyperCoreSimulator.ActionStatus expected)
@@ -1108,7 +1078,7 @@ contract CoreWriterRebalancerTest is LocalTest {
         view
     {
         (,, HyperCoreSimulator.ActionStatus actual,,) = simulator.getAction(actionId);
-        _assertEq(uint256(actual), uint256(expected));
+        assertEq(uint256(actual), uint256(expected));
     }
 
     function _word(bytes memory data, uint256 offset) internal pure returns (uint256 value) {

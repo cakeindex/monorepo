@@ -4,12 +4,7 @@ pragma solidity 0.8.28;
 import {ICakeSafetyControls} from "../../src/interfaces/ICakeSafetyControls.sol";
 import {ICoreWriter} from "../../src/interfaces/ICoreWriter.sol";
 import {CakeSafetyControls} from "../../src/security/CakeSafetyControls.sol";
-
-interface Vm {
-    function etch(address target, bytes calldata code) external;
-    function prank(address msgSender) external;
-    function warp(uint256 newTimestamp) external;
-}
+import {TestBase} from "../TestBase.sol";
 
 contract CoreWriterProbe is ICoreWriter {
     uint256 public calls;
@@ -142,11 +137,7 @@ contract EmergencyModeHandler {
     }
 }
 
-contract CakeSafetyControlsInvariantTest {
-    // Foundry's conventional cheatcode handle is intentionally lowercase.
-    // forge-lint: disable-next-line(screaming-snake-case-const)
-    Vm private constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
-
+contract CakeSafetyControlsInvariantTest is TestBase {
     address private constant MANAGER = address(0xA11CE);
     address private constant KEEPER = address(0xB0B);
     address private constant FEE_RECIPIENT = address(0xFEE);
@@ -164,8 +155,6 @@ contract CakeSafetyControlsInvariantTest {
 
     CakeSafetyControlsInvariantHarness private controls;
     EmergencyModeHandler private handler;
-    address[] private _invariantTargets;
-
     function setUp() public {
         vm.warp(30 days);
 
@@ -186,12 +175,7 @@ contract CakeSafetyControlsInvariantTest {
         controls.executeMarketCap(MARKET, marketCapChange);
         controls.setRiskState(_healthyState());
 
-        _invariantTargets.push(address(handler));
-    }
-
-    /// @dev Foundry's invariant runner reads this callback (the same callback exposed by StdInvariant).
-    function targetContracts() external view returns (address[] memory) {
-        return _invariantTargets;
+        targetContract(address(handler));
     }
 
     function invariant_emergencyModesOnlyRemoveCapabilities() public view {
