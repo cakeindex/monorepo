@@ -1,0 +1,164 @@
+{
+  "$schema": "../../deployments/schema/network-manifest.schema.json",
+  "schemaVersion": 1,
+  "verifiedAt": "2026-07-18",
+  "network": {
+    "name": "HyperEVM Mainnet",
+    "slug": "hyperevm-mainnet",
+    "environment": "mainnet",
+    "chainId": 999,
+    "rpcUrl": "https://rpc.hyperliquid.xyz/evm",
+    "infoApiUrl": "https://api.hyperliquid.xyz/info"
+  },
+  "compiler": {
+    "language": "Solidity",
+    "version": "0.8.26",
+    "evmVersion": "cancun",
+    "viaIR": true,
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "metadata": {
+      "bytecodeHash": "none"
+    }
+  },
+  "deterministicDeployment": {
+    "factory": {
+      "address": "0x4e59b44847b379578588920ca78fbf26c0b4956c",
+      "runtimeCodeHash": "0x2fa86add0aed31f33a762c9d88e807c475bd51d0f52bd0955754b2608f7e4989"
+    },
+    "saltFormula": "keccak256(abi.encode(label, chainId))",
+    "registrySaltLabel": "CAKE_ASSET_REGISTRY_V1",
+    "registrySalt": "0xf4c91ff072e531e58d2a703692e303e80dd1bbab42688496abaec661bce081e4",
+    "vaultSaltLabel": "CAKE_VAULT_V1",
+    "vaultSalt": "0x7c5eead4a18e082a3fe628f05c22e0181e750237360aca23238d074f60b157bb",
+    "dualBlockDeployment": {
+      "usingBigBlocksRpcMethod": "eth_usingBigBlocks",
+      "bigBlockGasPriceRpcMethod": "eth_bigBlockGasPrice",
+      "bigBlockGasLimit": 30000000,
+      "maxDeploymentGas": 27000000,
+      "gasEstimateMultiplierPercent": 110,
+      "recentBlockLookback": 128
+    }
+  },
+  "usdc": {
+    "address": "0xb88339CB7199b77E23DB6E890353E22632Ba630f",
+    "decimals": 6,
+    "name": "USDC",
+    "symbol": "USDC",
+    "proxyRuntimeCodeHash": "0xa119f674d44072e257f162aee49c7aba9b7a04fe2e8c84fcefddb366ab6d40cd",
+    "implementationSlot": "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3",
+    "implementationAddress": "0x003f73F58Ca78880da3642C5CB71D7459B3fE4F8",
+    "implementationRuntimeCodeHash": "0x8cfef4ac48d43548c119ca5858411f006f968896d98d7ed43d4ccad2ae9d355e"
+  },
+  "hyperCore": {
+    "coreWriter": {
+      "address": "0x3333333333333333333333333333333333333333",
+      "runtimeCodeHash": "0xba098fb2aaeb70bd4ec2ee44904a14009e95de0d93010f20026dcc1570e6a291"
+    },
+    "precompileCallingConvention": "rawAbiStaticcall",
+    "precompiles": {
+      "oraclePrice": {
+        "address": "0x0000000000000000000000000000000000000807",
+        "inputTypes": [
+          "uint32"
+        ],
+        "outputType": "uint64"
+      },
+      "l1BlockNumber": {
+        "address": "0x0000000000000000000000000000000000000809",
+        "inputTypes": [],
+        "outputType": "uint64"
+      },
+      "perpAssetInfo": {
+        "address": "0x000000000000000000000000000000000000080a",
+        "inputTypes": [
+          "uint32"
+        ],
+        "outputType": "(string,uint32,uint8,uint8,bool)"
+      },
+      "coreUserExists": {
+        "address": "0x0000000000000000000000000000000000000810",
+        "inputTypes": [
+          "address"
+        ],
+        "outputType": "(bool)"
+      }
+    },
+    "perpDex": {
+      "name": "xyz",
+      "index": 1,
+      "metaRequest": {
+        "type": "meta",
+        "dex": "xyz"
+      },
+      "observedUniverseCount": 102,
+      "perpDexsResponseSha256": "1bfb112256a7145953cad4fee451556eb21d45f6280b498e07c95e98d94fa50d",
+      "metaResponseSha256": "fa114fc6f8ade5f334c8fde61607dd71f036c1779ab368dea46956748e7c6a30"
+    }
+  },
+  "canonicalAssets": {
+    "snapshotPath": "contracts/config/canonical-assets.json",
+    "snapshotSha256": "233ce82bc4d4b09e9a13f53535354c160640dee9517517a24c12ebdb11d036e1",
+    "manifestRoot": "0xcb9e0585016d90adac58defd8a6c3a4612286dd51172d12599e41e891307fa74",
+    "expectedCount": 68,
+    "availableCount": 68,
+    "canonicalAssetsAvailable": true,
+    "missingMarkets": []
+  },
+  "roles": {
+    "requireDistinctAddresses": true,
+    "admin": {
+      "addressEnv": "CAKE_ADMIN",
+      "mustHaveCode": true
+    },
+    "manager": {
+      "addressEnv": "CAKE_MANAGER",
+      "mustHaveCode": true
+    },
+    "keeper": {
+      "addressEnv": "CAKE_KEEPER",
+      "mustHaveCode": false
+    },
+    "pauser": {
+      "addressEnv": "CAKE_PAUSER",
+      "mustHaveCode": true
+    },
+    "feeRecipient": {
+      "addressEnv": "CAKE_FEE_RECIPIENT",
+      "mustHaveCode": true
+    }
+  },
+  "deploymentPolicy": {
+    "dryRunOnly": false,
+    "requireCleanGit": true,
+    "requireCodeHashMatch": true,
+    "requireHyperCoreActivation": true
+  },
+  "safetyDefaults": {
+    "launchMode": "WithdrawOnly",
+    "launchModeValue": 3,
+    "maxDrawdownBps": 500,
+    "maxDailyLossBps": 200,
+    "minMarginBps": 25000,
+    "maxLeverageBps": 15000,
+    "maxGrossExposureUsd": "0",
+    "maxPriceAge": 900,
+    "defaultMarketCapUsd": "0",
+    "governanceDelaySeconds": 172800,
+    "rebalanceCooldownSeconds": 86400,
+    "withdrawalCooldownSeconds": 86400
+  },
+  "primarySources": {
+    "network": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm",
+    "dualBlockArchitecture": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm/dual-block-architecture",
+    "coreWriterAndPrecompiles": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm/interacting-with-hypercore",
+    "assetIds": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/asset-ids",
+    "perpetualMetadata": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/perpetuals",
+    "activation": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/activation-gas-fee",
+    "usdc": "https://developers.circle.com/stablecoins/usdc-contract-addresses",
+    "coreDepositWallet": "https://developers.circle.com/cctp/references/hypercore-contract-addresses",
+    "create2Factory": "https://github.com/Arachnid/deterministic-deployment-proxy"
+  }
+}
