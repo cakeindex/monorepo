@@ -17,6 +17,31 @@
       "service": "www-cakeindex"
     }
   ],
+  "ratelimits": [
+    {
+      "name": "ZERO_EX_IP_RATE_LIMITER",
+      "namespace_id": "25001",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    },
+    {
+      "name": "ZERO_EX_TAKER_RATE_LIMITER",
+      "namespace_id": "25002",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
+    }
+  ],
+  "secrets": {
+    "required": [
+      "ZERO_EX_API_KEY",
+      "CAKE_DEPLOYMENT_MANIFEST_JSON",
+      "ZERO_EX_ONBOARDING_CONFIG_JSON"
+    ]
+  },
   "routes": [
     {
       "pattern": "cakeindex.com",
