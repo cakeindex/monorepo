@@ -39,7 +39,8 @@
     "sonner": "2.0.7",
     "tailwind-merge": "3.6.0",
     "viem": "2.52.0",
-    "wagmi": "2.19.5"
+    "wagmi": "2.19.5",
+    "zod": "4.4.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.12.1",

@@ -1,0 +1,27 @@
+.unavailable {
+  display: grid;
+  min-height: 100vh;
+  place-content: center;
+  padding: 2rem;
+  text-align: left;
+}
+
+.unavailable h1 {
+  max-width: 18ch;
+  font-size: clamp(2.25rem, 7vw, 5rem);
+  line-height: 1;
+}
+
+.unavailable p:last-child {
+  max-width: 40rem;
+  color: #526044;
+  line-height: 1.6;
+}
+
+.eyebrow {
+  color: #5e9400;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
