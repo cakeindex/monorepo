@@ -1,57 +1,85 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
-import { getPublicWeb3Config } from "@/lib/web3/server-config";
+export const metadata: Metadata = {
+  title: "App access pre-launch | $CAKE",
+  description:
+    "The CAKE wallet and application boundary is not available before verified deployment.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
-import styles from "./wallet.module.css";
-import { WalletAccess } from "./wallet-access";
+const accessStates = [
+  ["Authentication", "Unavailable in this pre-launch build"],
+  ["Wallet", "Disconnected"],
+  ["Protocol RPC", "Not requested"],
+] as const;
 
-export const dynamic = "force-dynamic";
-
-export default function WalletPage() {
-  const result = getPublicWeb3Config();
-
+export default function WalletPrelaunchPage() {
   return (
-    <main className={styles.walletPage}>
-      <div className={styles.shell}>
-        <Link className={styles.backLink} href="/">
-          ← Back to CAKE
+    <>
+      <a className="skip-link" href="#access-content">
+        Skip to main content
+      </a>
+      <header className="access-header page-shell">
+        <Link className="brand" href="/" aria-label="$CAKE landing page">
+          <span className="brand__mark" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <span>$CAKE</span>
         </Link>
-        <header className={styles.intro}>
-          <p className={styles.kicker}>HyperEVM access</p>
-          <h1>Connect only when you choose.</h1>
-          <p>
-            Authentication is isolated from the public site. Wallet actions verify
-            the selected account, configured chain, and HyperEVM network identity.
-          </p>
-        </header>
+        <span className="status-pill status-pill--prelaunch">
+          <span aria-hidden="true" />
+          Pre-launch
+        </span>
+      </header>
 
-        {result.status === "enabled" ? (
-          <WalletAccess config={result.config} />
-        ) : result.status === "invalid" ? (
-          <section className={styles.panel}>
-            <h2>Wallet access is misconfigured</h2>
+      <main className="access-page page-shell" id="access-content">
+        <section className="access-card" aria-labelledby="access-title">
+          <div className="access-card__copy">
+            <p className="section-kicker">App boundary</p>
+            <h1 id="access-title">App access is not available yet.</h1>
             <p>
-              The wallet provider was not initialized. An operator must correct these
-              public configuration fields:
+              The public landing page does not load a wallet or authentication
+              provider. Connection will be enabled here only after the app is
+              configured and the deployed contracts have been verified.
             </p>
-            <ul className={styles.issueList}>
-              {result.issues.map((issue) => (
-                <li key={`${issue.field}:${issue.message}`}>
-                  <code>{issue.field}</code> {issue.message}
-                </li>
+            <Link className="button button--primary" href="/">
+              <span>Return home</span>
+              <span className="button__arrow" aria-hidden="true">
+                ←
+              </span>
+            </Link>
+          </div>
+
+          <div className="access-card__state">
+            <p className="access-card__state-label">Current access state</p>
+            <dl>
+              {accessStates.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
               ))}
-            </ul>
-          </section>
-        ) : (
-          <section className={styles.panel}>
-            <h2>Wallet access is not enabled here</h2>
-            <p>
-              This environment has no Privy configuration, so Privy and wallet
-              providers were not initialized. Public CAKE content remains available.
+            </dl>
+            <p className="access-card__notice" role="status">
+              No connection attempt was made and no cached account or protocol
+              data is being shown.
             </p>
-          </section>
-        )}
-      </div>
-    </main>
+          </div>
+        </section>
+
+        <aside className="access-risk" aria-label="Pre-launch risk notice">
+          CAKE is undeployed and unaudited. No live vault action is available,
+          and no funds should be sent.
+        </aside>
+      </main>
+    </>
   );
 }
