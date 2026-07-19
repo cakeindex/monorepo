@@ -51,7 +51,7 @@ jobs:
         run: bash scripts/install-contract-dependencies.sh
 
       - name: Check formatting
-        run: forge fmt --check
+        run: forge fmt --check --root contracts
 
       - name: Build and report contract sizes
         run: |
