@@ -1,5 +1,6 @@
 import type { Address, Hash } from "viem";
 
+import type { SupportedChainId } from "@/lib/contracts/deployments";
 import type {
   PublicOnboardingConfig,
   SupportedSellToken,
@@ -35,7 +36,7 @@ export type AnalyticsOutcome = "started" | "succeeded" | "failed";
 export interface OnboardingAnalyticsEvent {
   stage: AnalyticsStage;
   outcome: AnalyticsOutcome;
-  chainId: typeof HYPEREVM_CHAIN_ID;
+  chainId: SupportedChainId;
   tokenKind: "erc20" | "native";
   errorCode?: OnboardingErrorCode;
 }
@@ -92,7 +93,10 @@ export interface SubmittedDeposit {
   previewedShares: bigint;
 }
 
-function trackSafely(analytics: AnalyticsPort, event: OnboardingAnalyticsEvent): void {
+function trackSafely(
+  analytics: AnalyticsPort,
+  event: OnboardingAnalyticsEvent,
+): void {
   try {
     analytics.track(event);
   } catch {
@@ -103,12 +107,13 @@ function trackSafely(analytics: AnalyticsPort, event: OnboardingAnalyticsEvent):
 async function assertExpectedContext(
   wallet: WalletPort,
   expectedAccount: Address,
+  expectedChainId: SupportedChainId,
 ): Promise<WalletContext> {
   const context = await wallet.getContext();
-  if (context.chainId !== HYPEREVM_CHAIN_ID) {
+  if (context.chainId !== expectedChainId) {
     throw new OnboardingError(
       "WRONG_NETWORK",
-      "Switch the wallet to HyperEVM (chain 999), then request a fresh quote.",
+      `Switch the wallet to HyperEVM chain ${expectedChainId}, then retry.`,
       { status: 409 },
     );
   }
@@ -179,10 +184,11 @@ async function confirmApproval(
   spender: Address,
   amount: bigint,
   account: Address,
+  chainId: SupportedChainId,
 ): Promise<ConfirmedTransaction> {
   const hash = await wallet.sendApproval(token, spender, amount, account);
   const receipt = await wallet.waitForReceipt(hash);
-  await assertExpectedContext(wallet, account);
+  await assertExpectedContext(wallet, account, chainId);
   return receipt;
 }
 
@@ -204,8 +210,8 @@ export async function ensureExactSwapAllowance(options: {
     allowAllowanceIssue: true,
     nowMs: options.nowMs,
   });
-  const spender = envelope.quote.issues.allowance?.spender ??
-    envelope.quote.allowanceTarget;
+  const spender =
+    envelope.quote.issues.allowance?.spender ?? envelope.quote.allowanceTarget;
   if (!spender || !sameAddress(spender, ZERO_EX_ALLOWANCE_HOLDER)) {
     throw new OnboardingError(
       "INVALID_QUOTE",
@@ -222,13 +228,20 @@ export async function ensureExactSwapAllowance(options: {
   trackSafely(analytics, {
     stage: "approval",
     outcome: "started",
-    chainId: HYPEREVM_CHAIN_ID,
+    chainId: config.chainId,
     tokenKind: token.kind,
   });
   let zeroResetSent = false;
   try {
     if (current > 0n) {
-      await confirmApproval(wallet, token.address, spender, 0n, account);
+      await confirmApproval(
+        wallet,
+        token.address,
+        spender,
+        0n,
+        account,
+        config.chainId,
+      );
       zeroResetSent = true;
       assertFreshEnvelope(envelope, options.nowMs);
     }
@@ -240,6 +253,7 @@ export async function ensureExactSwapAllowance(options: {
       spender,
       requiredAmount,
       account,
+      config.chainId,
     );
     const confirmedAllowance = await wallet.getAllowance(
       token.address,
@@ -255,7 +269,7 @@ export async function ensureExactSwapAllowance(options: {
     trackSafely(analytics, {
       stage: "approval",
       outcome: "succeeded",
-      chainId: HYPEREVM_CHAIN_ID,
+      chainId: config.chainId,
       tokenKind: token.kind,
     });
     return { approvalSent: true, zeroResetSent };
@@ -264,7 +278,7 @@ export async function ensureExactSwapAllowance(options: {
     trackSafely(analytics, {
       stage: "approval",
       outcome: "failed",
-      chainId: HYPEREVM_CHAIN_ID,
+      chainId: config.chainId,
       tokenKind: token.kind,
       errorCode: onboardingError.code,
     });
@@ -280,7 +294,10 @@ export function calculateNativeRequiredBalance(
   ),
 ): bigint {
   if (!envelope.quote.transaction) {
-    throw new OnboardingError("INVALID_QUOTE", "Firm swap transaction is missing.");
+    throw new OnboardingError(
+      "INVALID_QUOTE",
+      "Firm swap transaction is missing.",
+    );
   }
   const transaction = envelope.quote.transaction;
   const estimatedGasCost = BigInt(transaction.gas) * submittedFeeCapPerGas;
@@ -304,7 +321,10 @@ export async function submitSwapAndConfirm(options: {
   });
   const transaction = envelope.quote.transaction;
   if (!transaction) {
-    throw new OnboardingError("INVALID_QUOTE", "Firm swap transaction is missing.");
+    throw new OnboardingError(
+      "INVALID_QUOTE",
+      "Firm swap transaction is missing.",
+    );
   }
   const feeCap: Eip1559FeeCap = await wallet.getEip1559FeeCap();
   if (
@@ -353,13 +373,13 @@ export async function submitSwapAndConfirm(options: {
     config.canonicalUsdc.address,
     account,
   );
-  await assertExpectedContext(wallet, account);
+  await assertExpectedContext(wallet, account, config.chainId);
   assertFreshEnvelope(envelope, options.nowMs);
 
   trackSafely(analytics, {
     stage: "swap",
     outcome: "started",
-    chainId: HYPEREVM_CHAIN_ID,
+    chainId: config.chainId,
     tokenKind: token.kind,
   });
   try {
@@ -377,11 +397,15 @@ export async function submitSwapAndConfirm(options: {
     } catch {
       // UI persistence must never change transaction semantics.
     }
-    const confirmed = await confirmSubmittedSwap({ wallet, submitted });
+    const confirmed = await confirmSubmittedSwap({
+      wallet,
+      submitted,
+      chainId: config.chainId,
+    });
     trackSafely(analytics, {
       stage: "swap",
       outcome: "succeeded",
-      chainId: HYPEREVM_CHAIN_ID,
+      chainId: config.chainId,
       tokenKind: token.kind,
     });
     return confirmed;
@@ -390,7 +414,7 @@ export async function submitSwapAndConfirm(options: {
     trackSafely(analytics, {
       stage: "swap",
       outcome: "failed",
-      chainId: HYPEREVM_CHAIN_ID,
+      chainId: config.chainId,
       tokenKind: token.kind,
       errorCode: onboardingError.code,
     });
@@ -401,12 +425,17 @@ export async function submitSwapAndConfirm(options: {
 export async function confirmSubmittedSwap(options: {
   wallet: WalletPort;
   submitted: SubmittedSwap;
+  chainId?: SupportedChainId;
 }): Promise<ConfirmedSwap> {
   const { wallet, submitted } = options;
   // A chain/account change before polling is recoverable: switch back and retry
   // this same hash. Once the receipt is observed, it remains confirmed even if
   // the injected wallet changes account while the poll is in flight.
-  await assertExpectedContext(wallet, submitted.account);
+  await assertExpectedContext(
+    wallet,
+    submitted.account,
+    options.chainId ?? HYPEREVM_CHAIN_ID,
+  );
   const transaction = await wallet.waitForReceipt(submitted.hash);
   if (transaction.replacementReason === "replaced") {
     throw new OnboardingError(
@@ -429,7 +458,7 @@ export async function readSwapOutputAndPreview(options: {
   config: PublicOnboardingConfig;
 }): Promise<SwapOutput> {
   const { wallet, confirmedSwap, config } = options;
-  await assertExpectedContext(wallet, confirmedSwap.account);
+  await assertExpectedContext(wallet, confirmedSwap.account, config.chainId);
   const actualUsdcBalance = await wallet.getTokenBalance(
     config.canonicalUsdc.address,
     confirmedSwap.account,
@@ -478,10 +507,10 @@ export async function readExistingUsdcAndPreview(options: {
 }): Promise<VaultDepositPlan> {
   const { wallet, config } = options;
   const context = await wallet.getContext();
-  if (context.chainId !== HYPEREVM_CHAIN_ID) {
+  if (context.chainId !== config.chainId) {
     throw new OnboardingError(
       "WRONG_NETWORK",
-      "Switch the wallet to HyperEVM (chain 999) before depositing USDC.",
+      `Switch the wallet to HyperEVM chain ${config.chainId} before depositing USDC.`,
       { status: 409 },
     );
   }
@@ -535,12 +564,12 @@ export async function submitVaultDeposit(options: {
   const { wallet, output, config, tokenKind } = options;
   const analytics = options.analytics ?? noopAnalytics;
   const account = output.account;
-  await assertExpectedContext(wallet, account);
+  await assertExpectedContext(wallet, account, config.chainId);
 
   trackSafely(analytics, {
     stage: "vault-deposit",
     outcome: "started",
-    chainId: HYPEREVM_CHAIN_ID,
+    chainId: config.chainId,
     tokenKind,
   });
   try {
@@ -580,6 +609,7 @@ export async function submitVaultDeposit(options: {
           config.cakeVault.address,
           0n,
           account,
+          config.chainId,
         );
       }
       await confirmApproval(
@@ -588,6 +618,7 @@ export async function submitVaultDeposit(options: {
         config.cakeVault.address,
         output.assets,
         account,
+        config.chainId,
       );
       const confirmedAllowance = await wallet.getAllowance(
         config.canonicalUsdc.address,
@@ -602,7 +633,7 @@ export async function submitVaultDeposit(options: {
       }
     }
 
-    await assertExpectedContext(wallet, account);
+    await assertExpectedContext(wallet, account, config.chainId);
     const hash = await wallet.sendDeposit(
       config.cakeVault.address,
       output.assets,
@@ -619,11 +650,15 @@ export async function submitVaultDeposit(options: {
     } catch {
       // UI persistence must never change transaction semantics.
     }
-    const completed = await confirmSubmittedDeposit({ wallet, submitted });
+    const completed = await confirmSubmittedDeposit({
+      wallet,
+      submitted,
+      chainId: config.chainId,
+    });
     trackSafely(analytics, {
       stage: "vault-deposit",
       outcome: "succeeded",
-      chainId: HYPEREVM_CHAIN_ID,
+      chainId: config.chainId,
       tokenKind,
     });
     return completed;
@@ -632,7 +667,7 @@ export async function submitVaultDeposit(options: {
     trackSafely(analytics, {
       stage: "vault-deposit",
       outcome: "failed",
-      chainId: HYPEREVM_CHAIN_ID,
+      chainId: config.chainId,
       tokenKind,
       errorCode: onboardingError.code,
     });
@@ -651,9 +686,14 @@ export async function submitVaultDeposit(options: {
 export async function confirmSubmittedDeposit(options: {
   wallet: WalletPort;
   submitted: SubmittedDeposit;
+  chainId?: SupportedChainId;
 }): Promise<CompletedDeposit> {
   const { wallet, submitted } = options;
-  await assertExpectedContext(wallet, submitted.account);
+  await assertExpectedContext(
+    wallet,
+    submitted.account,
+    options.chainId ?? HYPEREVM_CHAIN_ID,
+  );
   const transaction = await wallet.waitForReceipt(submitted.hash);
   if (transaction.replacementReason === "replaced") {
     throw new OnboardingError(

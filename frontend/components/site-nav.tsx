@@ -15,6 +15,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { VaultRoll } from "@/components/vault-roll";
+import type { HyperEvmNetwork } from "@/lib/web3/chains";
 
 const LINKS = [
   { href: "/buy", label: "Buy" },
@@ -23,7 +24,7 @@ const LINKS = [
   { href: "/dividends", label: "Dividends" },
 ] as const;
 
-function BrandMark() {
+function BrandMark({ network }: { network: HyperEvmNetwork | null }) {
   return (
     <Link className="brand" href="/" aria-label="$CAKE home">
       <span className="brand__mark" aria-hidden="true">
@@ -34,11 +35,22 @@ function BrandMark() {
         <i />
       </span>
       <span>$CAKE</span>
+      {network ? (
+        <span className={`brand__network brand__network--${network}`}>
+          {network === "testnet" ? "Testnet" : "Mainnet"}
+        </span>
+      ) : null}
     </Link>
   );
 }
 
-export function SiteNav({ web3Enabled }: { web3Enabled: boolean }) {
+export function SiteNav({
+  web3Enabled,
+  network,
+}: {
+  web3Enabled: boolean;
+  network: HyperEvmNetwork | null;
+}) {
   const pathname = usePathname();
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
@@ -46,7 +58,7 @@ export function SiteNav({ web3Enabled }: { web3Enabled: boolean }) {
   return (
     <header className="site-header">
       <div className="site-header__inner page-shell">
-        <BrandMark />
+        <BrandMark network={network} />
 
         <nav aria-label="Primary navigation">
           {LINKS.map((link) => (

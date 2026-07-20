@@ -1,11 +1,14 @@
 import type { MetadataRoute } from "next";
 
+import { getProductEnvironment } from "@/lib/product-environment";
+
 export default function robots(): MetadataRoute.Robots {
+  const { indexable, siteUrl } = getProductEnvironment();
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
+      ...(indexable ? { allow: "/" } : { disallow: "/" }),
     },
-    sitemap: "https://cakeindex.com/sitemap.xml",
+    ...(indexable ? { sitemap: `${siteUrl}/sitemap.xml` } : {}),
   };
 }

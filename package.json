@@ -13,9 +13,13 @@
   },
   "scripts": {
     "build": "turbo run build",
+    "build:mainnet": "bun --cwd frontend run build:mainnet",
+    "build:testnet": "bun --cwd frontend run build:testnet",
     "cf-typegen": "turbo run cf-typegen --filter=www-cakeindex",
     "contracts:install": "bash scripts/install-contract-dependencies.sh",
     "deploy": "turbo run deploy --filter=www-cakeindex",
+    "deploy:mainnet": "bun --cwd frontend run deploy:mainnet",
+    "deploy:testnet": "bun --cwd frontend run deploy:testnet",
     "dev": "turbo run dev",
     "format": "prettier --write . && forge fmt --root contracts",
     "format:check": "prettier --check . && forge fmt --check --root contracts",

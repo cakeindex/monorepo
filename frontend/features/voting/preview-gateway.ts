@@ -38,7 +38,9 @@ const aggregate = (
 ): AggregateState => {
   const participatingShares = shares(participating);
   const eligibleShares = shares(2_400_000);
-  const participationBps = Number((participatingShares * 10_000n) / eligibleShares);
+  const participationBps = Number(
+    (participatingShares * 10_000n) / eligibleShares,
+  );
   return {
     weightedBiasShares: BigInt(biasBps) * participatingShares,
     participatingShares,
@@ -127,13 +129,22 @@ const contextMismatch = (
   includeBallotFingerprint: boolean,
 ): VotingGatewayError | null => {
   if (snapshot.chainId !== context.chainId) {
-    return new VotingGatewayError("CHAIN_CHANGED", "The connected network changed after review.");
+    return new VotingGatewayError(
+      "CHAIN_CHANGED",
+      "The connected network changed after review.",
+    );
   }
   if (!snapshot.account || snapshot.account.address !== context.account) {
-    return new VotingGatewayError("ACCOUNT_CHANGED", "The connected account changed after review.");
+    return new VotingGatewayError(
+      "ACCOUNT_CHANGED",
+      "The connected account changed after review.",
+    );
   }
   if (snapshot.epoch.id !== context.epochId) {
-    return new VotingGatewayError("STALE_EPOCH", "A new voting epoch started after review.");
+    return new VotingGatewayError(
+      "STALE_EPOCH",
+      "A new voting epoch started after review.",
+    );
   }
   if (snapshot.epoch.checkpointBlock !== context.checkpointBlock) {
     return new VotingGatewayError(
@@ -142,9 +153,14 @@ const contextMismatch = (
     );
   }
   if (snapshot.epoch.phase !== "voting") {
-    return new VotingGatewayError("VOTING_CLOSED", "This epoch is no longer accepting votes.");
+    return new VotingGatewayError(
+      "VOTING_CLOSED",
+      "This epoch is no longer accepting votes.",
+    );
   }
-  if (snapshot.account.checkpointedPowerShares !== context.checkpointedPowerShares) {
+  if (
+    snapshot.account.checkpointedPowerShares !== context.checkpointedPowerShares
+  ) {
     return new VotingGatewayError(
       "CHECKPOINT_POWER_CHANGED",
       "Checkpointed voting power changed after review.",
@@ -174,7 +190,10 @@ const contextMismatch = (
   return null;
 };
 
-const scopeFingerprint = (snapshot: VotingSnapshot, operation: VoteOperation) => {
+const scopeFingerprint = (
+  snapshot: VotingSnapshot,
+  operation: VoteOperation,
+) => {
   const ballot =
     operation.kind === "cast-layer" || operation.kind === "abstain-layer"
       ? snapshot.layerVotes[operation.layerId]
@@ -193,10 +212,14 @@ export class PreviewVotingGateway implements VotingGateway {
     atomicBallot: false,
   } as const;
 
-  private snapshot: VotingSnapshot = structuredClone(INITIAL_SNAPSHOT);
+  private snapshot: VotingSnapshot;
   private readonly listeners = new Set<() => void>();
   private requestSequence = 0;
   private receiptSequence = 0;
+
+  constructor(chainId: 998 | 999 = 999) {
+    this.snapshot = { ...structuredClone(INITIAL_SNAPSHOT), chainId };
+  }
 
   getSnapshot = () => this.snapshot;
 
@@ -265,7 +288,8 @@ export class PreviewVotingGateway implements VotingGateway {
 
     if (operation.kind === "cast-layer" || operation.kind === "abstain-layer") {
       const current = this.snapshot.layerVotes[operation.layerId];
-      const proposed = operation.kind === "cast-layer" ? operation.biasBps : null;
+      const proposed =
+        operation.kind === "cast-layer" ? operation.biasBps : null;
       const projected = projectLayerAggregate(
         this.snapshot.layerAggregates[operation.layerId],
         current,
@@ -278,9 +302,10 @@ export class PreviewVotingGateway implements VotingGateway {
         ...this.snapshot,
         layerVotes: {
           ...this.snapshot.layerVotes,
-          [operation.layerId]: proposed === null
-            ? emptyBallot()
-            : { active: true, biasBps: proposed, powerShares },
+          [operation.layerId]:
+            proposed === null
+              ? emptyBallot()
+              : { active: true, biasBps: proposed, powerShares },
         },
         layerAggregates: {
           ...this.snapshot.layerAggregates,
@@ -290,7 +315,8 @@ export class PreviewVotingGateway implements VotingGateway {
       return;
     }
 
-    const current = this.snapshot.assetVotes[operation.assetId] ?? emptyBallot();
+    const current =
+      this.snapshot.assetVotes[operation.assetId] ?? emptyBallot();
     const proposed = operation.kind === "cast-asset" ? operation.biasBps : null;
     const projected = projectLayerAggregate(
       this.snapshot.assetAggregates[operation.assetId],
@@ -304,9 +330,10 @@ export class PreviewVotingGateway implements VotingGateway {
       ...this.snapshot,
       assetVotes: {
         ...this.snapshot.assetVotes,
-        [operation.assetId]: proposed === null
-          ? emptyBallot()
-          : { active: true, biasBps: proposed, powerShares },
+        [operation.assetId]:
+          proposed === null
+            ? emptyBallot()
+            : { active: true, biasBps: proposed, powerShares },
       },
       assetAggregates: {
         ...this.snapshot.assetAggregates,
@@ -320,4 +347,5 @@ export class PreviewVotingGateway implements VotingGateway {
   }
 }
 
-export const createPreviewVotingGateway = () => new PreviewVotingGateway();
+export const createPreviewVotingGateway = (chainId: 998 | 999 = 999) =>
+  new PreviewVotingGateway(chainId);

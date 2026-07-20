@@ -1,10 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  encodeFunctionData,
-  type Address,
-  type Hash,
-  type Hex,
-} from "viem";
+import { encodeFunctionData, type Address, type Hash, type Hex } from "viem";
 
 import type {
   PublicOnboardingConfig,
@@ -39,15 +34,10 @@ import {
   type SubmittedDeposit,
   type SubmittedSwap,
 } from "./flow";
-import type {
-  ConfirmedTransaction,
-  WalletContext,
-  WalletPort,
-} from "./wallet";
+import type { ConfirmedTransaction, WalletContext, WalletPort } from "./wallet";
 
 const ACCOUNT = "0x1000000000000000000000000000000000000001" as Address;
-const OTHER_ACCOUNT =
-  "0x1000000000000000000000000000000000000002" as Address;
+const OTHER_ACCOUNT = "0x1000000000000000000000000000000000000002" as Address;
 const SELL_TOKEN = "0x2000000000000000000000000000000000000002" as Address;
 const USDC = "0x3000000000000000000000000000000000000003" as Address;
 const VAULT = "0x4000000000000000000000000000000000000004" as Address;
@@ -82,6 +72,7 @@ const NATIVE_TOKEN: SupportedSellToken = {
 
 const CONFIG: PublicOnboardingConfig = {
   chainId: HYPEREVM_CHAIN_ID,
+  network: "mainnet",
   enabled: true,
   canonicalUsdc: { symbol: "USDC", decimals: 6, address: USDC },
   cakeVault: { symbol: "CAKE", decimals: 18, address: VAULT },
@@ -113,7 +104,8 @@ class FakeWallet implements WalletPort {
   nativeBalance = 100n * 10n ** 18n;
   previewMultiplier = 2n;
   sentApprovals: SentApproval[] = [];
-  sentSwaps: Array<{ transaction: NormalizedTransaction; account: Address }> = [];
+  sentSwaps: Array<{ transaction: NormalizedTransaction; account: Address }> =
+    [];
   sentDeposits: Array<{
     vault: Address;
     assets: bigint;
@@ -444,12 +436,7 @@ describe("0x onboarding wallet-independent flow", () => {
 
     test("uses zero-first approval when a nonzero allowance is insufficient", async () => {
       const wallet = new FakeWallet();
-      wallet.setAllowance(
-        SELL_TOKEN,
-        ACCOUNT,
-        ZERO_EX_ALLOWANCE_HOLDER,
-        7n,
-      );
+      wallet.setAllowance(SELL_TOKEN, ACCOUNT, ZERO_EX_ALLOWANCE_HOLDER, 7n);
 
       const result = await ensureExactSwapAllowance({
         wallet,
@@ -724,11 +711,7 @@ describe("0x onboarding wallet-independent flow", () => {
         SELL_AMOUNT,
       );
       shortOutputWallet.onSwapConfirmed = () => {
-        shortOutputWallet.setTokenBalance(
-          USDC,
-          ACCOUNT,
-          MIN_BUY_AMOUNT - 1n,
-        );
+        shortOutputWallet.setTokenBalance(USDC, ACCOUNT, MIN_BUY_AMOUNT - 1n);
       };
       const confirmed = await submitSwapAndConfirm({
         wallet: shortOutputWallet,
@@ -952,6 +935,34 @@ describe("0x onboarding wallet-independent flow", () => {
       expect(wallet.sentDeposits).toHaveLength(1);
     });
 
+    test("uses chain 998 for the isolated testnet direct-deposit flow", async () => {
+      const wallet = new FakeWallet();
+      wallet.context.chainId = 998;
+      wallet.setTokenBalance(USDC, ACCOUNT, 3_000_000n);
+      const testnetConfig: PublicOnboardingConfig = {
+        ...CONFIG,
+        chainId: 998,
+        network: "testnet",
+        enabled: false,
+      };
+
+      const plan = await readExistingUsdcAndPreview({
+        wallet,
+        config: testnetConfig,
+        assets: 1_000_000n,
+      });
+      const completed = await submitVaultDeposit({
+        wallet,
+        output: plan,
+        config: testnetConfig,
+        tokenKind: "erc20",
+      });
+
+      expect(completed.assets).toBe(1_000_000n);
+      expect(wallet.sentSwaps).toHaveLength(0);
+      expect(wallet.sentDeposits).toHaveLength(1);
+    });
+
     test("rejects a zero-share preview before approval or deposit", async () => {
       const wallet = new FakeWallet();
       wallet.setTokenBalance(USDC, ACCOUNT, 1_000_000n);
@@ -997,7 +1008,8 @@ describe("0x onboarding wallet-independent flow", () => {
         "RPC_ERROR",
       );
       const submitted = submissions[0];
-      if (!submitted) throw new Error("Expected submitted deposit recovery state");
+      if (!submitted)
+        throw new Error("Expected submitted deposit recovery state");
       const completed = await confirmSubmittedDeposit({ wallet, submitted });
 
       expect(completed.transaction.hash).toBe(submitted.hash);

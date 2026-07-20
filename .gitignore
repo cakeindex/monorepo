@@ -36,6 +36,7 @@ contracts/broadcast/
 .env
 .env.*
 !.env.example
+!**/.env.*.example
 
 # Private keys and certificates
 *.key
