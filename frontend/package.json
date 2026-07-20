@@ -30,6 +30,7 @@
   "dependencies": {
     "@fontsource-variable/manrope": "5.2.8",
     "@fontsource-variable/newsreader": "5.2.10",
+    "@number-flow/react": "^0.6.2",
     "@opennextjs/cloudflare": "1.20.1",
     "@privy-io/react-auth": "3.35.1",
     "@privy-io/wagmi": "4.0.14",
@@ -47,6 +48,7 @@
     "rclone.js": "0.6.6",
     "react": "19.2.7",
     "react-dom": "19.2.7",
+    "recharts": "^3.9.2",
     "sonner": "2.0.7",
     "tailwind-merge": "3.6.0",
     "viem": "2.52.0",

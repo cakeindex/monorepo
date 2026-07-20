@@ -1,6 +1,6 @@
 "use client";
 
-import { PerformanceChart } from "@/app/components/performance-chart";
+import { BasketPnlChart } from "@/components/yield/basket-pnl-chart";
 import {
   formatFreshness,
   formatTimestamp,
@@ -36,9 +36,9 @@ function YieldHeader() {
         <p className={styles.heroEyebrow}>Index analytics</p>
         <h1>CAKE yield</h1>
         <p className={styles.snapshotMethod}>
-          Index-level metrics, on-chain performance observations, and the full
-          five-layer composition. Values appear only from verified snapshot
-          reads; nothing is estimated client-side.
+          Consolidated market P&amp;L for the selected basket, index-level
+          metrics, and the full five-layer composition. Vault values appear only
+          from verified snapshot reads.
         </p>
       </div>
     </div>
@@ -72,7 +72,7 @@ function ReadyYield({
           <p className={styles.snapshotMethod}>
             Atomic latest-state snapshot at{" "}
             {formatTimestamp(snapshot.meta.blockTimestamp)} UTC. Historical
-            values identify their own source and timestamp.
+            market P&amp;L identifies its source and methodology separately.
           </p>
         </div>
         {state.onRefresh ? (
@@ -107,7 +107,7 @@ function ReadyYield({
       ) : null}
       <IndexMetricGrid snapshot={snapshot} />
       <FiveLayerPortfolio assets={snapshot.positions} />
-      <PerformanceChart />
+      <BasketPnlChart />
     </>
   );
 }
@@ -167,7 +167,7 @@ export function YieldView({ state }: { state: YieldViewState }) {
               }
             />
           ) : null}
-          <PerformanceChart />
+          <BasketPnlChart />
         </>
       )}
     </main>
