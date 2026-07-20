@@ -349,6 +349,23 @@ button {
   margin-inline: 0.08rem;
 }
 
+.brand__network {
+  padding: 0.18rem 0.42rem;
+  border: 1px solid rgb(22 26 18 / 14%);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.55rem;
+  font-weight: 780;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.brand__network--testnet {
+  border-color: rgb(118 185 0 / 34%);
+  background: rgb(118 185 0 / 8%);
+  color: #4d7700;
+}
+
 .site-header nav {
   display: flex;
   align-items: center;

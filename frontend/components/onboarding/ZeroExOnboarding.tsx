@@ -25,8 +25,8 @@ import {
   type VaultDepositPlan,
 } from "@/lib/onboarding/flow";
 import {
-  PENDING_ONBOARDING_STORAGE_KEY,
   parsePendingOnboardingState,
+  pendingOnboardingStorageKey,
   serializePendingOnboardingState,
 } from "@/lib/onboarding/pending-store";
 import {
@@ -39,7 +39,7 @@ import type {
   PublicOnboardingConfig,
   SupportedSellToken,
 } from "@/lib/zero-ex/config";
-import { HYPEREVM_CHAIN_ID, sameAddress } from "@/lib/zero-ex/constants";
+import { sameAddress } from "@/lib/zero-ex/constants";
 import { asOnboardingError, OnboardingError } from "@/lib/zero-ex/errors";
 import type { ZeroExQuoteEnvelope } from "@/lib/zero-ex/schemas";
 
@@ -204,19 +204,20 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
     ? Math.max(0, Math.ceil((Date.parse(envelope.expiresAt) - clock) / 1_000))
     : null;
   const quoteExpired = expiresIn === 0;
-  const wrongNetwork = chainId !== null && chainId !== HYPEREVM_CHAIN_ID;
+  const wrongNetwork = chainId !== null && chainId !== config.chainId;
+  const pendingStorageKey = pendingOnboardingStorageKey(config.chainId);
 
   const trackQuote = useCallback(
     (outcome: AnalyticsOutcome, errorCode?: OnboardingError["code"]) => {
       analytics?.track({
         stage: "quote",
         outcome,
-        chainId: HYPEREVM_CHAIN_ID,
+        chainId: config.chainId,
         tokenKind: token.kind,
         ...(errorCode ? { errorCode } : {}),
       });
     },
-    [analytics, token.kind],
+    [analytics, config.chainId, token.kind],
   );
 
   const refreshBalance = useCallback(
@@ -241,10 +242,10 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
       ).ethereum;
       if (!ethereum) return;
       setProvider(ethereum);
-      setWallet(createBrowserWallet(ethereum));
+      setWallet(createBrowserWallet(ethereum, config.chainId));
     }, 0);
     return () => window.clearTimeout(timeout);
-  }, []);
+  }, [config.chainId]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -253,7 +254,8 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
       >;
       try {
         stored = parsePendingOnboardingState(
-          window.sessionStorage.getItem(PENDING_ONBOARDING_STORAGE_KEY),
+          window.sessionStorage.getItem(pendingStorageKey),
+          config.chainId,
         );
       } catch {
         // Storage can be unavailable in privacy-restricted browser contexts.
@@ -268,26 +270,35 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
       setPendingHydrated(true);
     }, 0);
     return () => window.clearTimeout(timeout);
-  }, []);
+  }, [config.chainId, pendingStorageKey]);
 
   useEffect(() => {
     if (!pendingHydrated) return;
     try {
       if (!submittedSwap && !submittedDeposit) {
-        window.sessionStorage.removeItem(PENDING_ONBOARDING_STORAGE_KEY);
+        window.sessionStorage.removeItem(pendingStorageKey);
       } else {
         window.sessionStorage.setItem(
-          PENDING_ONBOARDING_STORAGE_KEY,
-          serializePendingOnboardingState({
-            swap: submittedSwap,
-            deposit: submittedDeposit,
-          }),
+          pendingStorageKey,
+          serializePendingOnboardingState(
+            {
+              swap: submittedSwap,
+              deposit: submittedDeposit,
+            },
+            config.chainId,
+          ),
         );
       }
     } catch {
       // In-memory locking remains active when browser storage is unavailable.
     }
-  }, [pendingHydrated, submittedDeposit, submittedSwap]);
+  }, [
+    config.chainId,
+    pendingHydrated,
+    pendingStorageKey,
+    submittedDeposit,
+    submittedSwap,
+  ]);
 
   useEffect(() => {
     if (!provider) return;
@@ -334,7 +345,7 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
       const context = await wallet.connect();
       setAccount(context.account);
       setChainId(context.chainId);
-      if (context.account && context.chainId === HYPEREVM_CHAIN_ID) {
+      if (context.account && context.chainId === config.chainId) {
         await refreshBalance(wallet, context.account, token);
       }
     } catch (caught) {
@@ -505,12 +516,13 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
       const confirmed = await confirmSubmittedSwap({
         wallet,
         submitted: submittedSwap,
+        chainId: config.chainId,
       });
       try {
         analytics?.track({
           stage: "swap",
           outcome: "succeeded",
-          chainId: HYPEREVM_CHAIN_ID,
+          chainId: config.chainId,
           tokenKind: token.kind,
         });
       } catch {
@@ -646,12 +658,13 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
       const completed = await confirmSubmittedDeposit({
         wallet,
         submitted: submittedDeposit,
+        chainId: config.chainId,
       });
       try {
         analytics?.track({
           stage: "vault-deposit",
           outcome: "succeeded",
-          chainId: HYPEREVM_CHAIN_ID,
+          chainId: config.chainId,
           tokenKind:
             depositPlan?.source === "swap-output" ? token.kind : "erc20",
         });
@@ -705,12 +718,16 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
       <section className={styles.intro}>
         <div className={styles.introTopline}>
           <p className={styles.eyebrow}>USDC onboarding</p>
-          <div className={styles.networkPill}>HyperEVM · 999</div>
+          <div className={styles.networkPill}>
+            {config.network === "testnet" ? "HyperEVM Testnet" : "HyperEVM"} ·{" "}
+            {config.chainId}
+          </div>
         </div>
         <h1 className={styles.title}>Fund a CAKE deposit from HyperEVM.</h1>
         <p className={styles.lede}>
-          Swap an allowlisted token through 0x, confirm the canonical USDC that
-          actually arrived, then deposit it into the vault in a separate step.
+          {config.enabled
+            ? "Swap an allowlisted token through 0x, confirm the canonical USDC that actually arrived, then deposit it into the vault in a separate step."
+            : "Use canonical test USDC already on this network to exercise the complete CAKE vault deposit flow."}
         </p>
         <p className={styles.scopeNote}>
           Same-chain swaps only. Cross-chain, HyperCore, and gasless routes are
@@ -726,8 +743,16 @@ export function ZeroExOnboarding({ config }: ZeroExOnboardingProps) {
           <div className={styles.cardHeading}>
             <span className={styles.step}>1</span>
             <div>
-              <h2 id="fund-heading">Swap to canonical USDC</h2>
-              <p>0x AllowanceHolder · exact approvals only</p>
+              <h2 id="fund-heading">
+                {config.enabled
+                  ? "Swap to canonical USDC"
+                  : "Connect testnet wallet"}
+              </h2>
+              <p>
+                {config.enabled
+                  ? "0x AllowanceHolder · exact approvals only"
+                  : "0x is unavailable on chain 998 · direct USDC only"}
+              </p>
             </div>
           </div>
 

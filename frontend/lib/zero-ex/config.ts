@@ -1,10 +1,11 @@
 import { isAddress, type Address } from "viem";
 import { z } from "zod";
 
+import type { SupportedChainId } from "@/lib/contracts/deployments";
 import {
-  HYPEREVM_CHAIN_ID,
   MAX_UINT256,
   NATIVE_HYPE_ADDRESS,
+  ZERO_EX_HYPEREVM_CHAIN_ID,
   ZERO_EX_ALLOWANCE_HOLDER,
   ZERO_EX_SETTLER_REGISTRY,
   ZERO_ADDRESS,
@@ -15,7 +16,10 @@ import {
 const addressSchema = z
   .string()
   .refine((value) => isAddress(value, { strict: false }), "Invalid address")
-  .refine((value) => !sameAddress(value, ZERO_ADDRESS), "Zero address is forbidden")
+  .refine(
+    (value) => !sameAddress(value, ZERO_ADDRESS),
+    "Zero address is forbidden",
+  )
   .transform((value) => normalizeAddress(value as Address));
 
 const uintStringSchema = z
@@ -35,10 +39,13 @@ const tokenDisplaySchema = z.object({
 
 export const deploymentManifestSchema = z
   .object({
-    chainId: z.literal(HYPEREVM_CHAIN_ID),
+    chainId: z.union([z.literal(998), z.literal(999)]),
     rpcUrl: z
       .url()
-      .refine((value) => value.startsWith("https://"), "RPC URL must use HTTPS"),
+      .refine(
+        (value) => value.startsWith("https://"),
+        "RPC URL must use HTTPS",
+      ),
     canonicalUsdc: tokenDisplaySchema.extend({
       symbol: z.literal("USDC"),
       address: addressSchema,
@@ -141,7 +148,8 @@ export interface RuntimeConfig {
 }
 
 export interface PublicOnboardingConfig {
-  chainId: typeof HYPEREVM_CHAIN_ID;
+  chainId: SupportedChainId;
+  network: "mainnet" | "testnet";
   enabled: boolean;
   canonicalUsdc: DeploymentManifest["canonicalUsdc"];
   cakeVault: DeploymentManifest["cakeVault"];
@@ -185,10 +193,6 @@ function parseJson(value: string | undefined, name: string): unknown {
 }
 
 export function loadRuntimeConfig(env: RuntimeEnvironment): RuntimeConfig {
-  if (!env.ZERO_EX_API_KEY?.trim()) {
-    throw new RuntimeConfigError("ZERO_EX_API_KEY is not configured");
-  }
-
   const deployment = deploymentManifestSchema.safeParse(
     parseJson(
       env.CAKE_DEPLOYMENT_MANIFEST_JSON,
@@ -209,6 +213,19 @@ export function loadRuntimeConfig(env: RuntimeEnvironment): RuntimeConfig {
     throw new RuntimeConfigError("0x onboarding config failed validation");
   }
 
+  const apiKey = env.ZERO_EX_API_KEY?.trim();
+  if (onboarding.data.enabled && !apiKey) {
+    throw new RuntimeConfigError("ZERO_EX_API_KEY is not configured");
+  }
+  if (
+    onboarding.data.enabled &&
+    deployment.data.chainId !== ZERO_EX_HYPEREVM_CHAIN_ID
+  ) {
+    throw new RuntimeConfigError(
+      "0x onboarding can only be enabled on supported HyperEVM mainnet",
+    );
+  }
+
   if (
     onboarding.data.sellTokens.some((token) =>
       sameAddress(token.address, deployment.data.canonicalUsdc.address),
@@ -218,7 +235,7 @@ export function loadRuntimeConfig(env: RuntimeEnvironment): RuntimeConfig {
   }
 
   return {
-    apiKey: env.ZERO_EX_API_KEY,
+    apiKey: apiKey ?? "",
     deployment: deployment.data,
     onboarding: onboarding.data,
   };
@@ -228,7 +245,11 @@ export function toPublicOnboardingConfig(
   runtime: RuntimeConfig,
 ): PublicOnboardingConfig {
   return {
-    chainId: HYPEREVM_CHAIN_ID,
+    chainId: runtime.deployment.chainId,
+    network:
+      runtime.deployment.chainId === ZERO_EX_HYPEREVM_CHAIN_ID
+        ? "mainnet"
+        : "testnet",
     enabled: runtime.onboarding.enabled,
     canonicalUsdc: runtime.deployment.canonicalUsdc,
     cakeVault: runtime.deployment.cakeVault,

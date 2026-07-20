@@ -23,10 +23,7 @@ import {
   settlerRegistryAbi,
 } from "./constants";
 import { OnboardingError, type OnboardingErrorCode } from "./errors";
-import {
-  createQuoteHttpHandler,
-  type QuoteRateLimiter,
-} from "./http-handler";
+import { createQuoteHttpHandler, type QuoteRateLimiter } from "./http-handler";
 import {
   assertExecutableEnvelopePolicy,
   assertFreshEnvelope,
@@ -365,7 +362,9 @@ function expectPolicyError(
   expect(capturedError(() => validateErc20(response)).code).toBe(code);
 }
 
-function runtimeEnvironment(config: RuntimeConfig = RUNTIME_CONFIG): RuntimeEnvironment {
+function runtimeEnvironment(
+  config: RuntimeConfig = RUNTIME_CONFIG,
+): RuntimeEnvironment {
   return {
     ZERO_EX_API_KEY: config.apiKey,
     CAKE_DEPLOYMENT_MANIFEST_JSON: JSON.stringify(config.deployment),
@@ -429,11 +428,13 @@ function quoteRequest(
   });
 }
 
-function handlerHarness(options: {
-  config?: RuntimeConfig;
-  rateDecisions?: Partial<Record<"ip" | "taker", boolean>>;
-  upstreamResponse?: () => Response;
-} = {}) {
+function handlerHarness(
+  options: {
+    config?: RuntimeConfig;
+    rateDecisions?: Partial<Record<"ip" | "taker", boolean>>;
+    upstreamResponse?: () => Response;
+  } = {},
+) {
   const rateCalls: Array<{ scope: "ip" | "taker"; key: string }> = [];
   const upstreamCalls: CapturedFetch[] = [];
   const rateLimiter: QuoteRateLimiter = {
@@ -464,7 +465,11 @@ function handlerHarness(options: {
 }
 
 async function errorBody(response: Response): Promise<{
-  error: { code: OnboardingErrorCode; message: string; retryAfterSeconds?: number };
+  error: {
+    code: OnboardingErrorCode;
+    message: string;
+    retryAfterSeconds?: number;
+  };
 }> {
   return (await response.json()) as {
     error: {
@@ -488,7 +493,10 @@ describe("runtime configuration", () => {
     expect(publicConfig.zeroExContracts.settlerRegistry).toBe(
       ZERO_EX_SETTLER_REGISTRY,
     );
-    expect(publicConfig.capabilities).toEqual({ crossChain: false, gasless: false });
+    expect(publicConfig.capabilities).toEqual({
+      crossChain: false,
+      gasless: false,
+    });
     expect(JSON.stringify(publicConfig)).not.toContain(API_KEY);
   });
 
@@ -519,6 +527,37 @@ describe("runtime configuration", () => {
 
     expect(() => loadRuntimeConfig(env)).toThrow(
       "0x onboarding config failed validation",
+    );
+  });
+
+  it("supports a chain-998 direct-deposit product but rejects 0x on testnet", () => {
+    const testnetConfig: RuntimeConfig = {
+      ...RUNTIME_CONFIG,
+      apiKey: "",
+      deployment: {
+        ...RUNTIME_CONFIG.deployment,
+        chainId: 998,
+        rpcUrl: "https://rpc.hyperliquid-testnet.xyz/evm",
+      },
+      onboarding: { ...RUNTIME_CONFIG.onboarding, enabled: false },
+    };
+    const testnetEnv = runtimeEnvironment(testnetConfig);
+    delete testnetEnv.ZERO_EX_API_KEY;
+
+    const loaded = loadRuntimeConfig(testnetEnv);
+    expect(toPublicOnboardingConfig(loaded)).toMatchObject({
+      chainId: 998,
+      network: "testnet",
+      enabled: false,
+    });
+
+    testnetEnv.ZERO_EX_ONBOARDING_CONFIG_JSON = JSON.stringify({
+      ...testnetConfig.onboarding,
+      enabled: true,
+    });
+    testnetEnv.ZERO_EX_API_KEY = API_KEY;
+    expect(() => loadRuntimeConfig(testnetEnv)).toThrow(
+      "0x onboarding can only be enabled on supported HyperEVM mainnet",
     );
   });
 });
@@ -572,14 +611,22 @@ describe("same-origin quote HTTP boundary", () => {
     { name: "missing Origin", headers: { origin: undefined } },
     { name: "a cross-origin Origin", headers: { origin: "https://evil.test" } },
     { name: "a malformed Origin", headers: { origin: "not a URL" } },
-    { name: "cross-site Fetch Metadata", headers: { "sec-fetch-site": "cross-site" } },
-    { name: "same-site Fetch Metadata", headers: { "sec-fetch-site": "same-site" } },
+    {
+      name: "cross-site Fetch Metadata",
+      headers: { "sec-fetch-site": "cross-site" },
+    },
+    {
+      name: "same-site Fetch Metadata",
+      headers: { "sec-fetch-site": "same-site" },
+    },
   ];
 
   for (const testCase of forbiddenOrigins) {
     it(`rejects ${testCase.name} before consuming rate-limit quota`, async () => {
       const { handler, rateCalls, upstreamCalls } = handlerHarness();
-      const response = await handler(quoteRequest(DEFAULT_REQUEST, testCase.headers));
+      const response = await handler(
+        quoteRequest(DEFAULT_REQUEST, testCase.headers),
+      );
 
       expect(response.status).toBe(403);
       expect((await errorBody(response)).error.code).toBe("ORIGIN_FORBIDDEN");
@@ -859,7 +906,8 @@ describe("firm ERC20 quote policy", () => {
     {
       name: "a direct Settler transaction target",
       mutate: (response) => {
-        if (response.transaction) response.transaction.to = ADDRESS.currentSettler;
+        if (response.transaction)
+          response.transaction.to = ADDRESS.currentSettler;
       },
     },
     {
@@ -908,7 +956,9 @@ describe("firm ERC20 quote policy", () => {
       name: "a substituted calldata sell amount",
       mutate: (response) => {
         if (response.transaction) {
-          response.transaction.data = allowanceHolderCalldata({ sellAmount: 1001n });
+          response.transaction.data = allowanceHolderCalldata({
+            sellAmount: 1001n,
+          });
         }
       },
     },
@@ -996,7 +1046,8 @@ describe("firm ERC20 quote policy", () => {
     {
       name: "reported invalid sources",
       mutate: (response) => {
-        if (response.issues) response.issues.invalidSourcesPassed = ["Malicious"];
+        if (response.issues)
+          response.issues.invalidSourcesPassed = ["Malicious"];
       },
     },
     {
@@ -1046,19 +1097,22 @@ describe("native HYPE firm quote policy", () => {
     {
       name: "a value below the exact native sell amount",
       mutate: (response) => {
-        if (response.transaction) response.transaction.value = "999999999999999999";
+        if (response.transaction)
+          response.transaction.value = "999999999999999999";
       },
     },
     {
       name: "a value above the exact native sell amount",
       mutate: (response) => {
-        if (response.transaction) response.transaction.value = "1000000000000000001";
+        if (response.transaction)
+          response.transaction.value = "1000000000000000001";
       },
     },
     {
       name: "AllowanceHolder as the native transaction target",
       mutate: (response) => {
-        if (response.transaction) response.transaction.to = ZERO_EX_ALLOWANCE_HOLDER;
+        if (response.transaction)
+          response.transaction.to = ZERO_EX_ALLOWANCE_HOLDER;
       },
     },
     {
@@ -1133,13 +1187,15 @@ describe("tax and quote-expiry policy", () => {
     {
       name: "buy-token buy tax",
       mutate: (response) => {
-        if (response.tokenMetadata) response.tokenMetadata.buyToken.buyTaxBps = "1";
+        if (response.tokenMetadata)
+          response.tokenMetadata.buyToken.buyTaxBps = "1";
       },
     },
     {
       name: "buy-token sell tax",
       mutate: (response) => {
-        if (response.tokenMetadata) response.tokenMetadata.buyToken.sellTaxBps = "1";
+        if (response.tokenMetadata)
+          response.tokenMetadata.buyToken.sellTaxBps = "1";
       },
     },
     {
@@ -1153,13 +1209,15 @@ describe("tax and quote-expiry policy", () => {
     {
       name: "sell-token buy tax",
       mutate: (response) => {
-        if (response.tokenMetadata) response.tokenMetadata.sellToken.buyTaxBps = "1";
+        if (response.tokenMetadata)
+          response.tokenMetadata.sellToken.buyTaxBps = "1";
       },
     },
     {
       name: "sell-token sell tax",
       mutate: (response) => {
-        if (response.tokenMetadata) response.tokenMetadata.sellToken.sellTaxBps = "1";
+        if (response.tokenMetadata)
+          response.tokenMetadata.sellToken.sellTaxBps = "1";
       },
     },
     {
@@ -1200,9 +1258,9 @@ describe("tax and quote-expiry policy", () => {
     const expiresAt = Date.parse(envelope.expiresAt);
 
     expect(() => assertFreshEnvelope(envelope, expiresAt - 1)).not.toThrow();
-    expect(capturedError(() => assertFreshEnvelope(envelope, expiresAt)).code).toBe(
-      "QUOTE_EXPIRED",
-    );
+    expect(
+      capturedError(() => assertFreshEnvelope(envelope, expiresAt)).code,
+    ).toBe("QUOTE_EXPIRED");
 
     const invalidExpiry = structuredClone(envelope);
     invalidExpiry.expiresAt = "not-a-date";

@@ -1,6 +1,7 @@
 import type { Address, Hash } from "viem";
 import { z } from "zod";
 
+import type { SupportedChainId } from "@/lib/contracts/deployments";
 import type { SubmittedDeposit, SubmittedSwap } from "./flow";
 import {
   HYPEREVM_CHAIN_ID,
@@ -10,7 +11,11 @@ import {
 import { addressSchema } from "@/lib/zero-ex/schemas";
 
 export const PENDING_ONBOARDING_STORAGE_KEY =
-  "cake:zero-ex-onboarding:pending:v1";
+  "cake:zero-ex-onboarding:pending:v1:999";
+
+export function pendingOnboardingStorageKey(chainId: SupportedChainId): string {
+  return `cake:zero-ex-onboarding:pending:v1:${chainId}`;
+}
 
 const uintStringSchema = z
   .string()
@@ -24,30 +29,32 @@ const hashSchema = z
   .regex(/^0x[0-9a-fA-F]{64}$/)
   .transform((value) => value.toLowerCase() as Hash);
 
-const storedStateSchema = z
-  .object({
-    version: z.literal(1),
-    chainId: z.literal(HYPEREVM_CHAIN_ID),
-    swap: z
-      .object({
-        account: addressSchema,
-        hash: hashSchema,
-        preSwapUsdcBalance: uintStringSchema,
-        minimumUsdc: positiveUintStringSchema,
-      })
-      .strict()
-      .nullable(),
-    deposit: z
-      .object({
-        account: addressSchema,
-        hash: hashSchema,
-        assets: positiveUintStringSchema,
-        previewedShares: positiveUintStringSchema,
-      })
-      .strict()
-      .nullable(),
-  })
-  .strict();
+function storedStateSchema(chainId: SupportedChainId) {
+  return z
+    .object({
+      version: z.literal(1),
+      chainId: z.literal(chainId),
+      swap: z
+        .object({
+          account: addressSchema,
+          hash: hashSchema,
+          preSwapUsdcBalance: uintStringSchema,
+          minimumUsdc: positiveUintStringSchema,
+        })
+        .strict()
+        .nullable(),
+      deposit: z
+        .object({
+          account: addressSchema,
+          hash: hashSchema,
+          assets: positiveUintStringSchema,
+          previewedShares: positiveUintStringSchema,
+        })
+        .strict()
+        .nullable(),
+    })
+    .strict();
+}
 
 export interface PendingOnboardingState {
   swap: SubmittedSwap | null;
@@ -56,10 +63,13 @@ export interface PendingOnboardingState {
 
 export function parsePendingOnboardingState(
   raw: string | null,
+  chainId: SupportedChainId = HYPEREVM_CHAIN_ID,
 ): PendingOnboardingState {
   if (!raw || raw.length > 4_096) return { swap: null, deposit: null };
   try {
-    const parsed = storedStateSchema.safeParse(JSON.parse(raw) as unknown);
+    const parsed = storedStateSchema(chainId).safeParse(
+      JSON.parse(raw) as unknown,
+    );
     if (!parsed.success) return { swap: null, deposit: null };
     return {
       swap: parsed.data.swap
@@ -86,10 +96,11 @@ export function parsePendingOnboardingState(
 
 export function serializePendingOnboardingState(
   state: PendingOnboardingState,
+  chainId: SupportedChainId = HYPEREVM_CHAIN_ID,
 ): string {
   return JSON.stringify({
     version: 1,
-    chainId: HYPEREVM_CHAIN_ID,
+    chainId,
     swap: state.swap
       ? {
           account: state.swap.account,

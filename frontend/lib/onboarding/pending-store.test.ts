@@ -3,6 +3,7 @@ import type { Address, Hash } from "viem";
 
 import {
   parsePendingOnboardingState,
+  pendingOnboardingStorageKey,
   serializePendingOnboardingState,
 } from "./pending-store";
 
@@ -27,9 +28,9 @@ describe("pending onboarding transaction storage", () => {
       },
     };
 
-    expect(parsePendingOnboardingState(serializePendingOnboardingState(state))).toEqual(
-      state,
-    );
+    expect(
+      parsePendingOnboardingState(serializePendingOnboardingState(state)),
+    ).toEqual(state);
   });
 
   test("fails closed on malformed, oversized, or wrong-chain browser data", () => {
@@ -64,5 +65,27 @@ describe("pending onboarding transaction storage", () => {
         }),
       ),
     ).toEqual({ swap: null, deposit: null });
+  });
+
+  test("namespaces and validates pending state by product network", () => {
+    const state = {
+      swap: null,
+      deposit: {
+        account: ACCOUNT,
+        hash: DEPOSIT_HASH,
+        assets: 1n,
+        previewedShares: 2n,
+      },
+    };
+    const testnet = serializePendingOnboardingState(state, 998);
+
+    expect(pendingOnboardingStorageKey(998)).not.toBe(
+      pendingOnboardingStorageKey(999),
+    );
+    expect(parsePendingOnboardingState(testnet, 998)).toEqual(state);
+    expect(parsePendingOnboardingState(testnet, 999)).toEqual({
+      swap: null,
+      deposit: null,
+    });
   });
 });

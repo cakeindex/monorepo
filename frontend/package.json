@@ -8,8 +8,12 @@
   "scripts": {
     "build": "next build",
     "build:cloudflare": "opennextjs-cloudflare build",
+    "build:mainnet": "bun --env-file=.env.mainnet run build:cloudflare",
+    "build:testnet": "bun --env-file=.env.testnet run build:cloudflare",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "deploy:mainnet": "bun run build:mainnet && wrangler deploy --env mainnet",
+    "deploy:testnet": "bun run build:testnet && wrangler deploy --env testnet",
     "dev": "next dev --hostname 127.0.0.1 --port 15000",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

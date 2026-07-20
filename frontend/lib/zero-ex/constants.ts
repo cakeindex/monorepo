@@ -3,7 +3,10 @@ import { erc20Abi as standardErc20Abi, type Abi, type Address } from "viem";
 import { cakeVaultAbi } from "@/lib/contracts/generated";
 import { hyperEvmMainnet } from "@/lib/web3/chains";
 
-export const HYPEREVM_CHAIN_ID = hyperEvmMainnet.id;
+export const ZERO_EX_HYPEREVM_CHAIN_ID = hyperEvmMainnet.id;
+// 0x currently supports HyperEVM mainnet only. Keep this compatibility alias
+// for quote-envelope code whose schema is intentionally mainnet-specific.
+export const HYPEREVM_CHAIN_ID = ZERO_EX_HYPEREVM_CHAIN_ID;
 export const hyperEvmChain = hyperEvmMainnet;
 
 export const NATIVE_HYPE_ADDRESS =

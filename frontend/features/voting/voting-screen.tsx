@@ -131,15 +131,20 @@ export interface VotingScreenProps {
   gateway?: VotingGateway;
   /** Opens the product wallet flow when a read-only visitor elects to review a draft. */
   onRequestWallet?: () => void;
+  /** Chain identity used by the non-broadcast preview adapter. */
+  previewChainId?: 998 | 999;
 }
 
 export function VotingScreen({
   universe = PREVIEW_UNIVERSE,
   gateway: suppliedGateway,
   onRequestWallet,
+  previewChainId = 999,
 }: VotingScreenProps = {}) {
   assertVotingUniverse(universe);
-  const [previewGateway] = useState(createPreviewVotingGateway);
+  const [previewGateway] = useState(() =>
+    createPreviewVotingGateway(previewChainId),
+  );
   const gateway = suppliedGateway ?? previewGateway;
   const isPreview = suppliedGateway === undefined;
   const snapshot = useSyncExternalStore(

@@ -15,10 +15,11 @@ import {
   ZERO_ADDRESS,
   erc20Abi,
   erc4626Abi,
-  hyperEvmChain,
   normalizeAddress,
   settlerRegistryAbi,
 } from "@/lib/zero-ex/constants";
+import type { SupportedChainId } from "@/lib/contracts/deployments";
+import { hyperEvmMainnet, hyperEvmTestnet } from "@/lib/web3/chains";
 import { OnboardingError } from "@/lib/zero-ex/errors";
 import type { NormalizedTransaction } from "@/lib/zero-ex/schemas";
 
@@ -44,7 +45,11 @@ export interface WalletPort {
   getNativeBalance(account: Address): Promise<bigint>;
   getEip1559FeeCap(): Promise<Eip1559FeeCap>;
   getTokenBalance(token: Address, account: Address): Promise<bigint>;
-  getAllowance(token: Address, owner: Address, spender: Address): Promise<bigint>;
+  getAllowance(
+    token: Address,
+    owner: Address,
+    spender: Address,
+  ): Promise<bigint>;
   sendApproval(
     token: Address,
     spender: Address,
@@ -57,11 +62,7 @@ export interface WalletPort {
     feeCap: Eip1559FeeCap,
   ): Promise<Hash>;
   previewDeposit(vault: Address, assets: bigint): Promise<bigint>;
-  sendDeposit(
-    vault: Address,
-    assets: bigint,
-    receiver: Address,
-  ): Promise<Hash>;
+  sendDeposit(vault: Address, assets: bigint, receiver: Address): Promise<Hash>;
   waitForReceipt(hash: Hash): Promise<ConfirmedTransaction>;
   readGenuineSettlers(
     candidates?: ReadonlySet<Address>,
@@ -88,14 +89,18 @@ function walletError(error: unknown, fallback: string): OnboardingError {
   return new OnboardingError("RPC_ERROR", fallback, { cause: error });
 }
 
-export function createBrowserWallet(provider: BrowserProvider): WalletPort {
+export function createBrowserWallet(
+  provider: BrowserProvider,
+  chainId: SupportedChainId = 999,
+): WalletPort {
+  const chain = chainId === 998 ? hyperEvmTestnet : hyperEvmMainnet;
   const publicClient = createPublicClient({
-    chain: hyperEvmChain,
+    chain,
     transport: custom(provider),
     pollingInterval: 1_000,
   });
   const walletClient = createWalletClient({
-    chain: hyperEvmChain,
+    chain,
     transport: custom(provider),
   });
 
@@ -144,10 +149,13 @@ export function createBrowserWallet(provider: BrowserProvider): WalletPort {
       try {
         await provider.request({
           method: "wallet_switchEthereumChain",
-          params: [{ chainId: "0x3e7" }],
+          params: [{ chainId: `0x${chainId.toString(16)}` }],
         });
       } catch (error) {
-        throw walletError(error, "Switch the wallet to HyperEVM (chain 999).");
+        throw walletError(
+          error,
+          `Switch the wallet to HyperEVM chain ${chainId}.`,
+        );
       }
     },
 
@@ -241,7 +249,10 @@ export function createBrowserWallet(provider: BrowserProvider): WalletPort {
           args: [assets],
         });
       } catch (error) {
-        throw walletError(error, "The CAKE share preview is temporarily unavailable.");
+        throw walletError(
+          error,
+          "The CAKE share preview is temporarily unavailable.",
+        );
       }
     },
 
@@ -258,7 +269,8 @@ export function createBrowserWallet(provider: BrowserProvider): WalletPort {
     },
 
     async waitForReceipt(hash) {
-      let replacementReason: "repriced" | "replaced" | "cancelled" | null = null;
+      let replacementReason: "repriced" | "replaced" | "cancelled" | null =
+        null;
       try {
         const receipt = await publicClient.waitForTransactionReceipt({
           hash,

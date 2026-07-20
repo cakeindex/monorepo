@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { GlobalWeb3Providers } from "@/components/global-web3-providers";
 import { Providers } from "@/components/providers";
 import { SiteNav } from "@/components/site-nav";
+import { getProductEnvironment } from "@/lib/product-environment";
 import { getPublicWeb3Config } from "@/lib/web3/server-config";
 
 import "./globals.css";
@@ -10,9 +11,10 @@ import "./globals.css";
 const title = "$CAKE — The Crowd-Powered AI Five Layer Cake Index";
 const description =
   "One rules-based index spanning energy, chips, infrastructure, models, and applications—with optional stake-weighted crowd signaling.";
+const productEnvironment = getProductEnvironment();
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://cakeindex.com"),
+  metadataBase: new URL(productEnvironment.siteUrl),
   title,
   description,
   applicationName: "$CAKE",
@@ -50,8 +52,8 @@ export const metadata: Metadata = {
     images: ["/og.png"],
   },
   robots: {
-    index: true,
-    follow: true,
+    index: productEnvironment.indexable,
+    follow: productEnvironment.indexable,
   },
 };
 
@@ -75,7 +77,10 @@ export default function RootLayout({
       <body>
         <Providers>
           <GlobalWeb3Providers config={web3Config}>
-            <SiteNav web3Enabled={web3Config !== null} />
+            <SiteNav
+              web3Enabled={web3Config !== null}
+              network={web3Config?.network ?? null}
+            />
             {children}
           </GlobalWeb3Providers>
         </Providers>
