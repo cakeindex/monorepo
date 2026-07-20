@@ -1,0 +1,367 @@
+.card {
+  --pnl-ink: #17200f;
+  --pnl-muted: #65705d;
+  --pnl-border: #dce5d2;
+  --pnl-surface: #fff;
+  --pnl-subtle: #f4f7ef;
+  --pnl-positive: var(--cake-green, #76b900);
+  --pnl-negative: #c84b42;
+  width: min(100%, 76rem);
+  margin: 3rem auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--pnl-border);
+  border-radius: 1.5rem;
+  background: rgb(255 255 255 / 90%);
+  box-shadow: 0 1.5rem 4rem rgb(23 32 15 / 8%);
+  color: var(--pnl-ink);
+  text-align: left;
+}
+
+.header,
+.toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.header {
+  margin-bottom: 1.75rem;
+}
+
+.header h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.header > p {
+  max-width: 33rem;
+  margin: 0;
+  color: var(--pnl-muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.eyebrow {
+  margin: 0 0 0.55rem;
+  color: var(--pnl-positive);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.toolbar {
+  align-items: flex-end;
+  margin-bottom: 1.25rem;
+}
+
+.summary {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.summary span {
+  color: var(--pnl-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.summary strong {
+  font-size: clamp(2.2rem, 6vw, 4.25rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.summary small {
+  color: var(--pnl-muted);
+  font-size: 0.78rem;
+}
+
+.positive {
+  color: #4d8100;
+}
+
+.negative {
+  color: #ad3d35;
+}
+
+.rangePicker {
+  display: inline-flex;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 1px solid var(--pnl-border);
+  border-radius: 0.8rem;
+  background: var(--pnl-subtle);
+}
+
+.rangePicker button,
+.retryButton {
+  min-height: 2.35rem;
+  border: 0;
+  border-radius: 0.58rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rangePicker button {
+  min-width: 3rem;
+  padding: 0.45rem 0.65rem;
+  background: transparent;
+  color: var(--pnl-muted);
+}
+
+.rangePicker button:hover {
+  color: var(--pnl-ink);
+}
+
+.rangePicker .activeRange {
+  background: var(--pnl-positive);
+  box-shadow: 0 2px 8px rgb(69 104 0 / 18%);
+  color: #17200f;
+}
+
+.rangePicker button:focus-visible,
+.retryButton:focus-visible,
+.breakdown summary:focus-visible,
+.tableScroller:focus-visible {
+  outline: 3px solid rgb(118 185 0 / 35%);
+  outline-offset: 2px;
+}
+
+.plotFrame {
+  position: relative;
+  min-height: 24rem;
+  overflow: hidden;
+  border: 1px solid var(--pnl-border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 70% 15%, rgb(197 255 63 / 8%), transparent 38%),
+    linear-gradient(180deg, #fff, #fbfdf8);
+}
+
+.chartCanvas {
+  width: 100%;
+  min-width: 36rem;
+  height: 24rem;
+  touch-action: pan-y;
+}
+
+.tooltip {
+  display: grid;
+  min-width: 10.5rem;
+  gap: 0.2rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #ced9c3;
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 0.75rem 2rem rgb(23 32 15 / 16%);
+}
+
+.tooltip span {
+  color: var(--pnl-muted);
+  font-size: 0.7rem;
+}
+
+.tooltip number-flow-react {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.methodology {
+  margin: 0.75rem 0 0;
+  color: var(--pnl-muted);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.assetChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.assetChips span {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--pnl-border);
+  border-radius: 999px;
+  background: var(--pnl-subtle);
+  color: var(--pnl-muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.breakdown {
+  margin-top: 1rem;
+  border-top: 1px solid var(--pnl-border);
+}
+
+.breakdown summary {
+  width: fit-content;
+  padding: 0.9rem 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tableScroller {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--pnl-border);
+  border-radius: 0.75rem;
+}
+
+.tableScroller table {
+  width: 100%;
+  min-width: 45rem;
+  border-collapse: collapse;
+  background: var(--pnl-surface);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableScroller th,
+.tableScroller td {
+  padding: 0.7rem 0.75rem;
+  border-top: 1px solid #e7ece2;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tableScroller th {
+  border-top: 0;
+  background: var(--pnl-subtle);
+  color: var(--pnl-muted);
+  font-size: 0.67rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tableScroller th:first-child,
+.tableScroller td:first-child {
+  text-align: left;
+}
+
+.tableScroller td:first-child span {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--pnl-muted);
+  font-size: 0.68rem;
+}
+
+.loading {
+  display: grid;
+  gap: 1rem;
+}
+
+.loadingMetric,
+.loadingPlot {
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: linear-gradient(90deg, #edf2e8 25%, #f8faf5 50%, #edf2e8 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.loadingMetric {
+  width: min(25rem, 70%);
+  height: 3.75rem;
+}
+
+.loadingPlot {
+  height: 24rem;
+}
+
+.messageState {
+  display: grid;
+  min-height: 18rem;
+  place-content: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  border: 1px dashed var(--pnl-border);
+  border-radius: 1rem;
+  background: var(--pnl-subtle);
+  text-align: center;
+}
+
+.messageState p {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--pnl-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.retryButton {
+  justify-self: center;
+  margin-top: 0.5rem;
+  padding: 0.55rem 1rem;
+  background: var(--pnl-positive);
+  color: var(--pnl-ink);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 48rem) {
+  .card {
+    margin: 1.5rem auto;
+    border-radius: 1rem;
+  }
+
+  .header,
+  .toolbar {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .rangePicker {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    width: 100%;
+  }
+
+  .rangePicker button {
+    min-width: 0;
+    padding-inline: 0.3rem;
+  }
+
+  .plotFrame {
+    overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingMetric,
+  .loadingPlot {
+    animation: none;
+  }
+}

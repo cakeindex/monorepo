@@ -167,6 +167,11 @@ Turbo starts the `www-cakeindex` Next.js development server on <http://localhost
 page is static. When wallet support lands, use a testnet-only Privy app client whose allowed origins
 include `http://localhost:15000` and verify the wallet reports chain ID `998` before signing.
 
+Before Turbo starts, `bun run dev` runs `bun run dev:stop` to terminate stale listeners on CAKE's
+local app and component-preview ports (`15000` and `3100`). Run `bun run dev:stop` directly to clear
+them without starting the app, or set a space-separated `CAKE_DEV_PORTS` override when adding a
+temporary local service.
+
 Useful repository checks are:
 
 ```bash
